@@ -66,7 +66,17 @@ Web findings below come from search summaries; the original pages were blocked h
 5. Approve deleting the empty unnamed template and archiving the old listing template. Neither has been touched.
 
 ## Test drafts to delete
-Five unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".
+Six unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".
+
+## Approved deal to DocuSign draft (December 31, 2026)
+Built: on approval the app creates the draft, removes unused signer slots, fills every field, reads it back and checks it. The draft's subject starts with NOT READY until every check passes, so a half-finished draft is never mistaken for a good one.
+
+- Proven live with one invented buyer and no extra fees: the app's exact requests were relayed to DocuSign through Zapier, and all checks passed. It was not sent.
+- Not proven: the app signing in to DocuSign by itself. That needs the go-live approval.
+- The app can only create drafts, fill them, read them and remove an unused signer slot. Requests to send, void or delete a draft are refused in code.
+- If DocuSign does not answer when creating a draft, the app does not try again, so it cannot make duplicates. It asks the agent to look first.
+- Settings to add in Netlify after go-live: DOCUSIGN_INTEGRATION_KEY, DOCUSIGN_USER_ID, DOCUSIGN_PRIVATE_KEY.
+- Not connected to the chat yet. That happens in the server that receives the texts.
 
 ## Text chat proof of concept (December 31, 2026)
 The conversation is built for buyer agency and listing: one line or the whole deal in, questions only for what is missing, a summary, and approval only on YES. It is tested with made-up clients. It is not connected to a phone number or to DocuSign.

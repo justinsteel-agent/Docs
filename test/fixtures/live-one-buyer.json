@@ -1,0 +1,1611 @@
+[
+ {
+  "envelopeId": "618a8e07-9eb0-8f4a-8259-59f799eee66c"
+ },
+ {
+  "signers": [
+   {
+    "recipientId": "1",
+    "roleName": "Buyer's Agent",
+    "name": "TEST Buyers Agent",
+    "email": "ba@example.com",
+    "routingOrder": "1",
+    "tabs": {
+     "textTabs": [
+      {
+       "tabId": "0767eb34-82ba-496a-8b11-3a9c0fc64a5e",
+       "tabLabel": "Buyer Names",
+       "documentId": "1",
+       "value": "",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "1844c090-ca50-4273-926c-f6ff42901d07",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "1",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "2d8f0704-28c8-439b-ace3-d4c2b3b9d6e7",
+       "tabLabel": "Type Residential X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "8cc1fd7d-c1eb-4f1c-bf73-ec819846b422",
+       "tabLabel": "Type Commercial X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "c5368e7a-632e-4832-b9e1-100ddbf982bf",
+       "tabLabel": "Type Industrial X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "8ab8ce59-10b9-4a22-8af9-dc91cbbab221",
+       "tabLabel": "Type Vacant Land X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "31d3c829-ce61-4075-89e5-bd5bd61a38e0",
+       "tabLabel": "Type Other X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "ebad7bf5-fae1-4c76-9d41-6b2a3c7628de",
+       "tabLabel": "General Description",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "d2777e52-ed3a-41e4-9ea6-e96ca0dfa6c8",
+       "tabLabel": "Price Range",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "2baf2df1-8cc2-45ae-9f11-5f2aad0bf303",
+       "tabLabel": "General Location",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "91c1d2a2-1aa8-4cc4-a45a-2ed4fab2976f",
+       "tabLabel": "Preferred Terms",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "dbeeca52-9d53-4d36-a585-5ed679917b3c",
+       "tabLabel": "End Date",
+       "documentId": "1",
+       "value": "",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "8194a9ea-e586-43de-b4b1-992d47f8f7d4",
+       "tabLabel": "Broker Fee Pct",
+       "documentId": "1",
+       "value": "",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "eaa6d1e1-60bf-4906-a5c8-8d7cf0606abb",
+       "tabLabel": "Bonus Pct",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "aa5b6cae-001a-4668-9701-9465d833e984",
+       "tabLabel": "Bonus Amount",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "b774d2a4-405d-4cb5-a831-eca4e70bc2ea",
+       "tabLabel": "Retainer Amount",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "9ba7181c-2e06-4c11-9abd-122f19ef2434",
+       "tabLabel": "Retainer Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "1b80390e-00a4-404d-a605-e2ac410e60ba",
+       "tabLabel": "Retainer Not Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "d292acc3-5880-4d26-a48f-36ee01c5fed3",
+       "tabLabel": "Admin Fee Amount",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "3052b10b-cf47-4916-93ef-303188a2cce8",
+       "tabLabel": "Admin Fee By Days X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "7aa72090-ad9d-45a7-8f77-ef16d49f6d53",
+       "tabLabel": "Admin Fee Days",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "f54c600d-4993-41d6-90b0-e5739ca98351",
+       "tabLabel": "Admin Fee At Closing X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "2290d217-83d0-49fe-9173-8cf49eca80cd",
+       "tabLabel": "Admin Fee Sole X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "724daba1-5ad6-471b-abcb-e4210ff2a4aa",
+       "tabLabel": "Admin Fee Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "347df4b0-9be2-48a6-ac38-9ae8a1a4f50d",
+       "tabLabel": "Admin Fee Not Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "6841a557-8f95-4c25-84ca-82b1cdd9fafb",
+       "tabLabel": "Seller May Pay X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "7abcc939-57d5-41cc-8469-16ee449d87e2",
+       "tabLabel": "Seller May Not Pay X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "63159964-0cbd-4848-a50c-45827bda924c",
+       "tabLabel": "Protection Days",
+       "documentId": "1",
+       "value": "",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "dff7d930-09bc-488d-a6d3-0e400feee3c7",
+       "tabLabel": "Contingencies 1",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "b2453c2e-4641-4e4f-9a5d-3ccda95fa094",
+       "tabLabel": "Contingencies 2",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "d430add3-134c-4500-b07a-b24e0e868dd5",
+       "tabLabel": "Contingencies 3",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "09e47c2d-6172-4cc4-bf8c-ed7b4f75a121",
+       "tabLabel": "Contingencies 4",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "3b1e7b67-fc8c-4f74-b296-3570d8524b8e",
+       "tabLabel": "Buyer 1 Email",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "77bc7e1b-8015-4700-8b22-111ec52aafac",
+       "tabLabel": "Buyer 1 Phone",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "5ae8eeab-5726-4429-bc1d-f8bc7879332a",
+       "tabLabel": "Buyer 2 Email",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "791daeb5-42fa-402c-99af-f203f6f5aa9e",
+       "tabLabel": "Buyer 2 Phone",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "ee415ead-aa35-4949-b59d-b719d0198b22",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "1",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "067ea6b0-996a-4a7d-8dd9-2413f0e46bc9",
+       "tabLabel": "Agent Phone",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "94be6b4d-4d1c-45b0-8e70-06b495a73e71",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "2",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "668d160f-416d-46df-b14f-6681212422b5",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "3",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "23a77b5c-d54b-4b3b-8a26-2557de83604b",
+       "tabLabel": "Buyer Names",
+       "documentId": "3",
+       "value": "",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      }
+     ],
+     "signHereTabs": [
+      {
+       "tabId": "15951b86-6d82-4408-a560-162dfb96d9e3",
+       "tabLabel": "130 broker signature",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.55"
+      },
+      {
+       "tabId": "40a3b39b-4c11-4643-ab8e-8ad1506a6e8f",
+       "tabLabel": "110 signature",
+       "documentId": "2",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      }
+     ],
+     "initialHereTabs": [
+      {
+       "tabId": "7fb21a1d-6377-4738-81db-13318713b97b",
+       "tabLabel": "130 p1 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "c24b9818-94d6-4c4b-849f-3c93b512a530",
+       "tabLabel": "130 p2 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "9b1db58a-e506-4f48-af7f-58234a241f73",
+       "tabLabel": "130 p3 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "307a7023-8c6b-4d99-af7b-7048228169c6",
+       "tabLabel": "130 p4 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      }
+     ]
+    }
+   },
+   {
+    "recipientId": "2",
+    "roleName": "Buyer 1",
+    "name": "TEST Buyer One",
+    "email": "b1@example.com",
+    "routingOrder": "2",
+    "tabs": {
+     "textTabs": [
+      {
+       "tabId": "9fc76f14-991c-498b-b390-9145e1f914c8",
+       "tabLabel": "KW Buyer box",
+       "documentId": "4",
+       "value": "X",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      }
+     ],
+     "signHereTabs": [
+      {
+       "tabId": "2c2b9cba-d3b5-44a5-a4c8-e3410ae36b32",
+       "tabLabel": "130 signature",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "4ae0727d-7419-437f-936e-f84dce39eec2",
+       "tabLabel": "110 signature",
+       "documentId": "2",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "88d8e6ef-92c6-4144-a4f5-bbc62439c37a",
+       "tabLabel": "KW signature",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "b877e209-a60f-404b-af48-18862ad9427e",
+       "tabLabel": "233 signature",
+       "documentId": "5",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "ba2b9158-2497-466c-b881-6a8275e5c2c1",
+       "tabLabel": "610 signature",
+       "documentId": "6",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      }
+     ],
+     "initialHereTabs": [
+      {
+       "tabId": "7d0e7982-ed27-4687-88f3-b789947910b8",
+       "tabLabel": "Agency explained ack",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "1ea426da-6fcd-4e38-8b2d-37b77ed25506",
+       "tabLabel": "Dual Agency may be considered",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "41afe62a-b2d6-46c2-9fc6-9fd3c8c76634",
+       "tabLabel": "Designated Agency may be considered",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "3f984df9-25a4-4498-bae4-659ad0bad7f4",
+       "tabLabel": "Broker fee pct option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "a1d99758-d8d9-464c-8335-afa405035c04",
+       "tabLabel": "Bonus option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "03939eb9-52a9-4b64-9d37-5cc687a182e0",
+       "tabLabel": "Retainer option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "6dd4e8ab-a83b-4928-a414-2b8f82eace66",
+       "tabLabel": "Admin fee option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "2badc56d-a88b-4652-af57-bca417f09eec",
+       "tabLabel": "130 p1 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "c53971a0-6d92-4979-b68e-dd28f0926b71",
+       "tabLabel": "130 p2 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "9d19c4b1-fddf-4cfa-8887-0271836d8764",
+       "tabLabel": "130 p3 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "c9641b93-fe8d-4b0c-a8b8-8bef9f562b0b",
+       "tabLabel": "130 p4 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "14edab84-8488-4619-87ae-1d5fbd96c92b",
+       "tabLabel": "KW initials y101",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "aaf0478f-0d09-4436-a607-eff3e8e739c9",
+       "tabLabel": "KW initials y165",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "7f5d1b55-f3aa-4e87-a13a-b12768f5bec7",
+       "tabLabel": "KW initials y257",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "3ff14ca9-6170-4e83-9019-f086c75c36c5",
+       "tabLabel": "KW initials y419",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "32c472a9-f999-4b4d-a1a5-4a555f4c2027",
+       "tabLabel": "KW initials y505",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      }
+     ]
+    }
+   },
+   {
+    "recipientId": "3",
+    "roleName": "Buyer 2",
+    "name": "",
+    "email": "",
+    "routingOrder": "2",
+    "tabs": {
+     "textTabs": [
+      {
+       "tabId": "2dc532d4-4896-4265-9e5f-c3edd8965ccf",
+       "tabLabel": "KW Buyer box",
+       "documentId": "4",
+       "value": "X",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      }
+     ],
+     "signHereTabs": [
+      {
+       "tabId": "75fd1d2f-58d1-4529-999e-9f4672f81d77",
+       "tabLabel": "130 signature",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "1324310c-f656-4d4c-8ca7-dc393d3b4538",
+       "tabLabel": "110 signature",
+       "documentId": "2",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "0b09fef7-87a8-4230-b716-909001968b7c",
+       "tabLabel": "KW signature",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "94cb7012-1ceb-41fe-80f7-318d19eaa444",
+       "tabLabel": "233 signature",
+       "documentId": "5",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "d938f225-972f-4b80-8bab-bd382196f4f8",
+       "tabLabel": "610 signature",
+       "documentId": "6",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      }
+     ],
+     "initialHereTabs": [
+      {
+       "tabId": "50533134-dbf5-400e-ab5d-9d6e20f00a7c",
+       "tabLabel": "Agency explained ack",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "454b4843-5fcf-4d35-b903-a0bade31c7f5",
+       "tabLabel": "Dual Agency may be considered",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "5826b4f8-83a0-4912-baed-20b9f46b7875",
+       "tabLabel": "Designated Agency may be considered",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "5c72a42c-beae-4586-b9bc-2e44e95ac04a",
+       "tabLabel": "Broker fee pct option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "53a34782-36c2-46ef-907d-ebae57da2d63",
+       "tabLabel": "Bonus option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "791e06b2-be74-4c8c-8438-3ba2ee0683dd",
+       "tabLabel": "Retainer option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "216c2378-7a72-4445-8594-89e8d0358725",
+       "tabLabel": "Admin fee option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "8c011f30-44f4-4fff-b2ce-7571db936d22",
+       "tabLabel": "130 p1 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "50607611-d9f9-4577-a6c3-0d2058c9071c",
+       "tabLabel": "130 p2 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "89399456-1ac3-4862-a922-031a5bac318d",
+       "tabLabel": "130 p3 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "f3c4e87b-b98f-4f6f-a358-f6475f6405f4",
+       "tabLabel": "130 p4 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "9beb02d1-6103-4860-920b-e3d00277e660",
+       "tabLabel": "KW initials y101",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "71bb924d-3752-4918-a71b-166cb1365a2a",
+       "tabLabel": "KW initials y165",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "a2a6ebc6-2e86-41b9-a8d2-177d6874cfdf",
+       "tabLabel": "KW initials y257",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "b36d9840-76d1-457a-bc59-a94785cd5e46",
+       "tabLabel": "KW initials y419",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "3dc7a8d3-12be-44c5-8ea9-12b58cf909c5",
+       "tabLabel": "KW initials y505",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "envelopeDocuments": [
+   {
+    "documentId": "1",
+    "name": "Exclusive Right to Buy Buyer Agency Contract - 6_26.pdf",
+    "type": "content",
+    "order": "1"
+   },
+   {
+    "documentId": "2",
+    "name": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+    "type": "content",
+    "order": "2"
+   },
+   {
+    "documentId": "3",
+    "name": "Compensation Agreement - Seller to Buyer's Broker- 3_26.pdf",
+    "type": "content",
+    "order": "3"
+   },
+   {
+    "documentId": "4",
+    "name": "MultiDisclosure KW - 01_26.pdf",
+    "type": "content",
+    "order": "4"
+   },
+   {
+    "documentId": "5",
+    "name": "Flood and Property Insurance Disclosure - 6_26.pdf",
+    "type": "content",
+    "order": "5"
+   },
+   {
+    "documentId": "6",
+    "name": "Wire_Fraud_Warning___6_26.pdf",
+    "type": "content",
+    "order": "6"
+   }
+  ]
+ },
+ {},
+ {},
+ {
+  "signers": [
+   {
+    "recipientId": "1",
+    "roleName": "Buyer's Agent",
+    "name": "TEST Buyers Agent",
+    "email": "ba@example.com",
+    "routingOrder": "1",
+    "tabs": {
+     "textTabs": [
+      {
+       "tabId": "1844c090-ca50-4273-926c-f6ff42901d07",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "1",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "8cc1fd7d-c1eb-4f1c-bf73-ec819846b422",
+       "tabLabel": "Type Commercial X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "c5368e7a-632e-4832-b9e1-100ddbf982bf",
+       "tabLabel": "Type Industrial X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "8ab8ce59-10b9-4a22-8af9-dc91cbbab221",
+       "tabLabel": "Type Vacant Land X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "31d3c829-ce61-4075-89e5-bd5bd61a38e0",
+       "tabLabel": "Type Other X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "eaa6d1e1-60bf-4906-a5c8-8d7cf0606abb",
+       "tabLabel": "Bonus Pct",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "aa5b6cae-001a-4668-9701-9465d833e984",
+       "tabLabel": "Bonus Amount",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "b774d2a4-405d-4cb5-a831-eca4e70bc2ea",
+       "tabLabel": "Retainer Amount",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "9ba7181c-2e06-4c11-9abd-122f19ef2434",
+       "tabLabel": "Retainer Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "1b80390e-00a4-404d-a605-e2ac410e60ba",
+       "tabLabel": "Retainer Not Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "d292acc3-5880-4d26-a48f-36ee01c5fed3",
+       "tabLabel": "Admin Fee Amount",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "3052b10b-cf47-4916-93ef-303188a2cce8",
+       "tabLabel": "Admin Fee By Days X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "7aa72090-ad9d-45a7-8f77-ef16d49f6d53",
+       "tabLabel": "Admin Fee Days",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "f54c600d-4993-41d6-90b0-e5739ca98351",
+       "tabLabel": "Admin Fee At Closing X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "2290d217-83d0-49fe-9173-8cf49eca80cd",
+       "tabLabel": "Admin Fee Sole X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "724daba1-5ad6-471b-abcb-e4210ff2a4aa",
+       "tabLabel": "Admin Fee Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "347df4b0-9be2-48a6-ac38-9ae8a1a4f50d",
+       "tabLabel": "Admin Fee Not Credited X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "6841a557-8f95-4c25-84ca-82b1cdd9fafb",
+       "tabLabel": "Seller May Pay X",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "b2453c2e-4641-4e4f-9a5d-3ccda95fa094",
+       "tabLabel": "Contingencies 2",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "d430add3-134c-4500-b07a-b24e0e868dd5",
+       "tabLabel": "Contingencies 3",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "09e47c2d-6172-4cc4-bf8c-ed7b4f75a121",
+       "tabLabel": "Contingencies 4",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "5ae8eeab-5726-4429-bc1d-f8bc7879332a",
+       "tabLabel": "Buyer 2 Email",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "791daeb5-42fa-402c-99af-f203f6f5aa9e",
+       "tabLabel": "Buyer 2 Phone",
+       "documentId": "1",
+       "value": "",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "ee415ead-aa35-4949-b59d-b719d0198b22",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "1",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "94be6b4d-4d1c-45b0-8e70-06b495a73e71",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "2",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "668d160f-416d-46df-b14f-6681212422b5",
+       "tabLabel": "Brokerage Firm",
+       "documentId": "3",
+       "value": "Keller Williams Pawleys Island",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "0767eb34-82ba-496a-8b11-3a9c0fc64a5e",
+       "tabLabel": "Buyer Names",
+       "documentId": "1",
+       "value": "TEST Buyer One",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "2d8f0704-28c8-439b-ace3-d4c2b3b9d6e7",
+       "tabLabel": "Type Residential X",
+       "documentId": "1",
+       "value": "X",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "ebad7bf5-fae1-4c76-9d41-6b2a3c7628de",
+       "tabLabel": "General Description",
+       "documentId": "1",
+       "value": "Single family home, 3 or more bedrooms",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "d2777e52-ed3a-41e4-9ea6-e96ca0dfa6c8",
+       "tabLabel": "Price Range",
+       "documentId": "1",
+       "value": "$400,000 to $550,000",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "2baf2df1-8cc2-45ae-9f11-5f2aad0bf303",
+       "tabLabel": "General Location",
+       "documentId": "1",
+       "value": "Georgetown and Horry counties",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "91c1d2a2-1aa8-4cc4-a45a-2ed4fab2976f",
+       "tabLabel": "Preferred Terms",
+       "documentId": "1",
+       "value": "Conventional loan",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "dbeeca52-9d53-4d36-a585-5ed679917b3c",
+       "tabLabel": "End Date",
+       "documentId": "1",
+       "value": "07/04/2027",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "8194a9ea-e586-43de-b4b1-992d47f8f7d4",
+       "tabLabel": "Broker Fee Pct",
+       "documentId": "1",
+       "value": "3",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "7abcc939-57d5-41cc-8469-16ee449d87e2",
+       "tabLabel": "Seller May Not Pay X",
+       "documentId": "1",
+       "value": "X",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "63159964-0cbd-4848-a50c-45827bda924c",
+       "tabLabel": "Protection Days",
+       "documentId": "1",
+       "value": "90",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "dff7d930-09bc-488d-a6d3-0e400feee3c7",
+       "tabLabel": "Contingencies 1",
+       "documentId": "1",
+       "value": "None",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "3b1e7b67-fc8c-4f74-b296-3570d8524b8e",
+       "tabLabel": "Buyer 1 Email",
+       "documentId": "1",
+       "value": "b1@example.com",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "77bc7e1b-8015-4700-8b22-111ec52aafac",
+       "tabLabel": "Buyer 1 Phone",
+       "documentId": "1",
+       "value": "(843) 555-0101",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "067ea6b0-996a-4a7d-8dd9-2413f0e46bc9",
+       "tabLabel": "Agent Phone",
+       "documentId": "1",
+       "value": "(843) 555-0102",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      },
+      {
+       "tabId": "23a77b5c-d54b-4b3b-8a26-2557de83604b",
+       "tabLabel": "Buyer Names",
+       "documentId": "3",
+       "value": "TEST Buyer One",
+       "required": "true",
+       "optional": null,
+       "scaleValue": null
+      }
+     ],
+     "signHereTabs": [
+      {
+       "tabId": "15951b86-6d82-4408-a560-162dfb96d9e3",
+       "tabLabel": "130 broker signature",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.55"
+      },
+      {
+       "tabId": "40a3b39b-4c11-4643-ab8e-8ad1506a6e8f",
+       "tabLabel": "110 signature",
+       "documentId": "2",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      }
+     ],
+     "initialHereTabs": [
+      {
+       "tabId": "7fb21a1d-6377-4738-81db-13318713b97b",
+       "tabLabel": "130 p1 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "c24b9818-94d6-4c4b-849f-3c93b512a530",
+       "tabLabel": "130 p2 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "9b1db58a-e506-4f48-af7f-58234a241f73",
+       "tabLabel": "130 p3 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "307a7023-8c6b-4d99-af7b-7048228169c6",
+       "tabLabel": "130 p4 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      }
+     ]
+    }
+   },
+   {
+    "recipientId": "2",
+    "roleName": "Buyer 1",
+    "name": "TEST Buyer One",
+    "email": "b1@example.com",
+    "routingOrder": "2",
+    "tabs": {
+     "textTabs": [
+      {
+       "tabId": "9fc76f14-991c-498b-b390-9145e1f914c8",
+       "tabLabel": "KW Buyer box",
+       "documentId": "4",
+       "value": "X",
+       "required": "false",
+       "optional": null,
+       "scaleValue": null
+      }
+     ],
+     "signHereTabs": [
+      {
+       "tabId": "2c2b9cba-d3b5-44a5-a4c8-e3410ae36b32",
+       "tabLabel": "130 signature",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "4ae0727d-7419-437f-936e-f84dce39eec2",
+       "tabLabel": "110 signature",
+       "documentId": "2",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "88d8e6ef-92c6-4144-a4f5-bbc62439c37a",
+       "tabLabel": "KW signature",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.8"
+      },
+      {
+       "tabId": "b877e209-a60f-404b-af48-18862ad9427e",
+       "tabLabel": "233 signature",
+       "documentId": "5",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "ba2b9158-2497-466c-b881-6a8275e5c2c1",
+       "tabLabel": "610 signature",
+       "documentId": "6",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      }
+     ],
+     "initialHereTabs": [
+      {
+       "tabId": "7d0e7982-ed27-4687-88f3-b789947910b8",
+       "tabLabel": "Agency explained ack",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "1ea426da-6fcd-4e38-8b2d-37b77ed25506",
+       "tabLabel": "Dual Agency may be considered",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "41afe62a-b2d6-46c2-9fc6-9fd3c8c76634",
+       "tabLabel": "Designated Agency may be considered",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "3f984df9-25a4-4498-bae4-659ad0bad7f4",
+       "tabLabel": "Broker fee pct option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "a1d99758-d8d9-464c-8335-afa405035c04",
+       "tabLabel": "Bonus option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "03939eb9-52a9-4b64-9d37-5cc687a182e0",
+       "tabLabel": "Retainer option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "6dd4e8ab-a83b-4928-a414-2b8f82eace66",
+       "tabLabel": "Admin fee option",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "true",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "2badc56d-a88b-4652-af57-bca417f09eec",
+       "tabLabel": "130 p1 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "c53971a0-6d92-4979-b68e-dd28f0926b71",
+       "tabLabel": "130 p2 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "9d19c4b1-fddf-4cfa-8887-0271836d8764",
+       "tabLabel": "130 p3 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "c9641b93-fe8d-4b0c-a8b8-8bef9f562b0b",
+       "tabLabel": "130 p4 initials",
+       "documentId": "1",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.6"
+      },
+      {
+       "tabId": "14edab84-8488-4619-87ae-1d5fbd96c92b",
+       "tabLabel": "KW initials y101",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "aaf0478f-0d09-4436-a607-eff3e8e739c9",
+       "tabLabel": "KW initials y165",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "7f5d1b55-f3aa-4e87-a13a-b12768f5bec7",
+       "tabLabel": "KW initials y257",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "3ff14ca9-6170-4e83-9019-f086c75c36c5",
+       "tabLabel": "KW initials y419",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      },
+      {
+       "tabId": "32c472a9-f999-4b4d-a1a5-4a555f4c2027",
+       "tabLabel": "KW initials y505",
+       "documentId": "4",
+       "value": null,
+       "required": null,
+       "optional": "false",
+       "scaleValue": "0.5"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "envelopeDocuments": [
+   {
+    "documentId": "1",
+    "name": "Exclusive Right to Buy Buyer Agency Contract - 6_26.pdf",
+    "type": "content",
+    "order": "1"
+   },
+   {
+    "documentId": "2",
+    "name": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+    "type": "content",
+    "order": "2"
+   },
+   {
+    "documentId": "3",
+    "name": "Compensation Agreement - Seller to Buyer's Broker- 3_26.pdf",
+    "type": "content",
+    "order": "3"
+   },
+   {
+    "documentId": "4",
+    "name": "MultiDisclosure KW - 01_26.pdf",
+    "type": "content",
+    "order": "4"
+   },
+   {
+    "documentId": "5",
+    "name": "Flood and Property Insurance Disclosure - 6_26.pdf",
+    "type": "content",
+    "order": "5"
+   },
+   {
+    "documentId": "6",
+    "name": "Wire_Fraud_Warning___6_26.pdf",
+    "type": "content",
+    "order": "6"
+   }
+  ]
+ },
+ {}
+]
