@@ -1,0 +1,11 @@
+{
+  "name": "steel-group-docs",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.8.0" }
+}

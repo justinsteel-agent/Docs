@@ -1,0 +1,44 @@
+{
+ "recipients": [
+  {
+   "recipientId": "1",
+   "roleName": "Buyer",
+   "name": "TEST Buyer One",
+   "email": "test.buyer1@example.com",
+   "routingOrder": "1",
+   "tabs": {}
+  }
+ ],
+ "documents": [
+  {
+   "documentId": "1",
+   "name": "Exclusive Right to Buy Buyer Agency Contract - 6_26.pdf",
+   "order": "1"
+  },
+  {
+   "documentId": "2",
+   "name": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+   "order": "2"
+  },
+  {
+   "documentId": "3",
+   "name": "Compensation Agreement - Seller to Buyer's Broker- 3_26.pdf",
+   "order": "3"
+  },
+  {
+   "documentId": "4",
+   "name": "MultiDisclosure KW - 01_26.pdf",
+   "order": "4"
+  },
+  {
+   "documentId": "5",
+   "name": "Flood and Property Insurance Disclosure - 6_26.pdf",
+   "order": "5"
+  },
+  {
+   "documentId": "6",
+   "name": "Wire_Fraud_Warning___6_26.pdf",
+   "order": "6"
+  }
+ ]
+}

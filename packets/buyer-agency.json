@@ -1,0 +1,165 @@
+{
+  "id": "buyer-agency",
+  "version": 1,
+  "name": "Buyer Agency",
+  "state": "SC",
+  "needsProperty": false,
+  "documents": [
+    {
+      "key": "buyer-agency",
+      "form": "SCR 130",
+      "title": "Exclusive Right to Buy Buyer Agency Contract",
+      "edition": "6/26"
+    },
+    {
+      "key": "agency-disclosure",
+      "form": "SCR 110",
+      "title": "SC Disclosure of Real Estate Brokerage Relationships",
+      "edition": "12/24"
+    },
+    {
+      "key": "compensation-agreement",
+      "form": "SCR 120",
+      "title": "Compensation Agreement, Seller to Buyer's Broker",
+      "edition": "3/26"
+    },
+    {
+      "key": "kw-multidisclosure",
+      "form": "KW",
+      "title": "KW MultiDisclosure",
+      "edition": "01/26"
+    },
+    {
+      "key": "flood-insurance",
+      "form": "",
+      "title": "Flood and Property Insurance Disclosure",
+      "edition": "6/26"
+    },
+    {
+      "key": "wire-fraud",
+      "form": "SCR 610",
+      "title": "Wire Fraud Warning",
+      "edition": "6/26"
+    }
+  ],
+  "addOns": [],
+  "roles": [
+    {
+      "key": "buyer1",
+      "label": "Buyer 1",
+      "kind": "client",
+      "routingOrder": 1,
+      "required": true
+    },
+    {
+      "key": "buyer2",
+      "label": "Buyer 2",
+      "kind": "client",
+      "routingOrder": 1,
+      "required": false
+    },
+    {
+      "key": "buyersAgent",
+      "label": "Buyer's Agent",
+      "kind": "agent",
+      "routingOrder": 2,
+      "required": true
+    }
+  ],
+  "fields": [
+    {
+      "key": "buyerNames",
+      "label": "Buyer names",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "computed:clientNames",
+      "required": true
+    },
+    {
+      "key": "buyerEmail",
+      "label": "Buyer 1 email",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "crm:email",
+      "required": true
+    },
+    {
+      "key": "buyerPhone",
+      "label": "Buyer 1 phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "crm:phone",
+      "required": true
+    },
+    {
+      "key": "brokerageName",
+      "label": "Brokerage firm name",
+      "documents": [
+        "buyer-agency",
+        "agency-disclosure",
+        "compensation-agreement"
+      ],
+      "type": "text",
+      "source": "tenant:brokerageName",
+      "required": true
+    },
+    {
+      "key": "agentPhone",
+      "label": "Buyer's agent phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "agent:phone",
+      "required": true
+    },
+    {
+      "key": "agentEmail",
+      "label": "Buyer's agent email",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "agent:email",
+      "required": true
+    },
+    {
+      "key": "startDate",
+      "label": "Term start date",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "date",
+      "source": "intake:startDate",
+      "required": true
+    },
+    {
+      "key": "endDate",
+      "label": "Term end date",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "date",
+      "source": "computed:buyerEndDate",
+      "required": true
+    },
+    {
+      "key": "buyerBrokerFeePct",
+      "label": "Buyer's broker fee %",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "percent",
+      "source": "intake:buyerBrokerFeePct",
+      "required": true,
+      "decision": "Collect at intake. Never assumed."
+    }
+  ],
+  "standing": []
+}

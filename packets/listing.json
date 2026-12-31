@@ -1,0 +1,337 @@
+{
+  "id": "listing",
+  "version": 1,
+  "name": "Listing",
+  "state": "SC",
+  "needsProperty": true,
+  "documents": [
+    {
+      "key": "listing-agreement",
+      "form": "SCR 220",
+      "title": "Exclusive Right to Sell Listing Agreement",
+      "edition": "6/26"
+    },
+    {
+      "key": "agency-disclosure",
+      "form": "SCR 110",
+      "title": "SC Disclosure of Real Estate Brokerage Relationships",
+      "edition": "12/24"
+    },
+    {
+      "key": "compensation-agreement",
+      "form": "SCR 120",
+      "title": "Compensation Agreement, Seller to Buyer's Broker",
+      "edition": "3/26"
+    },
+    {
+      "key": "kw-multidisclosure",
+      "form": "KW",
+      "title": "KW MultiDisclosure",
+      "edition": "01/26"
+    },
+    {
+      "key": "wire-fraud",
+      "form": "SCR 610",
+      "title": "Wire Fraud Warning",
+      "edition": "6/26"
+    }
+  ],
+  "addOns": [
+    {
+      "packet": "listing-lead-paint",
+      "when": "yearBuilt<1978"
+    }
+  ],
+  "roles": [
+    {
+      "key": "listingAgent",
+      "label": "Listing Agent",
+      "kind": "agent",
+      "routingOrder": 1,
+      "required": true
+    },
+    {
+      "key": "seller1",
+      "label": "Seller 1",
+      "kind": "client",
+      "routingOrder": 2,
+      "required": true
+    },
+    {
+      "key": "seller2",
+      "label": "Seller 2",
+      "kind": "client",
+      "routingOrder": 2,
+      "required": false
+    }
+  ],
+  "fields": [
+    {
+      "key": "ownerNames",
+      "label": "Owner names",
+      "documents": [
+        "listing-agreement",
+        "compensation-agreement"
+      ],
+      "type": "text",
+      "source": "computed:clientNames",
+      "required": true
+    },
+    {
+      "key": "brokerageName",
+      "label": "Brokerage firm name",
+      "documents": [
+        "listing-agreement",
+        "agency-disclosure",
+        "compensation-agreement"
+      ],
+      "type": "text",
+      "source": "tenant:brokerageName",
+      "required": true
+    },
+    {
+      "key": "propertyStreet",
+      "label": "Property street, with unit",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "property:street",
+      "required": true
+    },
+    {
+      "key": "propertyCity",
+      "label": "City",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "property:city",
+      "required": true
+    },
+    {
+      "key": "propertyZip",
+      "label": "ZIP",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "property:zip",
+      "required": true
+    },
+    {
+      "key": "propertyCounty",
+      "label": "County",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "property:county",
+      "required": true
+    },
+    {
+      "key": "propertyFull",
+      "label": "Property full address",
+      "documents": [
+        "compensation-agreement"
+      ],
+      "type": "text",
+      "source": "computed:propertyFull",
+      "required": true
+    },
+    {
+      "key": "taxMap",
+      "label": "Tax map number",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "property:taxMap",
+      "required": false,
+      "decision": "Fill from the property record once confirmed; blank is allowed."
+    },
+    {
+      "key": "startDate",
+      "label": "Listing start date",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "date",
+      "source": "intake:startDate",
+      "required": true
+    },
+    {
+      "key": "endDate",
+      "label": "Listing end date",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "date",
+      "source": "computed:listingEndDate",
+      "required": true
+    },
+    {
+      "key": "listPrice",
+      "label": "List price",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "money",
+      "source": "intake:listPrice",
+      "required": true
+    },
+    {
+      "key": "brokerFeePct",
+      "label": "Listing broker fee %",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "percent",
+      "source": "intake:brokerFeePct",
+      "required": true,
+      "decision": "Collect at intake. Fees are negotiable, so the app never assumes one."
+    },
+    {
+      "key": "buyerBrokerPct",
+      "label": "Buyer's broker compensation %",
+      "documents": [
+        "compensation-agreement"
+      ],
+      "type": "percent",
+      "source": "intake:buyerBrokerPct",
+      "required": true,
+      "decision": "Collect at intake. Never assumed."
+    },
+    {
+      "key": "unrepresentedBuyerPct",
+      "label": "Extra % when the buyer is unrepresented",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "percent",
+      "source": "intake:unrepresentedBuyerPct",
+      "required": true,
+      "decision": "Collect at intake. Never assumed."
+    },
+    {
+      "key": "protectionDays",
+      "label": "Protection period, days",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "integer",
+      "source": "tenant:listing.protectionDays",
+      "required": true
+    },
+    {
+      "key": "expenseCap",
+      "label": "Expense cap, $",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "integer",
+      "source": "tenant:listing.expenseCap",
+      "required": true
+    },
+    {
+      "key": "mlsName",
+      "label": "MLS",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "tenant:mlsName",
+      "required": true
+    },
+    {
+      "key": "mlsByTerm",
+      "label": "Other terms: MLS deadline",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "computed:mlsByTerm",
+      "required": true,
+      "decision": "Needs one intake question: the date the home goes live in the MLS."
+    },
+    {
+      "key": "termLengthTerm",
+      "label": "Other terms: term length",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "computed:termLengthTerm",
+      "required": true
+    },
+    {
+      "key": "showingsTerm",
+      "label": "Other terms: showings",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "tenant:listing.showingsTerm",
+      "required": true
+    },
+    {
+      "key": "adminFeeTerm",
+      "label": "Other terms: administrative fee",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "tenant:listing.adminFeeTerm",
+      "required": true
+    },
+    {
+      "key": "extraTerm1",
+      "label": "Other terms: extra line 1",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "intake:extraTerm1",
+      "required": false,
+      "decision": "Only when the agent asks for an extra term."
+    },
+    {
+      "key": "extraTerm2",
+      "label": "Other terms: extra line 2",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "intake:extraTerm2",
+      "required": false,
+      "decision": "Only when the agent asks for an extra term."
+    },
+    {
+      "key": "agentPhone",
+      "label": "Listing agent phone",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "agent:phone",
+      "required": true
+    }
+  ],
+  "standing": [
+    {
+      "key": "dualAgency",
+      "label": "Dual Agency may be considered",
+      "by": "client"
+    },
+    {
+      "key": "designatedAgency",
+      "label": "Designated Agency may be considered",
+      "by": "client"
+    },
+    {
+      "key": "surveillance",
+      "label": "Section 32 surveillance: Broker may disclose",
+      "by": "agent"
+    }
+  ]
+}

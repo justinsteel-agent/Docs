@@ -1,0 +1,141 @@
+{
+  "tenantId": "kw-pawleys-island",
+  "team": "The Steel Group",
+  "settings": {
+    "brokerageName": "Keller Williams Pawleys Island",
+    "mlsName": "CCAR MLS",
+    "listing": {
+      "protectionDays": 90,
+      "expenseCap": 500,
+      "showingsTerm": "All showings by appointment only.",
+      "adminFeeTerm": "No administrative fee."
+    }
+  },
+  "docusign": {
+    "accountId": "abd7416a-3609-41a2-9b38-f82e6821a135",
+    "baseUri": "https://na4.docusign.net",
+    "packets": {
+      "listing": {
+        "templateId": "783f23ea-6548-41bd-8912-55e4eaae209d",
+        "status": "ready",
+        "documents": {
+          "listing-agreement": "Exclusive Right to Sell Agreement Listing Agreement - 6_26.pdf",
+          "agency-disclosure": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+          "compensation-agreement": "Compensation Agreement - Seller to Buyer's Broker- 3_26.pdf",
+          "kw-multidisclosure": "MultiDisclosure KW - 01_26.pdf",
+          "wire-fraud": "Wire_Fraud_Warning___6_26.pdf"
+        },
+        "roles": {
+          "listingAgent": {
+            "roleName": "Listing Agent",
+            "recipientId": "1"
+          },
+          "seller1": {
+            "roleName": "Seller 1",
+            "recipientId": "2"
+          },
+          "seller2": {
+            "roleName": "Seller 2",
+            "recipientId": "3"
+          }
+        },
+        "fieldRole": "listingAgent",
+        "fields": {
+          "ownerNames": "Owner Names",
+          "brokerageName": "Listing Brokerage",
+          "propertyStreet": "Property Street",
+          "propertyCity": "City",
+          "propertyZip": "Zip",
+          "propertyCounty": "County",
+          "propertyFull": "Property Full Address",
+          "taxMap": "Tax Map",
+          "startDate": "Start Date",
+          "endDate": "End Date",
+          "listPrice": "List Price",
+          "brokerFeePct": "Broker Fee Pct",
+          "buyerBrokerPct": "Buyer Broker Pct",
+          "unrepresentedBuyerPct": "Unrepresented Buyer Extra Pct",
+          "protectionDays": "Protection Days",
+          "expenseCap": "Expense Cap",
+          "mlsName": "MLS Name",
+          "mlsByTerm": "Other Terms 1",
+          "termLengthTerm": "Other Terms 2",
+          "showingsTerm": "Other Terms 3",
+          "adminFeeTerm": "Other Terms 4",
+          "extraTerm1": "Other Terms 5",
+          "extraTerm2": "Other Terms 6",
+          "agentPhone": "Agent Phone"
+        },
+        "standing": {
+          "dualAgency": "Dual Agency may be considered",
+          "designatedAgency": "Designated Agency may be considered",
+          "surveillance": "Surveillance May Disclose X"
+        },
+        "signatures": {
+          "listing-agreement": [
+            "listingAgent",
+            "seller1",
+            "seller2"
+          ],
+          "agency-disclosure": [
+            "listingAgent",
+            "seller1",
+            "seller2"
+          ],
+          "compensation-agreement": [
+            "seller1",
+            "seller2"
+          ],
+          "kw-multidisclosure": [
+            "seller1",
+            "seller2"
+          ],
+          "wire-fraud": [
+            "seller1",
+            "seller2"
+          ]
+        }
+      },
+      "listing-lead-paint": {
+        "templateId": "c54df8a8-6219-4995-99a6-323cf7f77bc1",
+        "status": "ready",
+        "documents": {
+          "lead-paint-addendum": "Lead-Based Paint Addendum for Agreement - 7_24.pdf"
+        },
+        "roles": {
+          "listingAgent": {
+            "roleName": "Listing Agent",
+            "recipientId": "1"
+          },
+          "seller1": {
+            "roleName": "Seller 1",
+            "recipientId": "2"
+          },
+          "seller2": {
+            "roleName": "Seller 2",
+            "recipientId": "3"
+          }
+        },
+        "fieldRole": "listingAgent",
+        "fields": {},
+        "standing": {},
+        "signatures": {
+          "lead-paint-addendum": [
+            "listingAgent",
+            "seller1",
+            "seller2"
+          ]
+        }
+      },
+      "buyer-agency": {
+        "templateId": "b71ea2c4-1faf-42ed-be05-4f65ff9df702",
+        "status": "blocked",
+        "blockedReason": "The buyer agency template has no signature lines or fill-in fields, and only one of its three signer roles. It must be rebuilt in DocuSign first."
+      },
+      "buyer-offer": {
+        "status": "blocked",
+        "blockedReason": "Offers come from the DocuSign Form Library. A way for the app to pull those forms has not been confirmed, so offers are still drafted with the write-buyer-offer skill."
+      }
+    }
+  }
+}

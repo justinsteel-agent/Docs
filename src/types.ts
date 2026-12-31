@@ -1,0 +1,56 @@
+export type Severity = 'ok' | 'warn' | 'stop'
+export interface Finding { severity: Severity; rule: string; message: string }
+
+export type FieldType = 'text' | 'date' | 'money' | 'percent' | 'integer' | 'choice'
+export interface FieldDef {
+  key: string; label: string; documents: string[]; type: FieldType
+  /** Where the value comes from: "<intake|property|tenant|agent|crm|computed>:<path>" */
+  source: string
+  required: boolean; options?: string[]; weekday?: boolean; decision?: string
+}
+export interface RoleDef { key: string; label: string; kind: 'agent' | 'client'; routingOrder: number; required: boolean }
+export interface DocumentDef { key: string; form: string; title: string; edition: string; when?: string }
+export interface StandingRule { key: string; label: string; by: 'client' | 'agent' }
+export interface PacketDef {
+  id: string; version: number; name: string; state: string; needsProperty: boolean
+  documents: DocumentDef[]; addOns: { packet: string; when: string }[]
+  roles: RoleDef[]; fields: FieldDef[]; standing: StandingRule[]
+}
+
+export interface Signer { name: string; email?: string; phone?: string }
+export interface Property {
+  street: string; unit?: string; city: string; zip: string; county: string; state: string
+  taxMap?: string; yearBuilt?: number
+  /** Names of facts a person has confirmed. Parcel data stays unverified until listed here. */
+  confirmed: string[]
+}
+export interface Facts {
+  packet: string
+  signers: Record<string, Signer | undefined>
+  property?: Property
+  intake: Record<string, string | number | undefined>
+}
+
+export interface PacketMapping {
+  templateId?: string; status: 'ready' | 'blocked'; blockedReason?: string
+  documents?: Record<string, string>
+  roles?: Record<string, { roleName: string; recipientId: string }>
+  /** Role that holds the fill-in fields. */
+  fieldRole?: string
+  fields?: Record<string, string>
+  standing?: Record<string, string>
+  signatures?: Record<string, string[]>
+}
+export interface Tenant {
+  tenantId: string; team: string
+  settings: Record<string, unknown> & { brokerageName: string }
+  docusign: { accountId: string; baseUri: string; packets: Record<string, PacketMapping> }
+}
+
+export interface Plan {
+  packets: PacketDef[]
+  roles: RoleDef[]
+  signers: Record<string, Signer>
+  values: Record<string, string>
+  findings: Finding[]
+}

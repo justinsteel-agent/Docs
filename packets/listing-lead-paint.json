@@ -1,0 +1,41 @@
+{
+  "id": "listing-lead-paint",
+  "version": 1,
+  "name": "Listing add-on: Lead Paint",
+  "state": "SC",
+  "needsProperty": true,
+  "documents": [
+    {
+      "key": "lead-paint-addendum",
+      "form": "",
+      "title": "Lead-Based Paint Addendum for Agreement",
+      "edition": "7/24"
+    }
+  ],
+  "addOns": [],
+  "roles": [
+    {
+      "key": "listingAgent",
+      "label": "Listing Agent",
+      "kind": "agent",
+      "routingOrder": 1,
+      "required": true
+    },
+    {
+      "key": "seller1",
+      "label": "Seller 1",
+      "kind": "client",
+      "routingOrder": 2,
+      "required": true
+    },
+    {
+      "key": "seller2",
+      "label": "Seller 2",
+      "kind": "client",
+      "routingOrder": 2,
+      "required": false
+    }
+  ],
+  "fields": [],
+  "standing": []
+}

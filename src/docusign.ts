@@ -1,0 +1,121 @@
+/**
+ * Translates a plan into DocuSign requests and checks the draft that comes back.
+ * The request shapes match the DocuSign connector and the eSignature REST API v2.1.
+ * There is deliberately no function here that sends an envelope.
+ */
+import type { Finding, PacketMapping, Plan, Tenant } from './types.ts'
+import { hasStop } from './plan.ts'
+
+export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; required?: string }
+export interface Recipient {
+  recipientId: string; roleName: string; name: string; email: string; routingOrder: string
+  tabs?: { textTabs?: Tab[]; signHereTabs?: Tab[]; initialHereTabs?: Tab[] }
+}
+export interface DraftDocument { documentId: string; name: string; order: string }
+export interface Draft { recipients: Recipient[]; documents: DraftDocument[] }
+
+function mappings(plan: Plan, tenant: Tenant): PacketMapping[] {
+  return plan.packets.map(p => {
+    const m = tenant.docusign.packets[p.id]
+    if (!m) throw new Error(`${p.name} has no DocuSign setup.`)
+    if (m.status !== 'ready') throw new Error(m.blockedReason ?? `${p.name} is not ready to use.`)
+    return m
+  })
+}
+
+/** Request that creates the draft. Refuses while any stop is open. */
+export function createDraftRequest(plan: Plan, tenant: Tenant, emailSubject: string) {
+  if (hasStop(plan.findings)) throw new Error('Fix every stop before creating the draft.')
+  return {
+    status: 'created' as const,
+    emailSubject,
+    compositeTemplates: mappings(plan, tenant).map((m, i) => ({
+      compositeTemplateId: String(i + 1),
+      serverTemplates: [{ sequence: '1', templateId: m.templateId! }],
+      inlineTemplates: [{
+        sequence: '2',
+        recipients: {
+          signers: plan.roles.filter(r => plan.signers[r.key]).map(r => ({
+            name: plan.signers[r.key]!.name.trim(), email: plan.signers[r.key]!.email!.trim(),
+            recipientId: m.roles![r.key]!.recipientId, roleName: m.roles![r.key]!.roleName, routingOrder: String(r.routingOrder),
+          })),
+        },
+      }],
+    })),
+  }
+}
+
+/** DocuSign keeps an unused role as a nameless signer, with required fields, so it must be removed. */
+export function unusedRecipients(plan: Plan, tenant: Tenant, draft: Draft): string[] {
+  const used = new Set(plan.roles.filter(r => plan.signers[r.key]).map(r => mappings(plan, tenant)[0]!.roles![r.key]!.roleName))
+  return draft.recipients.filter(r => !used.has(r.roleName) && !r.name && !r.email).map(r => r.recipientId)
+}
+
+function expectedFields(plan: Plan, tenant: Tenant, draft: Draft) {
+  const maps = mappings(plan, tenant)
+  return plan.packets.flatMap((p, i) => {
+    const m = maps[i]!
+    const holder = m.fieldRole && draft.recipients.find(r => r.roleName === m.roles![m.fieldRole!]!.roleName)
+    return p.fields.flatMap(def => def.documents.map(docKey => {
+      const documentId = draft.documents.find(d => d.name === m.documents![docKey])?.documentId
+      const tabs = (holder && holder.tabs?.textTabs || []).filter(t => t.tabLabel === m.fields![def.key] && t.documentId === documentId)
+      return { def, docKey, recipientId: holder ? holder.recipientId : '', tabs, value: plan.values[def.key] ?? '' }
+    }))
+  })
+}
+
+/** Values to write, per recipient. A field missing from the form is an error, never skipped. */
+export function fillRequests(plan: Plan, tenant: Tenant, draft: Draft) {
+  const byRecipient = new Map<string, { tabId: string; value: string }[]>()
+  for (const f of expectedFields(plan, tenant, draft)) {
+    if (!f.tabs.length) throw new Error(`The form has no "${f.def.label}" field on ${f.docKey}. The DocuSign template has changed.`)
+    for (const t of f.tabs) if ((t.value ?? '') !== f.value)
+      byRecipient.set(f.recipientId, [...(byRecipient.get(f.recipientId) ?? []), { tabId: t.tabId, value: f.value }])
+  }
+  return [...byRecipient].map(([recipientId, textTabs]) => ({ recipientId, tabs: { textTabs } }))
+}
+
+/** Reads the finished draft back from DocuSign and proves it matches the plan. */
+export function checkDraft(plan: Plan, tenant: Tenant, draft: Draft): Finding[] {
+  const maps = mappings(plan, tenant)
+  const out: Finding[] = []
+  const stop = (rule: string, message: string) => out.push({ severity: 'stop', rule, message })
+
+  const wanted = plan.packets.flatMap((p, i) => p.documents.map(d => maps[i]!.documents![d.key]))
+  const actual = [...draft.documents].sort((a, b) => Number(a.order) - Number(b.order)).map(d => d.name)
+  if (JSON.stringify(wanted) !== JSON.stringify(actual)) stop('documents', `Documents do not match the packet. Expected: ${wanted.join('; ')}. Found: ${actual.join('; ')}.`)
+
+  const roles = plan.roles.filter(r => plan.signers[r.key])
+  if (draft.recipients.length !== roles.length) stop('recipients', `The draft has ${draft.recipients.length} signers but should have ${roles.length}.`)
+  for (const r of roles) {
+    const s = plan.signers[r.key]!, rec = draft.recipients.find(x => x.roleName === maps[0]!.roles![r.key]!.roleName)
+    if (!rec) { stop('recipients', `${r.label} is not on the draft.`); continue }
+    if (rec.name !== s.name.trim() || rec.email.toLowerCase() !== s.email?.trim().toLowerCase()) stop('recipients', `${r.label} on the draft does not match ${s.name}.`)
+    if (rec.routingOrder !== String(r.routingOrder)) stop('routing', `${r.label} signs in the wrong order.`)
+
+    plan.packets.forEach((p, i) => {
+      for (const d of p.documents) {
+        const id = draft.documents.find(x => x.name === maps[i]!.documents![d.key])?.documentId
+        if (maps[i]!.signatures![d.key]?.includes(r.key) && !rec.tabs?.signHereTabs?.some(t => t.documentId === id))
+          stop('signature', `${r.label} has nowhere to sign on ${d.title}.`)
+      }
+      for (const rule of p.standing.filter(x => x.by === r.kind)) {
+        const label = maps[i]!.standing![rule.key]
+        const found = rule.by === 'client' ? rec.tabs?.initialHereTabs?.some(t => t.tabLabel === label) : rec.tabs?.textTabs?.some(t => t.tabLabel === label && t.value === 'X')
+        if (!found) stop('standing-rule', `${rule.label} is not set for ${r.label}.`)
+      }
+    })
+  }
+
+  for (const f of expectedFields(plan, tenant, draft)) {
+    if (!f.tabs.length) stop('fields', `The form has no "${f.def.label}" field on ${f.docKey}.`)
+    for (const t of f.tabs) if ((t.value ?? '') !== f.value) stop('fields', `${f.def.label} on ${f.docKey} says "${t.value ?? ''}" but should say "${f.value}".`)
+  }
+  for (const rec of draft.recipients) for (const t of rec.tabs?.textTabs ?? []) {
+    if (/_{3,}/.test(t.value ?? '')) stop('blank-line', `"${t.tabLabel}" still has an unfilled blank line.`)
+    if (t.required === 'true' && !t.value) stop('required', `"${t.tabLabel}" is required and empty.`)
+  }
+  if (plan.packets.some(p => p.id === 'listing-lead-paint'))
+    out.push({ severity: 'warn', rule: 'lead-paint', message: 'Lead paint: DocuSign does not force the seller to initial the knowledge and records choices. Check both are initialed before filing.' })
+  return out
+}

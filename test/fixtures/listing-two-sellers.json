@@ -1,0 +1,682 @@
+{
+ "recipients": [
+  {
+   "recipientId": "1",
+   "roleName": "Listing Agent",
+   "name": "TEST Listing Agent",
+   "email": "test.agent@example.com",
+   "routingOrder": "1",
+   "tabs": {
+    "textTabs": [
+     {
+      "tabId": "8b469b0c-9d65-4767-8704-584cb55f3f99",
+      "tabLabel": "Owner Names",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "772b4f5b-5732-4f6d-9a28-ff8e71353145",
+      "tabLabel": "Listing Brokerage",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "Keller Williams Realty",
+      "required": "false"
+     },
+     {
+      "tabId": "6871d9fd-21b2-488d-9c77-17ea4055b78b",
+      "tabLabel": "Property Street",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "33a8db37-5e01-4879-a9e3-2214a3c9e77a",
+      "tabLabel": "Tax Map",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "f1810597-1065-417e-952e-53b5a6a20880",
+      "tabLabel": "City",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "5b982389-5836-45f6-b308-ee2f50fed853",
+      "tabLabel": "Zip",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "1bd7dd84-88c7-4849-aefb-10371b7751c1",
+      "tabLabel": "County",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "52ed56d2-9227-4792-a86c-ec31d9be4bf9",
+      "tabLabel": "Start Date",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "93597326-bbcf-4232-a4e1-abac35b552fa",
+      "tabLabel": "End Date",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "d8a708cf-8d92-4e34-bbbe-a6b273de5bb8",
+      "tabLabel": "List Price",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "2992b39c-8dbc-47ee-be3c-c3ac3b3548c7",
+      "tabLabel": "Broker Fee Pct X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "X",
+      "required": "false"
+     },
+     {
+      "tabId": "a8304d5f-2274-445f-8f96-30cc136b80d3",
+      "tabLabel": "Broker Fee Pct",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "3",
+      "required": "false"
+     },
+     {
+      "tabId": "99cbf2bc-c405-4dd5-880c-85ac7c3c568c",
+      "tabLabel": "Protection Days",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "90",
+      "required": "false"
+     },
+     {
+      "tabId": "aa4f307c-7bfd-4720-9ae2-5daa3893b484",
+      "tabLabel": "Unrepresented Buyer Extra Pct",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "3",
+      "required": "false"
+     },
+     {
+      "tabId": "bf535815-4361-4cd3-a489-12098534d8a0",
+      "tabLabel": "Concessions Agrees X",
+      "documentId": "1",
+      "pageNumber": "3",
+      "value": "X",
+      "required": "false"
+     },
+     {
+      "tabId": "cd33104e-f7ae-414c-8352-9109c2171b37",
+      "tabLabel": "Expense Cap",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "500",
+      "required": "false"
+     },
+     {
+      "tabId": "528c7dd4-8b43-4c81-84b2-73629596d1a2",
+      "tabLabel": "MLS Name",
+      "documentId": "1",
+      "pageNumber": "5",
+      "value": "CCAR MLS",
+      "required": "false"
+     },
+     {
+      "tabId": "eb17f84b-2aeb-440f-b9f1-55bd84ebd4dc",
+      "tabLabel": "Internet Display Agrees X",
+      "documentId": "1",
+      "pageNumber": "5",
+      "value": "X",
+      "required": "false"
+     },
+     {
+      "tabId": "1b69fa37-1367-456a-ae6f-a09b992473ad",
+      "tabLabel": "Lockbox Agrees X",
+      "documentId": "1",
+      "pageNumber": "5",
+      "value": "X",
+      "required": "false"
+     },
+     {
+      "tabId": "bf388ec4-5ab8-49ca-b564-4a2997f1f210",
+      "tabLabel": "Surveillance May Disclose X",
+      "documentId": "1",
+      "pageNumber": "6",
+      "value": "X",
+      "required": "false"
+     },
+     {
+      "tabId": "afa86cee-7a76-4697-8712-d0fae1e30a0d",
+      "tabLabel": "Other Terms 1",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "To be listed in CCAR MLS by ______________ EOD.",
+      "required": "false"
+     },
+     {
+      "tabId": "cd3b221d-b3a9-4844-9c3d-c0d87b05293e",
+      "tabLabel": "Other Terms 2",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "Term ends 6 months after the CCAR MLS go-live date.",
+      "required": "false"
+     },
+     {
+      "tabId": "b936273f-8293-4413-887f-328e144bd295",
+      "tabLabel": "Other Terms 3",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "All showings by appointment only.",
+      "required": "false"
+     },
+     {
+      "tabId": "0662265f-989c-4903-92af-f98ebc4084c3",
+      "tabLabel": "Other Terms 4",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "No administrative fee.",
+      "required": "false"
+     },
+     {
+      "tabId": "719ba343-1d3a-4faa-98d2-253097807a45",
+      "tabLabel": "Other Terms 5",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "a60b1ef0-6adc-4472-9589-fb546b719501",
+      "tabLabel": "Other Terms 6",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "018487d7-23e0-4b06-8242-2c6aa25ff759",
+      "tabLabel": "Listing Brokerage",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "Keller Williams Realty",
+      "required": "false"
+     },
+     {
+      "tabId": "6740c99c-fec8-4d5a-bc47-7f645703be4d",
+      "tabLabel": "Agent Phone",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "(843) 555-0199",
+      "required": "false"
+     },
+     {
+      "tabId": "ac439f17-4a61-4522-9dc7-3788b1c94207",
+      "tabLabel": "Listing Brokerage",
+      "documentId": "2",
+      "pageNumber": "3",
+      "value": "Keller Williams Realty",
+      "required": "false"
+     },
+     {
+      "tabId": "1af07879-c06a-4442-b332-300e99e0c982",
+      "tabLabel": "Owner Names",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "8ab80372-4c37-47d2-8409-6e87fc0d8d60",
+      "tabLabel": "Property Full Address",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "517d00cd-f01c-475f-94f9-6bac57bf56a4",
+      "tabLabel": "Listing Brokerage",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "Keller Williams Realty",
+      "required": "false"
+     },
+     {
+      "tabId": "d68270c4-174e-4f7c-ae8c-dfbd865cbb3e",
+      "tabLabel": "Buyer Broker Pct X",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "X",
+      "required": "false"
+     },
+     {
+      "tabId": "6fc1e576-fcb7-42dc-a50c-c30e846dda5c",
+      "tabLabel": "Buyer Broker Pct",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "3",
+      "required": "false"
+     }
+    ],
+    "signHereTabs": [
+     {
+      "tabId": "74d89a37-ff3e-4410-ad91-6153d61633f0",
+      "tabLabel": "220 broker signature",
+      "documentId": "1",
+      "pageNumber": "7"
+     },
+     {
+      "tabId": "8a2cd3c5-860e-44f8-85c2-602a2ffa4592",
+      "tabLabel": "110 signature",
+      "documentId": "2",
+      "pageNumber": "3"
+     }
+    ],
+    "initialHereTabs": [
+     {
+      "tabId": "af327efb-817e-43f5-92ae-e2ee70323c4e",
+      "tabLabel": "220 p1 initials",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "3d87aff7-fe56-45b3-92bb-438d01574507",
+      "tabLabel": "220 p2 initials",
+      "documentId": "1",
+      "pageNumber": "2"
+     },
+     {
+      "tabId": "f97f6803-ee11-4cea-b709-cd1e1da1a170",
+      "tabLabel": "220 p3 initials",
+      "documentId": "1",
+      "pageNumber": "3"
+     },
+     {
+      "tabId": "d32beb9c-957b-4025-b5e1-8912f1d72d8f",
+      "tabLabel": "220 p4 initials",
+      "documentId": "1",
+      "pageNumber": "4"
+     },
+     {
+      "tabId": "60cbd306-49a7-479f-a6ae-2c8d87b6bc58",
+      "tabLabel": "220 p5 initials",
+      "documentId": "1",
+      "pageNumber": "5"
+     },
+     {
+      "tabId": "1992fb1a-6e99-4dd9-889d-04039fef2d18",
+      "tabLabel": "220 p6 initials",
+      "documentId": "1",
+      "pageNumber": "6"
+     },
+     {
+      "tabId": "fc9db35b-b331-468a-a8ce-7433e2c642d8",
+      "tabLabel": "220 p7 initials",
+      "documentId": "1",
+      "pageNumber": "7"
+     }
+    ]
+   }
+  },
+  {
+   "recipientId": "2",
+   "roleName": "Seller 1",
+   "name": "TEST Seller One",
+   "email": "test.seller1@example.com",
+   "routingOrder": "2",
+   "tabs": {
+    "textTabs": [
+     {
+      "tabId": "c65d554f-8d1a-493c-b154-6894ba840e86",
+      "tabLabel": "KW Seller box",
+      "documentId": "4",
+      "pageNumber": "1",
+      "value": "X",
+      "required": "false"
+     }
+    ],
+    "signHereTabs": [
+     {
+      "tabId": "f609c054-03b2-4b11-aac7-46d432a54cd3",
+      "tabLabel": "220 signature",
+      "documentId": "1",
+      "pageNumber": "7"
+     },
+     {
+      "tabId": "e44f379c-76f1-45eb-be8f-06736d630092",
+      "tabLabel": "110 signature",
+      "documentId": "2",
+      "pageNumber": "3"
+     },
+     {
+      "tabId": "0294f307-efbe-473b-a0e5-a2ee89a68c8e",
+      "tabLabel": "120 signature",
+      "documentId": "3",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "fb4d0265-0eb0-4e6e-8c8d-aef865a98228",
+      "tabLabel": "KW signature",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "1f690b79-2758-4f51-83ea-374e1be2b5c8",
+      "tabLabel": "610 signature",
+      "documentId": "5",
+      "pageNumber": "1"
+     }
+    ],
+    "initialHereTabs": [
+     {
+      "tabId": "07447aa9-981f-4a06-b254-e7d98eca2825",
+      "tabLabel": "Agency explained ack",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "3706c23b-64b0-4804-ad53-0713ecdb3364",
+      "tabLabel": "Dual Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "5293bf79-3cce-418b-9668-3e39acc1245e",
+      "tabLabel": "Designated Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "26b104b1-1d2c-4a9e-84fe-094352207671",
+      "tabLabel": "Unrepresented buyer pct option",
+      "documentId": "1",
+      "pageNumber": "2"
+     },
+     {
+      "tabId": "eff04157-7de9-4c89-91ba-4f54cfaa93c5",
+      "tabLabel": "MLS Option 1",
+      "documentId": "1",
+      "pageNumber": "5"
+     },
+     {
+      "tabId": "58386990-7576-4d36-83c2-4be14c9466b0",
+      "tabLabel": "220 p1 initials",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "fa6691e1-e0d1-4b3a-9df6-38a6ef0bdd00",
+      "tabLabel": "220 p2 initials",
+      "documentId": "1",
+      "pageNumber": "2"
+     },
+     {
+      "tabId": "f4ac1c74-ec29-4dc8-a371-5fdcfce04d00",
+      "tabLabel": "220 p3 initials",
+      "documentId": "1",
+      "pageNumber": "3"
+     },
+     {
+      "tabId": "255320cd-a092-4ddc-b64a-50ceefdd91f9",
+      "tabLabel": "220 p4 initials",
+      "documentId": "1",
+      "pageNumber": "4"
+     },
+     {
+      "tabId": "1c9c6f58-2d8a-41a9-913b-69407d8f43de",
+      "tabLabel": "220 p5 initials",
+      "documentId": "1",
+      "pageNumber": "5"
+     },
+     {
+      "tabId": "940e5b38-4955-4760-b310-1d78965a7f09",
+      "tabLabel": "220 p6 initials",
+      "documentId": "1",
+      "pageNumber": "6"
+     },
+     {
+      "tabId": "cd4cc5b8-0cf8-4d63-a1a9-224b2761d54a",
+      "tabLabel": "220 p7 initials",
+      "documentId": "1",
+      "pageNumber": "7"
+     },
+     {
+      "tabId": "93b806d6-7254-430d-bcbb-b1e8c2f5c84f",
+      "tabLabel": "KW initials y101",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "16ac1385-e064-4d60-8e42-9a7c6c9f0f12",
+      "tabLabel": "KW initials y164",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "6088733e-5532-4955-aadf-39c9a1da9ff5",
+      "tabLabel": "KW initials y257",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "9484dff9-23aa-48e4-b5b8-052018d41ff1",
+      "tabLabel": "KW initials y419",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "299166eb-59a8-435f-b330-79590d96a6d8",
+      "tabLabel": "KW initials y506",
+      "documentId": "4",
+      "pageNumber": "1"
+     }
+    ]
+   }
+  },
+  {
+   "recipientId": "3",
+   "roleName": "Seller 2",
+   "name": "TEST Seller Two",
+   "email": "test.seller2@example.com",
+   "routingOrder": "2",
+   "tabs": {
+    "textTabs": [
+     {
+      "tabId": "d3d29e73-9fa0-46f7-b793-81dd83bd47c7",
+      "tabLabel": "KW Seller box",
+      "documentId": "4",
+      "pageNumber": "1",
+      "value": "X",
+      "required": "false"
+     }
+    ],
+    "signHereTabs": [
+     {
+      "tabId": "324de1d0-9135-4394-9334-e322dc88b8ff",
+      "tabLabel": "220 signature",
+      "documentId": "1",
+      "pageNumber": "7"
+     },
+     {
+      "tabId": "47aa64cb-3328-4d5e-9ff3-1f3f52a76fd7",
+      "tabLabel": "110 signature",
+      "documentId": "2",
+      "pageNumber": "3"
+     },
+     {
+      "tabId": "0ca6a0d0-1c67-4266-a3cc-474574a5da35",
+      "tabLabel": "120 signature",
+      "documentId": "3",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "cef09a80-83a2-4c6c-a394-87aebb624b63",
+      "tabLabel": "KW signature",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "fbfa6e47-1252-4f68-8874-8324fed20b72",
+      "tabLabel": "610 signature",
+      "documentId": "5",
+      "pageNumber": "1"
+     }
+    ],
+    "initialHereTabs": [
+     {
+      "tabId": "1c76dc30-0d60-4f41-9964-3e171215633d",
+      "tabLabel": "Agency explained ack",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "010681f0-5aff-4f97-bb5b-4c06b70bd440",
+      "tabLabel": "Dual Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "3ad29bb7-e092-4ce5-beeb-510a19de7626",
+      "tabLabel": "Designated Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "d25426d4-af9c-476a-a250-2d42a09db498",
+      "tabLabel": "Unrepresented buyer pct option",
+      "documentId": "1",
+      "pageNumber": "2"
+     },
+     {
+      "tabId": "f1cbd253-c86a-4dd4-a71d-a0642795b993",
+      "tabLabel": "MLS Option 1",
+      "documentId": "1",
+      "pageNumber": "5"
+     },
+     {
+      "tabId": "91c47da5-184c-48d9-9472-9a91810ee1c4",
+      "tabLabel": "220 p1 initials",
+      "documentId": "1",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "f134ec55-2e26-407b-aa5c-8f120ed3c16c",
+      "tabLabel": "220 p2 initials",
+      "documentId": "1",
+      "pageNumber": "2"
+     },
+     {
+      "tabId": "8b7dc2e7-a0e8-408a-9f01-8b2bbceee030",
+      "tabLabel": "220 p3 initials",
+      "documentId": "1",
+      "pageNumber": "3"
+     },
+     {
+      "tabId": "d74bfdf8-8298-4694-a79b-e27e8c335b92",
+      "tabLabel": "220 p4 initials",
+      "documentId": "1",
+      "pageNumber": "4"
+     },
+     {
+      "tabId": "2ec28e4c-6061-409e-8033-d3b085412a1d",
+      "tabLabel": "220 p5 initials",
+      "documentId": "1",
+      "pageNumber": "5"
+     },
+     {
+      "tabId": "4f4c5de5-8b09-4fb5-ab94-f77e224aaf22",
+      "tabLabel": "220 p6 initials",
+      "documentId": "1",
+      "pageNumber": "6"
+     },
+     {
+      "tabId": "08ae4dbd-3104-4f6e-a067-0cc80ff080e5",
+      "tabLabel": "220 p7 initials",
+      "documentId": "1",
+      "pageNumber": "7"
+     },
+     {
+      "tabId": "f0f9bb55-923b-432e-9b82-363c033d2aeb",
+      "tabLabel": "KW initials y101",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "cf46150a-b2b5-45a0-9e03-e7dc766f24c5",
+      "tabLabel": "KW initials y164",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "be949623-cad1-4c99-9086-6d30a37f486e",
+      "tabLabel": "KW initials y257",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "2e9d43a9-6b91-4050-be5a-f5240d9e5459",
+      "tabLabel": "KW initials y419",
+      "documentId": "4",
+      "pageNumber": "1"
+     },
+     {
+      "tabId": "d8bed610-65b2-4674-8cd7-5a7ae92e21fd",
+      "tabLabel": "KW initials y506",
+      "documentId": "4",
+      "pageNumber": "1"
+     }
+    ]
+   }
+  }
+ ],
+ "documents": [
+  {
+   "documentId": "1",
+   "name": "Exclusive Right to Sell Agreement Listing Agreement - 6_26.pdf",
+   "order": "1"
+  },
+  {
+   "documentId": "2",
+   "name": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+   "order": "2"
+  },
+  {
+   "documentId": "3",
+   "name": "Compensation Agreement - Seller to Buyer's Broker- 3_26.pdf",
+   "order": "3"
+  },
+  {
+   "documentId": "4",
+   "name": "MultiDisclosure KW - 01_26.pdf",
+   "order": "4"
+  },
+  {
+   "documentId": "5",
+   "name": "Wire_Fraud_Warning___6_26.pdf",
+   "order": "5"
+  }
+ ]
+}
