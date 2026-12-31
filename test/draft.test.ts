@@ -6,6 +6,7 @@ import { steelGroup } from '../src/definitions.ts'
 import { buildPlan } from '../src/plan.ts'
 import { assertDraftOnly, draftMessage, makeDraft, subjectFor, type Call } from '../src/draft.ts'
 import { connect, keysFromEnv, signIn } from '../src/docusign-api.ts'
+import { throughConnector, TOOLS, toTool, type CallTool } from '../src/docusign-connector.ts'
 import type { Draft, Tab } from '../src/docusign.ts'
 import { buyerFacts, listingFacts } from './facts.ts'
 
@@ -96,6 +97,8 @@ test('sending, voiding and deleting are refused', () => {
 test('long addresses keep the subject inside DocuSign\'s limit', () => {
   const f = listingFacts(); f.property!.street = '1234 Extraordinarily Long Plantation Boulevard Extension'
   assert.equal(subjectFor(buildPlan(f, tenant), tenant), 'Listing Agreement - Keller Williams Pawleys Island')
+  const label = 'TEST DRAFT - DO NOT SEND - ', short = subjectFor(buildPlan(listingFacts(), tenant), tenant, label)
+  assert.ok(short.startsWith(label) && `NOT READY - ${short}`.length <= 100, short)
 })
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -124,4 +127,34 @@ test('the connection signs in once, repeats reads only, and keeps client details
   assert.deepEqual(seen.map(x => x.split(' ')[0]), ['POST', 'GET', 'GET', 'POST'])
   const consent = connect(tenant, keysFromEnv(env), (async () => json(400, { error: 'consent_required' })) as typeof fetch)
   await assert.rejects(consent('GET', '/x'), /one-time permission/)
+})
+
+test('the chat page makes the same draft through the DocuSign connector', async () => {
+  const d = fakeDocuSign('listing-lead-paint-one-seller'), used = new Set<string>()
+  // Undoes the translation, so the DocuSign stand-in sees what the connector would do.
+  const callTool: CallTool = async (server, tool, input, options) => {
+    assert.equal(server, 'Docusign'); assert.deepEqual(options, { cache: false }); used.add(tool)
+    const i = input as { envelopeId: string; recipientId: string; envelopeDefinition: unknown; tabs: unknown; envelopeUpdate: unknown; recipientsToRemove: { signers: { recipientId: string }[] } }, at = `/envelopes/${i.envelopeId}`
+    const [m, p, b] = ({
+      createEnvelope: ['POST', '/envelopes', i.envelopeDefinition], listRecipients: ['GET', `${at}/recipients?include_tabs=true`], listEnvelopeDocuments: ['GET', `${at}/documents`],
+      updateEnvelopeRecipients: ['DELETE', `${at}/recipients/${i.recipientsToRemove?.signers[0]!.recipientId}`], updateEnvelopeTabs: ['PUT', `${at}/recipients/${i.recipientId}/tabs`, i.tabs], updateEnvelope: ['PUT', at, i.envelopeUpdate],
+    } as Record<string, [string, string, unknown?]>)[tool]!
+    return { payload: await d.call(m, p, b) }
+  }
+  const r = await makeDraft(buildPlan(listingFacts(), tenant), tenant, throughConnector('acct', callTool))
+  assert.equal(r.ok, true)
+  assert.deepEqual([...used].sort(), [...TOOLS].sort())
+  assert.throws(() => toTool('acct', 'PUT', `/envelopes/${id}`, { status: 'sent' }), /only creates and fills drafts/)
+})
+
+test('connector problems say what to do, and only reads are repeated', async () => {
+  const failing = (error: object) => { const calls: string[] = []; return { calls, call: throughConnector('acct', async (_s, tool) => { calls.push(tool); throw error }, 1) } }
+  const signedOut = failing({ code: 'needs_reauth' })
+  await assert.rejects(signedOut.call('POST', '/envelopes', { status: 'created' }), /sign in again/)
+  const lost = failing({ code: 'server_unavailable', retryable: true })
+  await assert.rejects(lost.call('POST', '/envelopes', { status: 'created' }), /Check your DocuSign drafts/)
+  assert.equal(lost.calls.length, 1)
+  await assert.rejects(lost.call('GET', `/envelopes/${id}/documents`), /did not answer/)
+  assert.equal(lost.calls.length, 3)
+  await assert.rejects(failing({ code: 'tool_error', message: 'Error: { "errorCode": "INVALID_EMAIL", "message": "pat@example.com" }' }).call('POST', '/envelopes', { status: 'created' }), { message: 'DocuSign refused the request (INVALID_EMAIL).' })
 })

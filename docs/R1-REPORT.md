@@ -76,7 +76,9 @@ Built: on approval the app creates the draft, removes unused signer slots, fills
 - The app can only create drafts, fill them, read them and remove an unused signer slot. Requests to send, void or delete a draft are refused in code.
 - If DocuSign does not answer when creating a draft, the app does not try again, so it cannot make duplicates. It asks the agent to look first.
 - Settings to add in Netlify after go-live: DOCUSIGN_INTEGRATION_KEY, DOCUSIGN_USER_ID, DOCUSIGN_PRIVATE_KEY.
-- Not connected to the chat yet. That happens in the server that receives the texts.
+- Connected to the chat page through the agent's own DocuSign connection in Claude, so it does not wait for go-live. Checked in a browser against a stand-in for DocuSign. The first real run from the page is Justin's to make, because Claude asks the signed-in person for permission.
+- Drafts from the page are titled TEST DRAFT - DO NOT SEND and use a sample agent. Made-up clients only.
+- The SureSend number cannot forward texts, so texting waits for a separate number.
 
 ## Text chat proof of concept (December 31, 2026)
 The conversation is built for buyer agency and listing: one line or the whole deal in, questions only for what is missing, a summary, and approval only on YES. It is tested with made-up clients. It is not connected to a phone number or to DocuSign.

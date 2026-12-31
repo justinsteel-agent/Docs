@@ -8,6 +8,7 @@ Turns the facts of a deal into a DocuSign draft for an agent to review. It creat
 - `src/docusign.ts`: builds the DocuSign requests and checks the finished draft.
 - `src/draft.ts`: runs an approved deal through DocuSign, start to finish. Refuses anything beyond creating and filling a draft.
 - `src/docusign-api.ts`: the app's own DocuSign sign-in. Keys come from environment settings only.
+- `src/docusign-connector.ts`: the same requests over the agent's DocuSign connection in Claude, for the chat page.
 - `src/chat.ts`, `src/reader.ts`: the text conversation, and reading a whole deal from one message.
 - `src/crm.ts`: SureSend contact lookup. Parked; nothing uses it.
 - `preview/`: builds the private chat test page.

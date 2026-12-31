@@ -27,10 +27,10 @@ export function assertDraftOnly(method: string, path: string, body?: unknown) {
 
 const NOT_READY = 'NOT READY - '
 /** DocuSign allows 100 characters in a subject. */
-export function subjectFor(plan: Plan, tenant: Tenant): string {
+export function subjectFor(plan: Plan, tenant: Tenant, label = ''): string {
   const firm = tenant.settings.brokerageName, name = `${plan.packets[0]!.name} Agreement`
   const full = [name, plan.values.propertyStreet, firm].filter(Boolean).join(' - ')
-  return full.length + NOT_READY.length <= 100 ? full : `${name} - ${firm}`
+  return label + ((NOT_READY + label + full).length <= 100 ? full : `${name} - ${firm}`)
 }
 
 async function readDraft(call: Call, id: string): Promise<Draft> {
@@ -50,7 +50,7 @@ export interface DraftResult {
 
 export async function makeDraft(plan: Plan, tenant: Tenant, call: Call, label = ''): Promise<DraftResult> {
   const guarded: Call = async (method, path, body) => { assertDraftOnly(method, path, body); return call(method, path, body) }
-  const subject = label + subjectFor(plan, tenant)
+  const subject = subjectFor(plan, tenant, label)
   const request = createDraftRequest(plan, tenant, NOT_READY + subject)
   let envelopeId: string | undefined
   const failed = (message: string): DraftResult => ({ ok: false, ...(envelopeId && { envelopeId, url: draftUrl(envelopeId) }), findings: [{ severity: 'stop', rule: 'docusign', message }] })
@@ -75,5 +75,5 @@ const draftUrl = (id: string) => `https://apps.docusign.com/send/prepare/${id}`
 export function draftMessage(r: DraftResult): string {
   const notes = r.findings.filter(f => f.severity === (r.ok ? 'warn' : 'stop')).map(f => f.message)
   if (r.ok) return ['Your draft is ready. Nothing has been sent.', ...(notes.length ? ['Check first:', ...notes.map(n => `- ${n}`)] : []), `Review and send it in DocuSign: ${r.url}`].join('\n')
-  return [r.envelopeId ? 'The draft is not right, so do not send it. It is marked NOT READY in DocuSign.' : 'The draft was not created.', ...notes.map(n => `- ${n}`), ...(r.url ? [r.url] : [])].join('\n')
+  return [r.envelopeId ? 'The draft is not right, so do not send it. It is marked NOT READY in DocuSign.' : 'I could not confirm a draft.', ...notes.map(n => `- ${n}`), ...(r.url ? [r.url] : [])].join('\n')
 }
