@@ -154,6 +154,8 @@ function offerReminders(plan: Plan): Finding[] {
   if (v.loanType === 'fha' || v.loanType === 'va') say.push('FHA and VA loans need the FHA/VA Financing Addendum. Add it and tick that it is attached.')
   if (v.proofOfFunds === 'attached') say.push('Proof of funds is marked as attached. Add it to the draft.')
   if (v.leadPaintAttached) say.push('Lead paint: DocuSign does not force the buyer to initial the records and inspection choices. Check both. The seller side of that form comes back from the listing agent.')
-  say.push('Boxes I do not ask about are yours to tick when you sign first: HOA fees and assessments, CL-100, property condition disclosure, and escrow interest.')
+  const option = plan.initials.includes('optionA') ? 'A' : plan.initials.includes('optionB') ? 'B' : undefined
+  if (option) say.push(`The buyers must initial Option ${option} on page 3. The other option still has a box, so tell them to leave it empty.`)
+  say.push('Boxes I do not ask about are yours to tick when you sign first: HOA fees and assessments, CL-100, property condition disclosure, escrow interest, and the page 9 boxes if someone signs for a buyer, such as under a power of attorney.')
   return say.map(message => ({ severity: 'warn', rule: 'offer', message }))
 }

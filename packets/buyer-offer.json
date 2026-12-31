@@ -387,6 +387,17 @@
       "decision": "Asked once; left blank if the agent does not have it."
     },
     {
+      "key": "brokerCredit",
+      "label": "Option A amount toward the buyer's broker",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:brokerCredit",
+      "required": true,
+      "when": "brokerCreditOption=A"
+    },
+    {
       "key": "loanContingent",
       "label": "Contingent on financing",
       "documents": [],
@@ -944,6 +955,18 @@
       "key": "designatedAgency",
       "label": "Designated agency may be considered",
       "by": "client"
+    }
+  ],
+  "conditionalInitials": [
+    {
+      "key": "optionA",
+      "label": "Option A",
+      "when": "brokerCreditOption=A"
+    },
+    {
+      "key": "optionB",
+      "label": "Option B",
+      "when": "brokerCreditOption=B"
     }
   ]
 }

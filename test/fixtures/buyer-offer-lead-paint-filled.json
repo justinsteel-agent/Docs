@@ -281,7 +281,7 @@
       "required": "false",
       "tabId": "e0deed2e-0dfd-4d3f-a6f3-d2d7ffe283fa",
       "tabLabel": "Option A amount",
-      "value": ""
+      "value": "4,000"
      },
      {
       "documentId": "1",
@@ -1116,7 +1116,7 @@
      },
      {
       "documentId": "1",
-      "optional": "true",
+      "optional": "false",
       "pageNumber": "3",
       "scaleValue": "0.5",
       "tabId": "6647d1b8-ed92-4395-9fc7-e72278af9f53",
@@ -1416,7 +1416,7 @@
      },
      {
       "documentId": "1",
-      "optional": "true",
+      "optional": "false",
       "pageNumber": "3",
       "scaleValue": "0.5",
       "tabId": "ab9729b1-ab10-427c-84dc-4387b31909b0",

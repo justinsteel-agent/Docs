@@ -126,9 +126,25 @@ test('offer, two buyers, pre-1978: real template draft becomes a clean draft', (
   assert.deepEqual(plan.findings, [])
   const raw = fixture('buyer-offer-lead-paint')
   assert.ok(hasStop(checkDraft(plan, tenant, raw)), 'the untouched template must not pass')
-  for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) for (const { tabId, value } of tabs.textTabs ?? [])
-    raw.recipients.find(r => r.recipientId === recipientId)!.tabs!.textTabs!.find(t => t.tabId === tabId)!.value = value
+  for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) {
+    const on = raw.recipients.find(r => r.recipientId === recipientId)!.tabs!
+    for (const { tabId, value } of tabs.textTabs ?? []) on.textTabs!.find(t => t.tabId === tabId)!.value = value
+    for (const { tabId, optional } of tabs.initialHereTabs ?? []) on.initialHereTabs!.find(t => t.tabId === tabId)!.optional = optional
+  }
   assert.equal(hasStop(checkDraft(plan, tenant, raw)), false)
+  const must = raw.recipients.slice(1).map(r => r.tabs!.initialHereTabs!.filter(t => /^310 option/.test(t.tabLabel) && t.optional === 'false').map(t => t.tabLabel))
+  assert.deepEqual(must, [['310 option A'], ['310 option A']])
+})
+
+test('offer: Option A or B follows what the seller pays', () => {
+  const b = offer(f => { f.intake.brokerCreditOption = 'B'; delete f.intake.brokerCredit })
+  assert.deepEqual(offerRules(b), [])
+  assert.deepEqual(buildPlan(b, tenant, today).initials, ['optionB'])
+  const none = offer(f => { for (const k of ['sellerPaidCosts', 'brokerCreditOption', 'brokerCredit']) delete f.intake[k] })
+  assert.deepEqual(offerRules(none), [])
+  assert.deepEqual(buildPlan(none, tenant, today).initials, [])
+  assert.ok(offerRules(offer(f => { delete f.intake.brokerCreditOption; delete f.intake.brokerCredit })).includes('broker-credit'), 'an open choice must stop the draft')
+  assert.ok(offerRules(offer(f => { f.intake.brokerCredit = '7,000' })).includes('broker-credit'), 'more than the seller pays must stop the draft')
 })
 
 test('live proof: the filled offer read back from DocuSign on 2026-12-31 passes', () => {

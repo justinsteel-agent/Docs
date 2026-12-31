@@ -39,7 +39,7 @@ export const offerFacts = (): Facts => ({
     startDate: '2026-12-31', termMonths: 6, price: 450000, paymentType: 'financed', loanContingent: 'yes', loanType: 'conventional', loanTerm: '30', loanMaxPct: '80',
     loanApplyBy: '2027-01-08', loanApprovalBy: '2027-01-22', lender: 'TEST Lender', saleContingent: 'no', appraisalContingent: 'yes', closingDate: '2027-02-12',
     offerExpiresDate: '2027-01-05', offerExpiresTime: '5:00', offerExpiresHalf: 'PM', earnestMoney: 5000, earnestDate: '2027-01-08', escrowAgent: 'TEST Law Firm',
-    dueDiligenceDeadline: '2027-01-19', terminationFee: '500', sellerPaidCosts: '6,000', closingAttorney: 'TEST Closing Attorney', sellerNames: 'TEST Seller One and TEST Seller Two',
+    dueDiligenceDeadline: '2027-01-19', terminationFee: '500', sellerPaidCosts: '6,000', brokerCreditOption: 'A', brokerCredit: '4,000', closingAttorney: 'TEST Closing Attorney', sellerNames: 'TEST Seller One and TEST Seller Two',
     listingAgentName: 'TEST Listing Agent', listingBrokerage: 'TEST Realty', listingAgentEmail: 'test.listing@example.com', listingAgentPhone: '(843) 555-0199',
     buyerBrokerFeePct: 3, sellerMayPay: 'yes', protectionDays: 90,
   },

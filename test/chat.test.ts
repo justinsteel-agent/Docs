@@ -191,6 +191,20 @@ test('financed offer on an older home: loan questions asked and lead paint added
   assert.equal(plan.values.loanMaxPct, '80')
 })
 
+test('offer: Option A or B is asked only when the seller pays costs, and again when that amount changes', () => {
+  assert.ok(!answerOffer(start(), cashOffer).asked.some(q => /Option A/.test(q)))
+  const s = start(), { asked, summary } = answerOffer(s, cashOffer, [[/toward your fee/, '4000'], [/seller paying/i, '6000']])
+  assert.ok(asked.some(q => /seller's \$6,?000 can go toward your fee/.test(q)))
+  assert.match(summary, /up to \$4,000 \(Option A\)/)
+  say(s, /(\d+)\. Seller pays/.exec(summary)![1]!)
+  assert.match(say(s, '3000').message, /toward your fee/)
+  assert.match(say(s, '3500').message, /more than/)
+  assert.match(say(s, 'none').message, /none \(Option B\)/)
+  const plan = say(s, 'yes').approved!
+  assert.deepEqual(plan.initials, ['optionB'])
+  assert.equal(plan.values.brokerCredit, undefined)
+})
+
 test('an offer cannot close on a weekend', () => {
   const s = start(), r = { last: '' }
   const done = answerOffer(s, cashOffer)

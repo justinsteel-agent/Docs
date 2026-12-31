@@ -290,6 +290,7 @@
           "earnestDate": "Earnest Date",
           "escrowAgent": "Escrow Agent",
           "sellerPaidCosts": "Seller Paid Costs",
+          "brokerCredit": "Option A amount",
           "loanContingentYes": "Loan Contingent X",
           "loanContingentNo": "Loan Not Contingent X",
           "loan30": "Loan 30 Year X",
@@ -339,6 +340,10 @@
         "standing": {
           "dualAgency": "Dual Agency may be considered",
           "designatedAgency": "Designated Agency may be considered"
+        },
+        "conditionalInitials": {
+          "optionA": "310 option A",
+          "optionB": "310 option B"
         },
         "signatures": {
           "purchase-contract": [

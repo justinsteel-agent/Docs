@@ -194,6 +194,9 @@ export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISO
 
   if (main.id === 'buyer-offer') {
     if (facts.intake.paymentType === 'cash' && facts.intake.loanContingent === 'yes') findings.push(stop('contradiction', 'A cash offer cannot be contingent on financing.'))
+    const amount = (key: string) => Number(String(facts.intake[key] ?? 0).replace(/,/g, '')), option = facts.intake.brokerCreditOption
+    if (amount('sellerPaidCosts') > 0 ? option !== 'A' && option !== 'B' : option !== undefined) findings.push(stop('broker-credit', "Option A or B goes with an amount the seller pays toward the buyer's costs. Give both or neither."))
+    if (option === 'A' && !(amount('brokerCredit') > 0 && amount('brokerCredit') <= amount('sellerPaidCosts'))) findings.push(stop('broker-credit', 'The Option A amount must be more than zero and no more than the seller is paying.'))
     const closing = String(facts.intake.closingDate ?? '')
     if (parseDate(closing)) for (const [key, what] of [['offerExpiresDate', 'The offer expires'], ['dueDiligenceDeadline', 'The due diligence deadline is'], ['earnestDate', 'The earnest money is due'], ['loanApplyBy', 'The loan application is due'], ['loanApprovalBy', 'The loan approval letter is due'], ['proofOfFundsDate', 'The proof of funds is due']] as const)
       if (String(facts.intake[key] ?? '') > closing) findings.push(stop('dates', `${what} after the closing date.`))

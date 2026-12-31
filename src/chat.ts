@@ -403,6 +403,26 @@ const loanTerm: Step = {
   show: s => String(s.facts.intake.loanTermOther ?? `${s.facts.intake.loanTerm} year`),
 }
 const readLoanPct = (t: string) => { const n = readPercent(t); return n !== undefined && n >= 1 && n <= 105 ? String(n) : undefined }
+const paidCosts = (s: Session) => Number(String(s.facts.intake.sellerPaidCosts ?? 0).replace(/,/g, ''))
+const paidStep = maybe(amount('sellerPaidCosts', "Seller pays toward buyer's costs", "How much is the seller paying toward the buyer's closing costs?"), 'brokerCreditOption', 'brokerCredit')
+/** A new amount reopens the Option A or B choice, which depends on it. */
+const sellerPaid: Step = { ...paidStep, clear: s => { paidStep.clear(s); drop('brokerCreditOption', 'brokerCredit')(s) } }
+/** Option A or Option B on page 3 of the contract. The buyers initial the one chosen. */
+const brokerCredit: Step = {
+  id: 'brokerCredit', label: 'Part of that for your fee', when: s => paidCosts(s) > 0, done: has('brokerCreditOption'), clear: drop('brokerCreditOption', 'brokerCredit'),
+  ask: s => `How much of the seller's $${s.facts.intake.sellerPaidCosts} can go toward your fee? Send the most it can be (Option A), or NONE (Option B).`,
+  take: (t, s) => {
+    const said = t.trim().replace(/[.!]$/, '')
+    const n = /^((option )?b|none)$/i.test(said) || isNo(t) ? 0 : /^all( of it)?$/i.test(said) ? paidCosts(s) : readMoney(said.replace(/^option a[:,]? */i, ''))
+    if (n === undefined) return 'Send a dollar amount, or NONE.'
+    if (n > paidCosts(s)) return `That is more than the $${s.facts.intake.sellerPaidCosts} the seller is paying. Send that much or less, or NONE.`
+    drop('brokerCredit')(s)
+    s.facts.intake.brokerCreditOption = n ? 'A' : 'B'
+    if (n) s.facts.intake.brokerCredit = n.toLocaleString('en-US')
+    return undefined
+  },
+  show: s => (s.facts.intake.brokerCreditOption === 'A' ? `up to $${s.facts.intake.brokerCredit} (Option A)` : 'none (Option B)'),
+}
 const person = (key: string, label: string, ask: string): Step => ({
   ...line(key, label, ask, 50),
   take: (t, s) => {
@@ -498,7 +518,7 @@ const STEPS: Record<string, Step[]> = {
     optional('escrowAgent', 'Earnest money held by', 'Who holds the earnest money?', 50, has('earnestMoney')),
     maybe(day('dueDiligenceDeadline', 'Due diligence deadline', 'What date does due diligence end?'), 'terminationFee'),
     maybe(amount('terminationFee', 'Termination fee', 'Termination fee if they back out during due diligence?', has('dueDiligenceDeadline'))),
-    maybe(amount('sellerPaidCosts', "Seller pays toward buyer's costs", "How much is the seller paying toward the buyer's closing costs?")),
+    sellerPaid, brokerCredit,
     optional('closingAttorney', 'Closing attorney', 'Who is the closing attorney?', 55),
     person('listingAgentName', 'Listing agent', 'Who is the listing agent?'), line('listingBrokerage', 'Listing brokerage', 'What brokerage is the listing agent with?', 52), maybe(listingContact),
     optional('sellerNames', 'Sellers', 'Who are the sellers?', 85), deedNames,
