@@ -101,3 +101,6 @@ Once the chat has the clients' names, it fills in email and cell from SureSend a
 
 - Read-only. Updating SureSend from an approved contract is not built.
 - When it is picked up again, the app needs its own SureSend access, kept in Netlify.
+
+## Seller's property condition disclosure (decided December 31, 2026)
+Stays in the third-party system that interviews the seller. It is left out of the listing packet on purpose. Revisit after the listing, buyer agency and offer packets work on real deals.
