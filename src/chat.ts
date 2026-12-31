@@ -338,7 +338,7 @@ const STEPS: Record<string, Step[]> = {
     day('mlsDate', 'MLS date', 'What day does it go live in the MLS?'), term,
     percent('brokerFeePct', 'Listing fee', 'Listing fee, as a percentage?'),
     percent('buyerBrokerPct', "Buyer's broker fee", "Percentage to the buyer's broker?"),
-    percent('unrepresentedBuyerPct', 'Unrepresented buyer fee', 'Extra percentage if the buyer has no agent?'),
+    percent('unrepresentedBuyerPct', 'Unrepresented buyer fee', 'Unrepresented buyer fee? Percentage if the buyer has no agent.'),
     optional('extraTerm1', 'Other terms', 'Any other terms to write in?', 85),
   ],
 }

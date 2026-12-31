@@ -204,7 +204,7 @@
     },
     {
       "key": "unrepresentedBuyerPct",
-      "label": "Extra % when the buyer is unrepresented",
+      "label": "Unrepresented buyer fee, %",
       "documents": [
         "listing-agreement"
       ],

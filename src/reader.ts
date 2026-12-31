@@ -37,7 +37,7 @@ export const GUIDE: Record<string, Record<string, string>> = {
     address: 'Street, Unit X, City, State ZIP, with commas. Leave out any part not given', city: 'City, if given apart from the address', zip: 'ZIP, if given apart from the address', county: 'County', taxMap: 'Tax map or parcel number', yearBuilt: 'Four-digit year',
     listPrice: 'Dollar amount', mlsDate: 'Day it goes live in the MLS, as YYYY-MM-DD', term: 'Length as "N months"',
     brokerFeePct: 'Listing fee percentage', buyerBrokerPct: "Percentage to the buyer's broker",
-    unrepresentedBuyerPct: 'Extra percentage if the buyer has no agent', extraTerm1: 'Other terms to write in',
+    unrepresentedBuyerPct: 'Unrepresented buyer fee: percentage if the buyer has no agent', extraTerm1: 'Other terms to write in',
   },
 }
 
