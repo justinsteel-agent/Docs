@@ -73,7 +73,7 @@ const LABEL = 'TEST DRAFT - DO NOT SEND - '
 const draft = async plan => {
   if (busy) return
   busy = true; pending = null
-  log.push(['bot', 'Approved. Creating your DocuSign draft. If Claude asks to use DocuSign, choose Allow.']); draw()
+  log.push(['bot', 'Creating your DocuSign draft. If Claude asks to use DocuSign, choose Allow.']); draw()
   let text, url
   try {
     const mcp = await Promise.race([connection, new Promise(r => setTimeout(r, 60000, null))])

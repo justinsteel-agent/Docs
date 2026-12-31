@@ -124,3 +124,10 @@ Once the chat has the clients' names, it fills in email and cell from SureSend a
 
 ## Seller's property condition disclosure (decided December 31, 2026)
 Stays in the third-party system that interviews the seller. It is left out of the listing packet on purpose. Revisit after the listing, buyer agency and offer packets work on real deals.
+
+### First draft made from the chat page (December 31, 2026)
+The page created its first live DocuSign draft, a made-up listing at 100 Test St. Read back afterward: right six forms (lead paint included), two signers, price, dates and fees filled in, never sent.
+
+- It looked blank on Justin's phone. Cause found: DocuSign leaves filled-in values off the pages until an envelope is sent. A download of the same draft is blank too. The values are there as fields.
+- The chat now links to DocuSign's fields screen and says how many blanks were filled. How that screen looks on a phone has not been checked.
+- The chat says "create the draft", not "approve".

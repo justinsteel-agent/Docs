@@ -370,7 +370,7 @@ function open(s: Session, text: string) {
   if (who) { const n = readNames(who); if (!nameProblem(n)) setNames(s, n) }
 }
 
-export const APPROVE = 'Reply YES to approve the draft, or tell me what to change.'
+export const APPROVE = 'Reply YES to create the draft, or tell me what to change.'
 /** Whether the deal is complete with nothing left to fix. */
 export const ready = (s: Session, tenant: Tenant) => s.stage === 'review' && !buildPlan(s.facts, tenant).findings.some(f => f.severity === 'stop')
 
@@ -410,10 +410,10 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
       const plan = buildPlan(s.facts, tenant)
       if (plan.findings.some(f => f.severity === 'stop')) return { message: review(s, tenant) }
       s.stage = 'approved'
-      return { message: 'Approved.', approved: plan }
+      return { message: 'Creating the draft.', approved: plan }
     }
     const step = /^\d+$/.test(text) ? live(s)[Number(text) - 1] : undefined
-    if (!step) return { message: 'Reply YES to approve, the number of the line to change, or START OVER.' }
+    if (!step) return { message: 'Reply YES to create the draft, the number of the line to change, or START OVER.' }
     step.clear(s)
     s.asking = step.id
     s.stage = 'asking'

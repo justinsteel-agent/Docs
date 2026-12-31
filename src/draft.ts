@@ -46,6 +46,9 @@ export interface DraftResult {
   envelopeId?: string
   url?: string
   findings: Finding[]
+  /** What DocuSign held when the finished draft was read back. */
+  forms?: number
+  filled?: number
 }
 
 export async function makeDraft(plan: Plan, tenant: Tenant, call: Call, label = ''): Promise<DraftResult> {
@@ -61,19 +64,21 @@ export async function makeDraft(plan: Plan, tenant: Tenant, call: Call, label = 
     const raw = await readDraft(guarded, envelopeId)
     for (const id of unusedRecipients(plan, tenant, raw)) await guarded('DELETE', `/envelopes/${envelopeId}/recipients/${id}`)
     for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) await guarded('PUT', `/envelopes/${envelopeId}/recipients/${recipientId}/tabs`, tabs)
-    const findings = checkDraft(plan, tenant, await readDraft(guarded, envelopeId))
+    const done = await readDraft(guarded, envelopeId), findings = checkDraft(plan, tenant, done)
     if (hasStop(findings)) return { ok: false, envelopeId, url: draftUrl(envelopeId), findings }
     await guarded('PUT', `/envelopes/${envelopeId}`, { emailSubject: subject })
-    return { ok: true, envelopeId, url: draftUrl(envelopeId), findings }
+    const filled = done.recipients.flatMap(r => r.tabs?.textTabs ?? []).filter(t => t.value?.trim()).length
+    return { ok: true, envelopeId, url: draftUrl(envelopeId), findings, forms: done.documents.length, filled }
   } catch (e) {
     return failed(e instanceof Error ? e.message : 'DocuSign did not answer.')
   }
 }
-const draftUrl = (id: string) => `https://apps.docusign.com/send/prepare/${id}`
+/** The fields screen. DocuSign shows filled-in values only there until a draft is sent; its other views and downloads look blank. */
+const draftUrl = (id: string) => `https://apps.docusign.com/send/prepare/${id}/add-fields`
 
 /** What to tell the agent when the draft is done, or is not. */
 export function draftMessage(r: DraftResult): string {
   const notes = r.findings.filter(f => f.severity === (r.ok ? 'warn' : 'stop')).map(f => f.message)
-  if (r.ok) return ['Your draft is ready. Nothing has been sent.', ...(notes.length ? ['Check first:', ...notes.map(n => `- ${n}`)] : []), `Review and send it in DocuSign: ${r.url}`].join('\n')
+  if (r.ok) return ['Your draft is ready. Nothing has been sent.', ...(r.forms ? [`It has ${r.forms} forms with ${r.filled} blanks filled in. DocuSign's preview looks empty until a draft is sent, so use the link to see what is filled in.`] : []), ...(notes.length ? ['Check first:', ...notes.map(n => `- ${n}`)] : []), `Review and send it in DocuSign: ${r.url}`].join('\n')
   return [r.envelopeId ? 'The draft is not right, so do not send it. It is marked NOT READY in DocuSign.' : 'I could not confirm a draft.', ...notes.map(n => `- ${n}`), ...(r.url ? [r.url] : [])].join('\n')
 }
