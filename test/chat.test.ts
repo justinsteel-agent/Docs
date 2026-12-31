@@ -1,0 +1,130 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { steelGroup } from '../src/definitions.ts'
+import { hasStop } from '../src/plan.ts'
+import { createDraftRequest } from '../src/docusign.ts'
+import { newSession, OPENING, readDate, readNames, reply, type Reply, type Session } from '../src/chat.ts'
+
+const tenant = steelGroup()
+const agent = { name: 'TEST Agent', email: 'agent@example.com', phone: '(843) 555-0100' }
+const start = () => newSession({ ...agent }, '2026-12-31')
+/** Sends every message and returns the last reply. */
+const say = (s: Session, ...texts: string[]): Reply => {
+  let last: Reply = { message: '' }
+  for (const t of texts) {
+    last = reply(s, t, tenant)
+    assert.match(last.message, /^[\x20-\x7E\n]+$/, 'plain characters keep texts cheap and readable')
+  }
+  return last
+}
+const buyers = ['Buyer agency for John and Mary Smith, 6 months', 'john@example.com 843-555-0101', 'mary@example.com 8435550102', '1', '400k to 550k', 'skip', '1/4', '3%', 'yes', 'none', '90', 'skip']
+const seller = ['listing', 'Test Seller', 'seller@example.com', '100 Test St, Unit 4B, Pawleys Island SC 29585', 'Georgetown', '1965', '450k', 'today', 'Jan 15', '6', '3', '2.5', '0', 'none']
+
+test('greeting gets the exact opening line', () => assert.equal(say(start(), 'hi').message, 'What contract are we writing today?'))
+
+test('buyer agency: one sentence in, only missing facts asked, approved plan out', () => {
+  const s = start()
+  assert.equal(say(s, buyers[0]!).message, 'Email and cell for John Smith?')
+  const summary = say(s, ...buyers.slice(1)).message
+  assert.match(summary, /Buyers: John Smith and Mary Smith/)
+  assert.match(summary, /6 months, ends 07\/04\/2027/)
+  assert.match(summary, /Extra fees: none/)
+  const { approved } = say(s, 'YES')
+  assert.equal(hasStop(approved!.findings), false)
+  assert.equal(approved!.values.buyerNames, 'John Smith and Mary Smith')
+  assert.equal(approved!.values.buyer2Phone, '(843) 555-0102')
+  assert.equal(approved!.values.bonusAmount, undefined)
+  assert.equal(createDraftRequest(approved!, tenant, 'x').status, 'created')
+})
+
+test('listing: older home adds the lead paint form', () => {
+  const s = start(), summary = say(s, ...seller).message
+  assert.match(summary, /1965 \(lead paint form added\)/)
+  assert.match(summary, /\$450,000/)
+  const { approved } = say(s, 'yes')
+  assert.deepEqual(approved!.packets.map(p => p.id), ['listing', 'listing-lead-paint'])
+  assert.equal(approved!.values.endDate, '07/15/2027')
+  assert.equal(approved!.values.unrepresentedBuyerPct, '0')
+})
+
+test('every extra fee gets its follow-up questions', () => {
+  const s = start()
+  say(s, ...buyers.slice(0, 9))
+  const m = say(s, 'bonus, retainer and admin', '1%', '500', 'yes', '295', '2', '10', '2', '90', 'skip').message
+  for (const x of [/Bonus: 1%/, /Retainer: \$500/, /Admin fee: \$295/, /10 days/, /On top of it/]) assert.match(m, x)
+  assert.deepEqual(say(s, 'yes').approved!.initials, ['bonus', 'retainer', 'adminFee'])
+})
+
+test('a line can be changed from the summary, and dropped fees leave nothing behind', () => {
+  const s = start()
+  say(s, ...buyers.slice(0, 9), 'retainer', '500', 'no', '90', 'skip')
+  const line = (label: string) => /(\d+)\. /.exec(say(s, 'huh').message && reviewLine(s, label))![1]!
+  assert.equal(say(s, line('Extra fees')).message.startsWith('Any extra fees?'), true)
+  assert.doesNotMatch(say(s, 'none').message, /Retainer/)
+  assert.equal(s.facts.intake.retainerAmount, undefined)
+  assert.equal(say(s, line('Broker fee')).message, 'What is your fee, as a percentage?')
+  assert.match(say(s, '2.5').message, /Broker fee: 2.5%/)
+  say(s, line('Buyers'))
+  assert.equal(say(s, 'Pat Jones').message, 'Email and cell for Pat Jones?')
+})
+/** Reads the current summary without changing the deal. */
+function reviewLine(s: Session, label: string) {
+  const copy = structuredClone(s)
+  copy.stage = 'asking'
+  copy.facts.intake.protectionDays = undefined
+  return reply(copy, '90', tenant).message.split('\n').find(l => l.includes(`. ${label}:`))!
+}
+
+test('nothing is approved without a clear YES to the summary', () => {
+  for (const t of ['ok', 'maybe', 'yes but change the fee', 'sure', '99']) {
+    const s = start()
+    say(s, ...buyers)
+    assert.equal(say(s, t).approved, undefined, t)
+    assert.equal(s.stage, 'review')
+  }
+  const s = start()
+  say(s, ...buyers.slice(0, 4))
+  assert.equal(say(s, 'yes').approved, undefined)
+  const once = start()
+  say(once, ...buyers, 'yes')
+  assert.equal(say(once, 'yes').approved, undefined, 'a repeated YES never approves twice')
+})
+
+test('business rules stop the conversation where the problem is', () => {
+  const s = start()
+  say(s, buyers[0]!, buyers[1]!)
+  assert.match(say(s, 'john@example.com 843-555-0102').message, /needs their own|need their own/)
+  assert.match(say(s, 'she has no email').message, /sign on paper/)
+  const l = start()
+  say(l, ...seller.slice(0, 3))
+  assert.match(say(l, '1 Main St, Charlotte NC 28202').message, /South Carolina/)
+  say(l, ...seller.slice(3, 5))
+  assert.match(say(l, 'not sure').message, /lead paint/)
+  const t = start()
+  say(t, ...seller.slice(0, -1))
+  assert.match(say(t, 'Sold as NC').message, /New Construction/)
+  assert.match(say(start(), 'write an offer').message, /aren't ready/)
+})
+
+test('start over clears the deal', () => {
+  const s = start()
+  say(s, ...buyers)
+  assert.equal(say(s, 'start over').message, OPENING)
+  assert.deepEqual(s.facts, { packet: '', signers: {}, intake: {} })
+})
+
+test('names and dates are read the way people type them', () => {
+  assert.deepEqual(readNames('john & mary smith'), ['John Smith', 'Mary Smith'])
+  assert.deepEqual(readNames('John Smith and Mary Jones'), ['John Smith', 'Mary Jones'])
+  assert.deepEqual(readNames("Pat O'Neal"), ["Pat O'Neal"])
+  const d = (t: string) => readDate(t, '2026-12-31')
+  assert.deepEqual(['today', 'tomorrow', '1/4', '1/4/27', 'Jan 4th, 2027', '12/31', '2/30', 'soon'].map(d), ['2026-12-31', '2027-01-01', '2027-01-04', '2027-01-04', '2027-01-04', '2026-12-31', undefined, undefined])
+})
+
+test('opening messages in different wording', () => {
+  const first = (t: string) => { const s = start(); say(s, t); return [s.facts.packet, s.facts.signers.buyer1?.name ?? s.facts.signers.seller1?.name, s.facts.intake.termMonths] }
+  assert.deepEqual(first('buyer agency for Pat Jones for six months'), ['buyer-agency', 'Pat Jones', 6])
+  assert.deepEqual(first("Buyer's agreement, 3 months, for Pat Jones"), ['buyer-agency', 'Pat Jones', 3])
+  assert.deepEqual(first('New listing for Pat Jones at 100 Main St'), ['listing', 'Pat Jones', undefined])
+  assert.deepEqual(first('Listing'), ['listing', undefined, undefined])
+})

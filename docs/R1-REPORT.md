@@ -67,3 +67,9 @@ Web findings below come from search summaries; the original pages were blocked h
 
 ## Test drafts to delete
 Five unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".
+
+## Text chat proof of concept (December 31, 2026)
+The conversation is built for buyer agency and listing: one line in, one question at a time, a summary, and approval only on YES. It is tested with made-up clients. It is not connected to a phone number or to DocuSign.
+
+- Not handled by text: flat broker fees, an administrative fee as the only fee, more than two clients, buyer offers.
+- Before connecting a number: allow only Justin's cell, verify that each message really came from the phone provider, and confirm the white-label provider can forward incoming texts to the app.

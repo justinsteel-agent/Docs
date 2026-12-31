@@ -46,7 +46,7 @@ function computed(name: string, facts: Facts, tenant: Tenant, clients: Signer[])
   }
 }
 
-function format(def: FieldDef, raw: unknown): { value?: string; error?: string } {
+export function format(def: FieldDef, raw: unknown): { value?: string; error?: string } {
   const text = String(raw).trim()
   const num = Number(text.replace(/[$,%\s]/g, ''))
   switch (def.type) {

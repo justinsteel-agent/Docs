@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Contract text chat test</title>
+<meta name="claude:search" content="A text-message style test chat for drafting real estate contracts. The person types what contract they need, answers one question at a time, and approves a summary. It looks like a phone message thread on sky blue. Also called an SMS bot simulator or chatbot demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#4fb3e8,#0b1726);--paper:light-dark(#fff,#13253b);--ink:light-dark(#10223a,#eaf4fb);--them:light-dark(#e6eef4,#223a55);--head:light-dark(#10223a,#eaf4fb);--go:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;display:grid;justify-items:center}
+main{width:min(100%,560px);height:100%;display:flex;flex-direction:column;padding:16px 16px 20px;gap:12px}
+h1{font:600 32px/1.05 Outfit,Inter,sans-serif;margin:0;color:var(--head)}p{margin:4px 0 0;color:var(--head)}
+#log{flex:1;overflow-y:auto;background:var(--paper);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px}
+#log div{max-width:84%;padding:9px 14px;border-radius:18px;white-space:pre-line;overflow-wrap:anywhere;background:var(--them);align-self:flex-start}
+#log .me{background:var(--go);color:#10223a;align-self:flex-end}
+.tries{display:flex;flex-wrap:wrap;gap:8px}form{display:flex;gap:8px}
+input{flex:1;height:48px;border:0;border-radius:24px;padding:0 18px;font:inherit;font-size:16px;background:var(--paper);color:var(--ink)}
+button{min-height:44px;border:0;border-radius:22px;padding:0 16px;font:500 15px Inter,sans-serif;background:var(--paper);color:var(--ink);cursor:pointer}
+form button{background:#10223a;color:#fff;min-height:48px}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+</style></head><body><main>
+<header><h1>Contract text chat</h1><p>Test page. Use made-up clients only. Nothing is texted, saved or sent to DocuSign.</p></header>
+<div id="log" role="log" aria-live="polite"></div>
+<div class="tries" id="tries"></div>
+<form id="f"><input id="msg" aria-label="Message" placeholder="Text message" autocomplete="off"><button>Send</button></form>
+</main>
+<script type="module">
+import { newSession, reply } from './chat.js'
+import { tenant } from './definitions.js'
+const $ = i => document.getElementById(i), hot = window.claude?.hot
+const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+let session = newSession({ name: 'Sample Agent', email: 'agent@example.com', phone: '(843) 555-0100' }, today), log = []
+const draw = () => {
+  $('log').replaceChildren(...log.map(([who, text]) => { const d = document.createElement('div'); d.className = who; d.textContent = text; return d }))
+  $('log').scrollTop = $('log').scrollHeight
+}
+const send = text => {
+  const r = reply(session, text, tenant)
+  log.push(['me', text], ['bot', r.approved ? 'Approved. When DocuSign is connected, this is where your draft gets created for you to review. Text a new contract any time.' : r.message])
+  draw()
+}
+for (const t of ['Buyer agency for John and Mary Smith, 6 months', 'New listing for Pat Sample', 'Start over']) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => send(t); $('tries').append(b)
+}
+$('f').onsubmit = e => { e.preventDefault(); const t = $('msg').value.trim(); if (t) { $('msg').value = ''; send(t) } }
+hot?.snapshot?.(() => ({ session, log }))
+const start = d => { if (d?.session) ({ session, log } = d); else log = [['bot', reply(session, 'hi', tenant).message]]; draw() }
+hot?.ready ? hot.ready(start) : start(hot?.data)
+</script></body></html>

@@ -1,0 +1,356 @@
+/**
+ * The conversation that turns plain messages into approved facts for one packet.
+ * It knows nothing about phones or DocuSign: text in, text out. It never creates or sends anything.
+ */
+import { getPacketDefinition } from './definitions.ts'
+import { addMonths, buildPlan, format, parseDate, showDate } from './plan.ts'
+import type { Facts, Plan, Signer, Tenant } from './types.ts'
+
+export const OPENING = 'What contract are we writing today?'
+
+export interface Session {
+  stage: 'start' | 'asking' | 'review' | 'approved'
+  agent: Signer
+  /** Date the conversation is happening, YYYY-MM-DD in the agent's time zone. */
+  today: string
+  facts: Facts
+  /** Steps finished with an answer that leaves no fact behind, such as "skip". */
+  settled: string[]
+  /** Step being changed from the summary; asked before anything else. */
+  asking?: string
+}
+
+interface Step {
+  id: string; label: string
+  when?: (s: Session) => boolean
+  done: (s: Session) => boolean
+  ask: (s: Session) => string
+  /** Records the answer, or returns what to say when it cannot be used. */
+  take: (text: string, s: Session) => string | undefined
+  clear: (s: Session) => void
+  show: (s: Session) => string
+}
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+const wordsToDigits = (t: string) => t.replace(new RegExp(`\\b(${WORDS.join('|')})\\b`, 'gi'), w => String(WORDS.indexOf(w.toLowerCase())))
+const isYes = (t: string) => /^(y|yes|yep|yeah)[.!]?$/i.test(t.trim())
+const isNo = (t: string) => /^(n|no|nope|none)[.!]?$/i.test(t.trim())
+const iso = (d: Date) => d.toISOString().slice(0, 10)
+const pretty = (value: unknown) => { const d = parseDate(value); return d ? showDate(d) : '' }
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+/** Reads "today", "1/4", "1/4/27", "Jan 4 2027" or "2027-01-04". With no year, the next time that date comes around. */
+export function readDate(text: string, today: string): string | undefined {
+  const t = text.trim().toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ')
+  const now = parseDate(today)!
+  if (t === 'today') return today
+  if (t === 'tomorrow') return iso(new Date(now.getTime() + 86_400_000))
+  if (parseDate(t)) return t
+  const named = /^([a-z]{3,9}) (\d{1,2})(?:st|nd|rd|th)?(?: (\d{4}))?$/.exec(t)
+  const slashed = /^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}|\d{2}))?$/.exec(t)
+  const month = named ? MONTHS.indexOf(named[1]!.slice(0, 3)) + 1 : Number(slashed?.[1])
+  const day = Number((named ?? slashed)?.[2]), year = (named ?? slashed)?.[3]
+  if (!month || !day) return undefined
+  const make = (y: number) => {
+    const v = `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    return parseDate(v) && v
+  }
+  if (year) return make(year.length === 2 ? 2000 + Number(year) : Number(year))
+  const thisYear = make(now.getUTCFullYear())
+  return thisYear && thisYear >= today ? thisYear : make(now.getUTCFullYear() + 1)
+}
+
+/** "John and Mary Smith" is John Smith and Mary Smith. The summary reads the names back for approval. */
+export function readNames(text: string): string[] {
+  const parts = text.replace(/[.!]+$/, '').split(/\s*(?:,|&|\band\b)\s*/i).map(p => p.trim().replace(/\s+/g, ' ')).filter(Boolean)
+  const surname = parts.at(-1)?.split(' ').slice(1).join(' ')
+  return parts.map(p => (p.includes(' ') || !surname ? p : `${p} ${surname}`)).map(p => p.replace(/(^|[\s'-])(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase()))
+}
+const nameProblem = (names: string[]) =>
+  !names.length || names.some(n => !n.includes(' ') || /[^\p{L}\s.'-]/u.test(n)) ? 'I need first and last names, like: John and Mary Smith.'
+  : names.length > 2 ? 'I can only do one or two clients on this packet. Three or more needs a template change.'
+  : names.length === 2 && names[0]!.toLowerCase() === names[1]!.toLowerCase() ? 'Those are the same name twice. Who are the two people?' : undefined
+
+const readMoney = (text: string) => {
+  const m = /^\$?\s*([\d,]+(?:\.\d+)?)\s*(k|m|thousand|million)?(?: dollars)?$/i.exec(text.trim())
+  if (!m) return undefined
+  const n = Number(m[1]!.replace(/,/g, '')) * (/^(k|t)/i.test(m[2] ?? '') ? 1000 : m[2] ? 1_000_000 : 1)
+  return n > 0 ? Math.round(n * 100) / 100 : undefined
+}
+
+const has = (key: string) => (s: Session) => s.facts.intake[key] !== undefined
+const drop = (...keys: string[]) => (s: Session) => { for (const k of keys) delete s.facts.intake[k] }
+
+function valueStep(key: string, label: string, ask: string, show: (v: string) => string, read: (t: string, s: Session) => string | number | undefined, retry: string, when?: Step['when']): Step {
+  return {
+    id: key, label, when, done: has(key), ask: () => ask, clear: drop(key), show: s => show(String(s.facts.intake[key])),
+    take: (t, s) => {
+      const v = read(t, s)
+      if (v === undefined) return retry
+      // Some answers, such as the signing date, only feed a calculation and are not printed.
+      const printed = getPacketDefinition(s.facts.packet).fields.find(f => f.source === `intake:${key}`)
+      const error = printed && format(printed, v).error
+      if (error) return `${label} ${error}.`
+      s.facts.intake[key] = v
+      return undefined
+    },
+  }
+}
+const readPercent = (t: string) => { const m = /^(\d+(?:\.\d+)?)\s*(%|percent)?$/i.exec(wordsToDigits(t.trim())); return m ? Number(m[1]) : undefined }
+const readWhole = (t: string) => { const m = /^(\d+)\s*(days?)?$/i.exec(wordsToDigits(t.trim())); return m ? Number(m[1]) : undefined }
+const percent = (key: string, label: string, ask: string) => valueStep(key, label, ask, v => `${v}%`, readPercent, 'Send a percentage, like 3 or 2.5.')
+const yesNo = (key: string, label: string, ask: string, when?: Step['when']) => valueStep(key, label, `${ask} YES or NO.`, v => v, t => (isYes(t) ? 'yes' : isNo(t) ? 'no' : undefined), 'Please reply YES or NO.', when)
+const money = (key: string, label: string, ask: string, when?: Step['when']) => valueStep(key, label, ask, v => `$${Number(v).toLocaleString('en-US')}`, readMoney, 'Send a dollar amount, like 500.', when)
+const pick = (key: string, label: string, ask: string, options: [string, string][], when?: Step['when']) => valueStep(
+  key, label, `${ask}\n${options.map(([, o], i) => `${i + 1} ${o}`).join('\n')}`, v => options.find(([k]) => k === v)?.[1] ?? v,
+  t => (options[Number(t.trim()) - 1] ?? options.find(([k, o]) => [k, o].some(x => x.toLowerCase() === t.trim().toLowerCase())))?.[0],
+  `Reply with a number from 1 to ${options.length}.`, when)
+const day = (key: string, label: string, ask: string) => valueStep(key, label, ask, v => pretty(v), (t, s) => {
+  const d = readDate(t, s.today)
+  return d && d >= s.today ? d : undefined
+}, 'Send a date that is today or later, like 1/4 or Jan 4 2027.')
+
+/** An optional line. SKIP leaves it blank. */
+const optional = (key: string, label: string, ask: string, max: number): Step => ({
+  id: key, label, done: s => has(key)(s) || s.settled.includes(key), ask: () => `${ask} Or reply SKIP.`,
+  take: (t, s) => {
+    if (/^skip$/i.test(t.trim()) || isNo(t)) { s.settled.push(key); return undefined }
+    if (/\bNC\b/.test(t)) return 'Please write "New Construction" in full, never "NC".'
+    if (t.trim().length > max) return `That will not fit on the line. Keep it under ${max} characters.`
+    s.facts.intake[key] = t.trim().replace(/\s+/g, ' ')
+    return undefined
+  },
+  clear: s => { drop(key)(s); s.settled = s.settled.filter(x => x !== key) },
+  show: s => String(s.facts.intake[key] ?? 'left blank'),
+})
+
+const clientRoles = (s: Session) => getPacketDefinition(s.facts.packet).roles.filter(r => r.kind === 'client').map(r => r.key)
+
+function setNames(s: Session, names: string[]) {
+  clientRoles(s).forEach((r, i) => { if (names[i]) s.facts.signers[r] = { name: names[i]! }; else delete s.facts.signers[r] })
+}
+const names = (what: string): Step => ({
+  id: 'names', label: what, done: s => !!s.facts.signers[clientRoles(s)[0]!], ask: () => `Who are the ${what.toLowerCase()}? First and last names.`,
+  take: (t, s) => { const n = readNames(t), bad = nameProblem(n); if (!bad) setNames(s, n); return bad },
+  clear: s => { for (const r of clientRoles(s)) delete s.facts.signers[r] },
+  show: s => clientRoles(s).flatMap(r => s.facts.signers[r]?.name ?? []).join(' and '),
+})
+
+/** Email and cell can come together or one at a time. */
+const contact = (i: number, phone: boolean): Step => {
+  const who = (s: Session) => s.facts.signers[clientRoles(s)[i]!]
+  return {
+    id: `contact${i + 1}`, label: `Contact ${i + 1}`, when: s => !!who(s), done: s => !!who(s)?.email && (!phone || !!who(s)?.phone),
+    ask: s => { const p = who(s)!; return !p.email && phone && !p.phone ? `Email and cell for ${p.name}?` : !p.email ? `Email for ${p.name}?` : `Cell number for ${p.name}?` },
+    take: (t, s) => {
+      const p = who(s)!, email = /[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}/.exec(t)?.[0]
+      const digits = t.replace(email ?? '', '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')
+      if (!email && !p.email && /\bno\b.*\bemail\b|\bnone\b|^no$|doesn'?t have/i.test(t)) return `${p.name} needs their own email to sign in DocuSign. Without one they have to sign on paper, so I can't draft this packet. Send an email, or START OVER.`
+      if (email) {
+        const taken = Object.values(s.facts.signers).find(x => x && x !== p && x.email?.toLowerCase() === email.toLowerCase())
+        if (taken) return `${taken.name} is already using that email. Each person needs their own.`
+        p.email = email
+      }
+      if (digits.length === 10) p.phone = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
+      else if (digits.length && phone && !p.phone) return `That phone number is not 10 digits. Cell number for ${p.name}?`
+      return !email && digits.length !== 10 ? 'I did not find an email or phone number in that.' : undefined
+    },
+    clear: s => { delete who(s)?.email; delete who(s)?.phone },
+    show: s => [who(s)?.email, who(s)?.phone].filter(Boolean).join(', '),
+  }
+}
+
+function setTerm(t: string, s: Session): string | undefined {
+  const months = /^(\d+)\s*(months?|mos?|mths?)?$/i.exec(wordsToDigits(t.trim()))
+  if (months) {
+    const n = Number(months[1])
+    if (n < 1 || n > 24) return 'Send a term from 1 to 24 months.'
+    s.facts.intake.termMonths = n
+    return undefined
+  }
+  if (s.facts.packet === 'listing') return 'Send the number of months, like 6.'
+  const end = readDate(t.replace(/^(until|through|to)\s+/i, ''), s.today)
+  if (!end || end <= s.today) return 'Send the number of months, like 6, or an end date.'
+  s.facts.intake.endDate = end
+  return undefined
+}
+const term: Step = {
+  id: 'term', label: 'Term', done: s => has('termMonths')(s) || has('endDate')(s), take: setTerm, clear: drop('termMonths', 'endDate'),
+  ask: s => (s.facts.packet === 'listing' ? 'How many months is the listing?' : 'How long is the agreement? Months or an end date.'),
+  show: s => {
+    if (s.facts.intake.endDate) return `ends ${pretty(s.facts.intake.endDate)}`
+    const n = Number(s.facts.intake.termMonths), from = parseDate(s.facts.intake[s.facts.packet === 'listing' ? 'mlsDate' : 'startDate'])
+    return `${n} month${n === 1 ? '' : 's'}${from ? `, ends ${showDate(addMonths(from, n))}` : ''}`
+  },
+}
+
+const FEES = [['bonus', 'seller-paid bonus'], ['retainer', 'retainer'], ['adminFee', 'admin fee']] as const
+/** One question settles three yes-or-no answers, so nothing is ever assumed. */
+const fees: Step = {
+  id: 'fees', label: 'Extra fees', done: s => FEES.every(([k]) => has(k)(s)),
+  ask: () => 'Any extra fees? Reply NONE, or list any that apply: BONUS (paid by seller), RETAINER, ADMIN.',
+  take: (t, s) => {
+    const on = [/\bbonus\b/i, /\bretainer\b/i, /\badmin/i].map(r => r.test(t))
+    if (/\b(no|not|without|except)\b/i.test(t) && on.some(Boolean)) return 'List only the fees that apply, or reply NONE.'
+    if (!on.some(Boolean) && !isNo(t)) return 'Reply NONE, or list any that apply: BONUS, RETAINER, ADMIN.'
+    FEES.forEach(([k], i) => { s.facts.intake[k] = on[i] ? 'yes' : 'no' })
+    return undefined
+  },
+  clear: drop('bonus', 'bonusPct', 'bonusAmount', 'retainer', 'retainerAmount', 'retainerCredited', 'adminFee', 'adminFeeAmount', 'adminFeeDue', 'adminFeeDays', 'adminFeeTreatment'),
+  show: s => FEES.filter(([k]) => s.facts.intake[k] === 'yes').map(([, n]) => n).join(', ') || 'none',
+}
+const on = (key: string, value = 'yes') => (s: Session) => s.facts.intake[key] === value
+const bonus: Step = {
+  id: 'bonusAmount', label: 'Bonus', when: on('bonus'), done: s => has('bonusPct')(s) || has('bonusAmount')(s), clear: drop('bonusPct', 'bonusAmount'),
+  ask: () => 'How much is the seller-paid bonus? Send it like $1000 or 1%.',
+  take: (t, s) => {
+    const pct = /%|percent/i.test(t) ? readPercent(t) : undefined, usd = pct === undefined && /\$|dollar|\d{3}/i.test(t) ? readMoney(t) : undefined
+    if (pct !== undefined && pct > 0 && pct <= 15) s.facts.intake.bonusPct = pct
+    else if (usd !== undefined) s.facts.intake.bonusAmount = usd
+    else return 'Send the bonus like $1000 or 1%.'
+    return undefined
+  },
+  show: s => (s.facts.intake.bonusPct !== undefined ? `${s.facts.intake.bonusPct}%` : `$${Number(s.facts.intake.bonusAmount).toLocaleString('en-US')}`),
+}
+
+/** What the agent types is treated as confirmed only because the summary reads it back for a YES. */
+const address: Step = {
+  id: 'address', label: 'Property', done: s => !!s.facts.property?.county, clear: s => { delete s.facts.property },
+  ask: s => (s.facts.property ? 'What county is it in?' : 'Property address? Include the unit, city and zip.\nExample: 100 Main St, Unit 4B, Pawleys Island 29585'),
+  take: (t, s) => {
+    if (s.facts.property) {
+      const c = t.trim().replace(/\s+county$/i, '')
+      if (!/^[A-Za-z][A-Za-z ]+$/.test(c)) return 'Send the county name, like Georgetown.'
+      s.facts.property.county = c.replace(/\b[a-z]/g, x => x.toUpperCase())
+      return undefined
+    }
+    const zip = /\b(\d{5})(?:-\d{4})?\s*$/.exec(t.trim())?.[1]
+    const parts = t.trim().replace(/[,\s]*\b\d{5}(-\d{4})?\s*$/, '').split(/\s*,\s*/).filter(Boolean)
+    let state = 'SC'
+    const tail = /^(.*?)\s*\b(SC|South Carolina|NC|North Carolina|GA|Georgia)$/i.exec(parts.at(-1) ?? '')
+    if (tail) { state = tail[2]!; if (tail[1]) parts[parts.length - 1] = tail[1]; else parts.pop() }
+    if (!/^(SC|South Carolina)$/i.test(state) || (zip && !zip.startsWith('29'))) return 'I only write South Carolina contracts. Refer that one to an agent licensed in that state, or send a South Carolina address.'
+    const unit = parts.length > 2 ? parts[1]!.replace(/^(unit|apt\.?|#)\s*/i, '') : undefined
+    if (!zip || parts.length < 2 || parts.length > 3 || !/^\d+\S*\s+\S/.test(parts[0]!)) return 'Send it with commas, like: 100 Main St, Unit 4B, Pawleys Island 29585'
+    s.facts.property = { street: parts[0]!, ...(unit && { unit }), city: parts.at(-1)!, zip, county: '', state: 'SC', confirmed: ['address'] }
+    return undefined
+  },
+  show: s => { const p = s.facts.property!; return `${p.street}${p.unit ? `, Unit ${p.unit}` : ''}, ${p.city}, SC ${p.zip}, ${p.county} County` },
+}
+const yearBuilt: Step = {
+  id: 'yearBuilt', label: 'Year built', done: s => !!s.facts.property?.yearBuilt, ask: () => 'What year was it built?',
+  clear: s => { delete s.facts.property!.yearBuilt; s.facts.property!.confirmed = ['address'] },
+  take: (t, s) => {
+    const y = /^\d{4}$/.test(t.trim()) ? Number(t.trim()) : 0
+    if (y < 1700 || y > Number(s.today.slice(0, 4)) + 2) return 'I need the actual year, like 1985. It decides whether lead paint forms are required.'
+    s.facts.property!.yearBuilt = y
+    s.facts.property!.confirmed = ['address', 'yearBuilt']
+    return undefined
+  },
+  show: s => `${s.facts.property!.yearBuilt}${s.facts.property!.yearBuilt! < 1978 ? ' (lead paint form added)' : ''}`,
+}
+const listPrice = valueStep('listPrice', 'List price', 'List price?', v => `$${Number(v).toLocaleString('en-US')}`, t => { const n = readMoney(t); return n && n >= 10_000 ? n : undefined }, 'Send the full price, like 450000 or 450k.')
+
+const STEPS: Record<string, Step[]> = {
+  'buyer-agency': [
+    names('Buyers'), contact(0, true), contact(1, true),
+    pick('propertyType', 'Property type', 'What are they buying?', ['Residential', 'Commercial', 'Industrial', 'Vacant Land', 'Other'].map(x => [x, x])),
+    optional('priceRange', 'Price range', 'Price range?', 80), optional('generalLocation', 'Area', 'What area are they looking in?', 85),
+    day('startDate', 'Signing date', 'What day will they sign? TODAY or a date.'), term,
+    percent('buyerBrokerFeePct', 'Broker fee', 'What is your fee, as a percentage?'),
+    yesNo('sellerMayPay', 'Ask seller to pay', 'Can you ask the seller to pay your fee?'),
+    fees, bonus,
+    money('retainerAmount', 'Retainer', 'How much is the retainer?', on('retainer')),
+    yesNo('retainerCredited', 'Retainer credited', 'Is the retainer credited against your fee?', on('retainer')),
+    money('adminFeeAmount', 'Admin fee', 'How much is the admin fee?', on('adminFee')),
+    pick('adminFeeDue', 'Admin fee due', 'When is the admin fee due?', [['closing', 'At closing'], ['days', 'Within a set number of days']], on('adminFee')),
+    valueStep('adminFeeDays', 'Admin fee days', 'How many days after signing?', v => `${v} days`, readWhole, 'Send a number of days, like 10.', on('adminFeeDue', 'days')),
+    pick('adminFeeTreatment', 'Admin fee type', 'How does the admin fee work with your fee?', [['credited', 'Credited against it'], ['not credited', 'On top of it']], on('adminFee')),
+    valueStep('protectionDays', 'Protection period', 'Protection period, in days?', v => `${v} days`, readWhole, 'Send a number of days, like 90.'),
+    optional('extraTerm1', 'Contingencies', 'Any contingencies to write in?', 85),
+  ],
+  listing: [
+    names('Sellers'), contact(0, false), contact(1, false), address, yearBuilt, listPrice,
+    day('startDate', 'Start date', 'What day does the listing agreement start? TODAY or a date.'),
+    day('mlsDate', 'MLS date', 'What day does it go live in the MLS?'), term,
+    percent('brokerFeePct', 'Listing fee', 'Listing fee, as a percentage?'),
+    percent('buyerBrokerPct', "Buyer's broker fee", "Percentage to the buyer's broker?"),
+    percent('unrepresentedBuyerPct', 'Unrepresented buyer fee', 'Extra percentage if the buyer has no agent?'),
+    optional('extraTerm1', 'Other terms', 'Any other terms to write in?', 85),
+  ],
+}
+
+const live = (s: Session) => STEPS[s.facts.packet]!.filter(x => !x.when || x.when(s))
+const nextStep = (s: Session) => live(s).find(x => x.id === s.asking && !x.done(s)) ?? live(s).find(x => !x.done(s))
+
+export function newSession(agent: Signer, today: string): Session {
+  return { stage: 'start', agent, today, facts: { packet: '', signers: {}, intake: {} }, settled: [] }
+}
+
+function readPacket(text: string): string | undefined {
+  if (/\b(offer|purchase|310)\b/i.test(text)) return 'buyer-offer'
+  if (/\b(listing|list)\b/i.test(text)) return 'listing'
+  if (/\bbuyer'?s?\b.*\b(agency|agreement|packet|rep|representation)\b|\bagency\b/i.test(text)) return 'buyer-agency'
+  return undefined
+}
+
+/** Picks up whatever the first message already says, such as names and the term. Unclear parts are asked for. */
+function open(s: Session, text: string) {
+  s.facts.signers[getPacketDefinition(s.facts.packet).roles.find(r => r.kind === 'agent')!.key] = { ...s.agent }
+  const months = /\b(\d+|[a-z]+)[ -]*(?:months?|mos?)\b/i.exec(text)
+  if (months) setTerm(months[1]!, s)
+  const who = /\bfor\s+([^,\d]+(?:,\s*(?:and\s+)?[^,\d]+)*)/i.exec(text)?.[1]?.replace(/,?\s+(?:for|at|in|on|starting|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]months?)\b.*$/i, '').replace(/[,\s]+$/, '')
+  if (who) { const n = readNames(who); if (!nameProblem(n)) setNames(s, n) }
+}
+
+function review(s: Session, tenant: Tenant): string {
+  s.stage = 'review'
+  const plan = buildPlan(s.facts, tenant)
+  const stops = plan.findings.filter(f => f.severity === 'stop').map(f => f.message)
+  const lines = live(s).map((x, i) => `${i + 1}. ${x.label}: ${x.show(s)}`)
+  const long = plan.findings.filter(f => f.rule === 'too-long').map(f => f.message)
+  const head = plan.packets.map(p => p.name).join(' + ')
+  return [`${head}`, ...lines, ...long,
+    stops.length ? `Fix before drafting:\n${stops.join('\n')}\nReply with the number to change.` : 'Reply YES to approve the draft, or a number to change it.'].join('\n')
+}
+
+export interface Reply { message: string; /** Set once, when the agent approves. */ approved?: Plan }
+
+/** Handles one incoming message. Changes the session and returns what to say back. */
+export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
+  const text = incoming.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').trim()
+  if (/^(start over|restart|new)$/i.test(text) || s.stage === 'approved') {
+    const again = s.stage === 'approved' && !/^(start over|restart|new)$/i.test(text)
+    Object.assign(s, newSession(s.agent, s.today), { asking: undefined })
+    if (!again || !readPacket(text)) return { message: OPENING }
+  }
+  if (s.stage === 'start') {
+    const packet = readPacket(text)
+    if (!packet) return { message: /^(hi|hello|hey|)[.!]?$/i.test(text) ? OPENING : `${OPENING} I can do a BUYER AGENCY or a LISTING.` }
+    if (!STEPS[packet]) return { message: "Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING." }
+    s.facts.packet = packet
+    open(s, text)
+    s.stage = 'asking'
+    return { message: nextStep(s)!.ask(s) }
+  }
+  if (s.stage === 'review') {
+    if (isYes(text)) {
+      const plan = buildPlan(s.facts, tenant)
+      if (plan.findings.some(f => f.severity === 'stop')) return { message: review(s, tenant) }
+      s.stage = 'approved'
+      return { message: 'Approved.', approved: plan }
+    }
+    const step = /^\d+$/.test(text) ? live(s)[Number(text) - 1] : undefined
+    if (!step) return { message: 'Reply YES to approve, the number of the line to change, or START OVER.' }
+    step.clear(s)
+    s.asking = step.id
+    s.stage = 'asking'
+    return { message: step.ask(s) }
+  }
+  const step = nextStep(s)!
+  const problem = step.take(text, s)
+  if (problem) return { message: problem }
+  if (step.done(s)) s.asking = undefined
+  const next = nextStep(s)
+  return { message: next ? next.ask(s) : review(s, tenant) }
+}
