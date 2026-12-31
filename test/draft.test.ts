@@ -159,9 +159,9 @@ test('connector problems say what to do, and only reads are repeated', async () 
   await assert.rejects(failing({ code: 'tool_error', message: 'Error: { "errorCode": "INVALID_EMAIL", "message": "pat@example.com" }' }).call('POST', '/envelopes', { status: 'created' }), { message: 'DocuSign refused the request (INVALID_EMAIL).' })
 })
 
-test('the finished message says what was filled in and links to the screen that shows it', () => {
-  const m = draftMessage({ ok: true, envelopeId: 'x', url: 'https://apps.docusign.com/send/prepare/x/add-fields', findings: [], forms: 6, filled: 31 })
-  assert.match(m, /6 forms with 31 blanks filled in/)
+test('the finished message says how much was filled in', async () => {
+  const d = fakeDocuSign('listing-lead-paint-one-seller'), r = await makeDraft(buildPlan(listingFacts(), tenant), tenant, d.call), m = draftMessage(r)
+  assert.match(m, /6 forms with \d\d blanks filled in/)
   assert.match(m, /looks empty until a draft is sent/)
   assert.doesNotMatch(m, /approve/i)
 })

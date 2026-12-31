@@ -131,3 +131,13 @@ The page created its first live DocuSign draft, a made-up listing at 100 Test St
 - It looked blank on Justin's phone. Cause found: DocuSign leaves filled-in values off the pages until an envelope is sent. A download of the same draft is blank too. The values are there as fields.
 - The chat now links to DocuSign's fields screen and says how many blanks were filled. How that screen looks on a phone has not been checked.
 - The chat says "create the draft", not "approve".
+
+## Filled-in preview (Dec 31, 2026)
+
+- The chat page now shows the finished draft's forms filled in, drawn from the values and positions DocuSign returns for the draft, over pictures of the blank forms.
+- A form whose document name or page count no longer matches its saved picture is not drawn. The page says to check it in DocuSign. When a form edition changes, its pictures must be replaced.
+- The pictures of the blank forms are not in this repository.
+
+Found with it, not yet fixed in the DocuSign templates:
+- Lead Paint: the Property Address line has no field, so it is always blank.
+- Listing agreement, last page: the owner's email, phone and address have no fields.

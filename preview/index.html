@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Contract text chat test</title>
-<meta name="claude:search" content="A text-message style test chat for drafting real estate contracts. The person describes a whole deal in one message, Claude picks out the facts, and the chat asks for what is missing, shows a summary to approve, and creates an unsent DocuSign draft. It looks like a phone message thread on sky blue. Also called an SMS bot simulator or chatbot demo.">
+<meta name="claude:search" content="A text-message style test chat for drafting real estate contracts. The person describes a whole deal in one message, Claude picks out the facts, and the chat asks for what is missing, shows a summary, creates an unsent DocuSign draft, and shows the forms filled in. It looks like a phone message thread on sky blue. Also called an SMS bot simulator or chatbot demo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@600&display=swap">
 <style>
@@ -17,6 +17,16 @@ h1{font:600 32px/1.05 Outfit,Inter,sans-serif;margin:0;color:var(--head)}p{margi
 textarea{flex:1;height:72px;resize:none;border:0;border-radius:22px;padding:11px 18px;font:inherit;font-size:16px;background:var(--paper);color:var(--ink)}
 button{min-height:44px;border:0;border-radius:22px;padding:0 16px;font:500 15px Inter,sans-serif;background:var(--paper);color:var(--ink);cursor:pointer}
 #log a{display:inline-block;padding:10px 0;color:inherit;font-weight:500}#log button{margin-top:8px;background:#10223a;color:#fff}
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--sky);color:var(--head);overflow:auto;overscroll-behavior:contain}
+dialog header{position:sticky;top:0;left:0;z-index:2;width:100cqw;padding:12px 16px;background:var(--sky);display:grid;gap:8px}
+dialog{container-type:inline-size}dialog h2{font:600 22px/1.1 Outfit,Inter,sans-serif;margin:0}
+.bar{display:flex;gap:8px;align-items:center}.bar h2{flex:1}.jump{display:flex;gap:8px;overflow-x:auto}.jump button{flex:none;max-width:70cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key{font-size:14px}.key b{font-weight:500;background:#fff3b0;color:#0a2f9e;padding:0 4px}.key i{font-style:normal;background:#fff;color:#0b6b4f;border:1px solid #0b6b4f;padding:0 4px}
+#pages{width:var(--zoom,100cqw);padding:0 8px 24px}#pages h3{position:sticky;left:16px;width:fit-content;max-width:calc(100cqw - 32px);font:500 16px/1.3 Inter,sans-serif;margin:16px 8px 8px;scroll-margin-top:var(--top,170px)}
+.pg{position:relative;container-type:inline-size;aspect-ratio:612/792;background:#fff;margin-bottom:10px;overflow:hidden;cursor:zoom-in}.pg img{display:block;width:100%;height:100%}
+.pg span{position:absolute;white-space:nowrap;line-height:1.25;font-family:Arial,Helvetica,sans-serif}
+.pg .value{color:#0a2f9e;background:#fff3b0;mix-blend-mode:multiply}.pg .blank{border-bottom:1px dashed #c2410c}.pg .todo,.pg .maybe{color:#0b6b4f;border:1px solid #0b6b4f;overflow:hidden}.pg .maybe{border-style:dashed}
+@media(min-width:900px){dialog{--zoom:900px}#pages{margin:auto}}
 form button{background:#10223a;color:#fff;min-height:48px}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 </style></head><body><main>
 <header><h1>Contract text chat</h1><p>Test page. Say the whole deal or talk it through. Use made-up clients only. A listing's address is looked up in Horry County's records and online. YES creates a draft in your DocuSign account. Nothing is ever sent to a client.</p></header>
@@ -24,24 +34,62 @@ form button{background:#10223a;color:#fff;min-height:48px}:focus-visible{outline
 <div class="tries" id="tries"></div>
 <form id="f"><textarea id="msg" rows="2" aria-label="Message" placeholder="Say the whole deal here"></textarea><button>Send</button></form>
 </main>
+<dialog id="view" aria-labelledby="vt"><header><div class="bar"><h2 id="vt">Filled-in forms</h2><button type="button" id="zoom">Zoom in</button><button type="button" id="close">Close</button></div>
+<div class="jump" id="jump"></div><div class="key"><b>Filled in</b> <i>To sign</i> <i style="border-style:dashed">If it applies</i> Orange dashes: left blank.</div></header><div id="pages"></div></dialog>
 <script type="module">
 import { newSession, reply } from './chat.js'
 import { converse } from './reader.js'
 import { draftMessage, makeDraft } from './draft.js'
 import { throughConnector } from './docusign-connector.js'
 import { lookEverywhere, throughZapier } from './county.js'
+import { previewForms } from './preview.js'
+import { blanks } from './blanks.js'
 import { tenant } from './definitions.js'
 const $ = i => document.getElementById(i), hot = window.claude?.hot
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
 let session = newSession({ name: 'Sample Agent', email: 'agent@example.com', phone: '(843) 555-0100' }, today), log = []
 let busy = false, pending = null
 const draw = () => {
-  $('log').replaceChildren(...log.map(([who, text, url], i) => { const d = document.createElement('div'); d.className = who; d.textContent = text
+  $('log').replaceChildren(...log.map(([who, text, url, made], i) => { const d = document.createElement('div'); d.className = who; d.textContent = text
+    if (made) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'See the filled-in forms'; b.onclick = () => view(made); d.append(document.createElement('br'), b) }
     if (url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the draft in DocuSign'; d.append('\n', a) }
     if (who === 'bot' && i === log.length - 1 && pending && !busy) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try the draft again'; b.onclick = () => draft(pending); d.append(document.createElement('br'), b) }
     return d }))
   $('log').scrollTop = $('log').scrollHeight
 }
+// The filled-in forms: the values DocuSign holds, drawn over pictures of the blank pages.
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
+const zoomTo = (big, page, x = 0, y = 0) => {
+  const v = $('view'); v.style.setProperty('--zoom', big ? '240cqw' : ''); $('zoom').textContent = big ? 'Zoom out' : 'Zoom in'
+  if (!big) v.style.removeProperty('--zoom')
+  if (!page) return
+  const r = page.getBoundingClientRect()
+  v.scrollBy(r.left + r.width * x - v.clientWidth / 2, r.top + r.height * y - (v.clientHeight + v.querySelector('header').offsetHeight) / 2)
+}
+const zoomed = () => !!$('view').style.getPropertyValue('--zoom')
+const view = made => {
+  const pages = $('pages'), jump = $('jump'); pages.replaceChildren(); jump.replaceChildren()
+  for (const f of previewForms(made, blanks)) {
+    const h = el('h3', '', f.title), b = el('button', '', f.title.split(/[,:]/)[0]); b.type = 'button'; b.onclick = () => h.scrollIntoView(); jump.append(b); pages.append(h)
+    if (f.problem) pages.append(el('p', '', f.problem))
+    f.pages.forEach((p, i) => {
+      const pg = el('div', 'pg'), img = el('img'); img.src = p.image; img.alt = `${f.title}, page ${i + 1}`; img.loading = 'lazy'; pg.append(img)
+      img.onerror = () => pg.replaceChildren(el('p', '', 'This page could not be loaded. Check it in DocuSign.'))
+      for (const m of p.marks) {
+        const s = el('span', m.kind, m.text); s.title = m.label
+        Object.assign(s.style, { left: `${m.x / 6.12}%`, top: `${m.y / 7.92}%`, minHeight: `${m.h / 7.92}%`, fontSize: `${m.size / 6.12}cqw`, fontWeight: m.bold ? 700 : 400 })
+        s.style[m.kind === 'value' ? 'minWidth' : 'width'] = `${(m.kind === 'value' ? Math.min(m.w, 8) : m.w) / 6.12}%`
+        pg.append(s)
+      }
+      pg.onclick = e => { const r = pg.getBoundingClientRect(); zoomTo(!zoomed(), pg, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) }
+      pages.append(pg)
+    })
+  }
+  zoomTo(false); $('view').showModal(); $('view').scrollTo(0, 0)
+  $('view').style.setProperty('--top', `${$('view').querySelector('header').offsetHeight}px`)
+}
+$('close').onclick = () => $('view').close()
+$('zoom').onclick = () => zoomTo(!zoomed())
 const reader = Promise.race([window.claude?.use?.('sample') ?? null, new Promise(r => setTimeout(r, 10000, null))])
 const askClaude = async prompt => {
   const sample = await reader
@@ -74,15 +122,15 @@ const draft = async plan => {
   if (busy) return
   busy = true; pending = null
   log.push(['bot', 'Creating your DocuSign draft. If Claude asks to use DocuSign, choose Allow.']); draw()
-  let text, url
+  let text, url, made
   try {
     const mcp = await Promise.race([connection, new Promise(r => setTimeout(r, 60000, null))])
     if (!mcp) throw new Error("This page can't reach DocuSign here. Open it in Claude while signed in to your account.")
     const r = await makeDraft(plan, tenant, throughConnector(tenant.docusign.accountId, (...a) => mcp.callTool(...a)), LABEL)
-    url = r.url; text = draftMessage(r).replace(url ?? '\0', '').replace('Review and send it in DocuSign:', 'This is a test, so look it over but do not send it.').trim()
+    made = r.draft; url = r.url; text = draftMessage(r).replace(url ?? '\0', '').replace('Review and send it in DocuSign:', 'This is a test, so look it over but do not send it.').trim()
     if (!r.envelopeId) pending = plan
   } catch (e) { text = `The draft was not created.\n- ${e.message}`; pending = plan }
-  busy = false; log.push(['bot', text, url]); draw()
+  busy = false; log.push(['bot', text, url, made]); draw()
 }
 const send = async text => {
   if (busy) return

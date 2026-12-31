@@ -6,12 +6,12 @@
 import type { Finding, PacketMapping, Plan, Tenant } from './types.ts'
 import { hasStop } from './plan.ts'
 
-export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; required?: string; optional?: string; scaleValue?: string }
+export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; required?: string; optional?: string; scaleValue?: string; xPosition?: string; yPosition?: string; width?: string; height?: string; fontSize?: string; bold?: string }
 export interface Recipient {
   recipientId: string; roleName: string; name: string; email: string; routingOrder: string
-  tabs?: { textTabs?: Tab[]; signHereTabs?: Tab[]; initialHereTabs?: Tab[] }
+  tabs?: { textTabs?: Tab[]; signHereTabs?: Tab[]; initialHereTabs?: Tab[]; dateSignedTabs?: Tab[]; fullNameTabs?: Tab[] }
 }
-export interface DraftDocument { documentId: string; name: string; order: string }
+export interface DraftDocument { documentId: string; name: string; order: string; pages?: unknown[] }
 export interface Draft { recipients: Recipient[]; documents: DraftDocument[] }
 
 function mappings(plan: Plan, tenant: Tenant): PacketMapping[] {
