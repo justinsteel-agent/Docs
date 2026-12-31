@@ -1123,14 +1123,6 @@
       "tabLabel": "310 option A"
      },
      {
-      "documentId": "1",
-      "optional": "true",
-      "pageNumber": "3",
-      "scaleValue": "0.5",
-      "tabId": "9ee1c266-0013-48a2-8941-c11e7b7139cf",
-      "tabLabel": "310 option B"
-     },
-     {
       "documentId": "2",
       "optional": "false",
       "pageNumber": "1",
@@ -1421,14 +1413,6 @@
       "scaleValue": "0.5",
       "tabId": "ab9729b1-ab10-427c-84dc-4387b31909b0",
       "tabLabel": "310 option A"
-     },
-     {
-      "documentId": "1",
-      "optional": "true",
-      "pageNumber": "3",
-      "scaleValue": "0.5",
-      "tabId": "7d2ce7bc-5ddf-495d-afd3-b300c5b1d000",
-      "tabLabel": "310 option B"
      },
      {
       "documentId": "2",

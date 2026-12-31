@@ -70,8 +70,18 @@ function neededInitials(plan: Plan, tenant: Tenant, draft: Draft) {
   return plan.roles.filter(r => r.kind === 'client' && plan.signers[r.key]).flatMap(r => plan.initials.map(key => {
     const rec = draft.recipients.find(x => x.roleName === m.roles![r.key]!.roleName)
     const label = plan.packets[0]!.conditionalInitials!.find(c => c.key === key)!.label
-    return { role: r.label, label, recipientId: rec?.recipientId ?? '', tab: rec?.tabs?.initialHereTabs?.find(t => t.tabLabel === m.conditionalInitials![key]) }
+    return { key, roleKey: r.key, role: r.label, label, recipientId: rec?.recipientId ?? '', tab: rec?.tabs?.initialHereTabs?.find(t => t.tabLabel === m.conditionalInitials![key]) }
   }))
+}
+
+/** Initial boxes to add to a new draft, so an option the deal does not use never has a box. */
+export function addedInitials(plan: Plan, tenant: Tenant, draft: Draft) {
+  const m = mappings(plan, tenant)[0]!
+  return neededInitials(plan, tenant, draft).flatMap(({ key, roleKey, recipientId, tab }) => {
+    const at = m.placedInitials?.[key], documentId = at && draft.documents.find(d => d.name === m.documents![at.document])?.documentId
+    if (!at || tab || !documentId || !recipientId || !at.x[roleKey]) return []
+    return [{ recipientId, tabs: { initialHereTabs: [{ documentId, pageNumber: at.page, xPosition: at.x[roleKey]!, yPosition: at.y, tabLabel: m.conditionalInitials![key]!, optional: 'false', scaleValue: '0.5' }] } }]
+  })
 }
 
 /** Values to write, per recipient. A field missing from the form is an error, never skipped. */
@@ -85,7 +95,8 @@ export function fillRequests(plan: Plan, tenant: Tenant, draft: Draft) {
   const requests: { recipientId: string; tabs: { textTabs?: { tabId: string; value: string }[]; initialHereTabs?: { tabId: string; optional: string; scaleValue: string }[] } }[] =
     [...byRecipient].map(([recipientId, textTabs]) => ({ recipientId, tabs: { textTabs } }))
   const required = new Map<string, { tabId: string; optional: string; scaleValue: string }[]>()
-  for (const { role, label, recipientId, tab } of neededInitials(plan, tenant, draft)) {
+  for (const { key, role, label, recipientId, tab } of neededInitials(plan, tenant, draft)) {
+    if (!tab && mappings(plan, tenant)[0]!.placedInitials?.[key]) continue // added to the draft separately
     if (!tab) throw new Error(`${role} has nowhere to initial for: ${label}. The DocuSign template has changed.`)
     // DocuSign resets the box to full size on any update that leaves the scale out.
     if (tab.optional !== 'false') required.set(recipientId, [...(required.get(recipientId) ?? []), { tabId: tab.tabId, optional: 'false', scaleValue: tab.scaleValue! }])
@@ -134,6 +145,10 @@ export function checkDraft(plan: Plan, tenant: Tenant, draft: Draft): Finding[] 
     if (tab?.optional !== 'false') stop('initials', `${role} is not required to initial for: ${label}.`)
     else if (Number(tab.scaleValue) >= 1) stop('initials', `The initials box for ${role} on ${label} is oversized and would overlap the form.`)
   }
+  for (const key of Object.keys(maps[0]!.placedInitials ?? {})) {
+    const name = maps[0]!.conditionalInitials![key]!
+    if (!plan.initials.includes(key) && draft.recipients.some(r => r.tabs?.initialHereTabs?.some(t => t.tabLabel === name))) stop('initials', `There is a box for ${name}, which this deal does not use.`)
+  }
   const agent = plan.signers[plan.roles.find(r => r.kind === 'agent')!.key], printed = maps[0]!.printedAgent
   if (agent && printed && !agent.name.includes(printed))
     out.push({ severity: 'warn', rule: 'printed-agent', message: `These blank forms are preprinted with ${printed} as the REALTOR, but the agent is ${agent.name}.` })
@@ -154,8 +169,6 @@ function offerReminders(plan: Plan): Finding[] {
   if (v.loanType === 'fha' || v.loanType === 'va') say.push('FHA and VA loans need the FHA/VA Financing Addendum. Add it and tick that it is attached.')
   if (v.proofOfFunds === 'attached') say.push('Proof of funds is marked as attached. Add it to the draft.')
   if (v.leadPaintAttached) say.push('Lead paint: DocuSign does not force the buyer to initial the records and inspection choices. Check both. The seller side of that form comes back from the listing agent.')
-  const option = plan.initials.includes('optionA') ? 'A' : plan.initials.includes('optionB') ? 'B' : undefined
-  if (option) say.push(`The buyers must initial Option ${option} on page 3. The other option still has a box, so tell them to leave it empty.`)
   say.push('Boxes I do not ask about are yours to tick when you sign first: HOA fees and assessments, CL-100, property condition disclosure, escrow interest, and the page 9 boxes if someone signs for a buyer, such as under a power of attorney.')
   return say.map(message => ({ severity: 'warn', rule: 'offer', message }))
 }

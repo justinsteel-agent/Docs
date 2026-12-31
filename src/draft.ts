@@ -2,7 +2,7 @@
  * Turns an approved plan into a finished DocuSign draft: create, remove unused signers, fill, read back, check.
  * The draft is labeled NOT READY until every check passes, so a half-finished one is never mistaken for a good one.
  */
-import { checkDraft, createDraftRequest, fillRequests, unusedRecipients, type Draft, type DraftDocument, type Recipient } from './docusign.ts'
+import { addedInitials, checkDraft, createDraftRequest, fillRequests, unusedRecipients, type Draft, type DraftDocument, type Recipient } from './docusign.ts'
 import { hasStop } from './plan.ts'
 import type { Finding, Plan, Tenant } from './types.ts'
 
@@ -12,16 +12,17 @@ export type Call = (method: string, path: string, body?: unknown) => Promise<unk
 const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const ALLOWED = [
   ['POST', '/envelopes'], ['GET', `/envelopes/${ID}/recipients\\?include_tabs=true`], ['GET', `/envelopes/${ID}/documents`],
-  ['DELETE', `/envelopes/${ID}/recipients/\\d+`], ['PUT', `/envelopes/${ID}/recipients/\\d+/tabs`], ['PUT', `/envelopes/${ID}`],
+  ['DELETE', `/envelopes/${ID}/recipients/\\d+`], ['PUT', `/envelopes/${ID}/recipients/\\d+/tabs`], ['POST', `/envelopes/${ID}/recipients/\\d+/tabs`], ['PUT', `/envelopes/${ID}`],
 ] as const
 
 /** The only calls this app may make. Anything that could send, void or delete an envelope is refused. */
 export function assertDraftOnly(method: string, path: string, body?: unknown) {
   const known = ALLOWED.some(([m, p]) => m === method && new RegExp(`^${p}$`, 'i').test(path))
   const b = (body ?? {}) as Record<string, unknown>
-  const creating = method === 'POST'
+  const creating = method === 'POST' && !path.includes('/recipients/')
   const renaming = method === 'PUT' && !path.includes('/recipients/')
-  if (!known || (creating ? b.status !== 'created' : 'status' in b) || (renaming && Object.keys(b).join() !== 'emailSubject'))
+  const placing = method === 'POST' && !creating
+  if (!known || (placing && Object.keys(b).join() !== 'initialHereTabs') || (creating ? b.status !== 'created' : 'status' in b) || (renaming && Object.keys(b).join() !== 'emailSubject'))
     throw new Error('Refused: this app only creates and fills drafts.')
 }
 
@@ -62,6 +63,7 @@ export async function makeDraft(plan: Plan, tenant: Tenant, call: Call, label = 
     if (!envelopeId) return failed('DocuSign did not confirm the draft. Check your DocuSign drafts before trying again.')
     const raw = await readDraft(guarded, envelopeId)
     for (const id of unusedRecipients(plan, tenant, raw)) await guarded('DELETE', `/envelopes/${envelopeId}/recipients/${id}`)
+    for (const { recipientId, tabs } of addedInitials(plan, tenant, raw)) await guarded('POST', `/envelopes/${envelopeId}/recipients/${recipientId}/tabs`, tabs)
     for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) await guarded('PUT', `/envelopes/${envelopeId}/recipients/${recipientId}/tabs`, tabs)
     const done = await readDraft(guarded, envelopeId), findings = checkDraft(plan, tenant, done)
     if (hasStop(findings)) return { ok: false, envelopeId, url: draftUrl(envelopeId), findings, draft: done }

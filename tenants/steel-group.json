@@ -345,6 +345,10 @@
           "optionA": "310 option A",
           "optionB": "310 option B"
         },
+        "placedInitials": {
+          "optionA": { "document": "purchase-contract", "page": "3", "y": "244", "x": { "buyer1": "142", "buyer2": "160" } },
+          "optionB": { "document": "purchase-contract", "page": "3", "y": "298", "x": { "buyer1": "142", "buyer2": "160" } }
+        },
         "signatures": {
           "purchase-contract": [
             "buyer1",

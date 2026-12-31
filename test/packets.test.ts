@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { getPacketDefinition, packetIds, steelGroup } from '../src/definitions.ts'
 import { addMonths, buildPlan, hasStop, parseDate, showDate } from '../src/plan.ts'
-import { checkDraft, createDraftRequest, fillRequests, unusedRecipients, type Draft } from '../src/docusign.ts'
+import { addedInitials, checkDraft, createDraftRequest, fillRequests, unusedRecipients, type Draft } from '../src/docusign.ts'
 import type { Facts } from '../src/types.ts'
 import { buyerFacts, listingFacts, offerFacts } from './facts.ts'
 
@@ -126,14 +126,19 @@ test('offer, two buyers, pre-1978: real template draft becomes a clean draft', (
   assert.deepEqual(plan.findings, [])
   const raw = fixture('buyer-offer-lead-paint')
   assert.ok(hasStop(checkDraft(plan, tenant, raw)), 'the untouched template must not pass')
+  const placed = addedInitials(plan, tenant, raw)
+  assert.deepEqual(placed.map(p => [p.recipientId, p.tabs.initialHereTabs[0]!.xPosition, p.tabs.initialHereTabs[0]!.yPosition]), [['2', '142', '244'], ['3', '160', '244']])
+  for (const { recipientId, tabs } of placed) raw.recipients.find(r => r.recipientId === recipientId)!.tabs!.initialHereTabs!.push({ tabId: `new${recipientId}`, ...tabs.initialHereTabs[0]! })
   for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) {
     const on = raw.recipients.find(r => r.recipientId === recipientId)!.tabs!
     for (const { tabId, value } of tabs.textTabs ?? []) on.textTabs!.find(t => t.tabId === tabId)!.value = value
-    for (const { tabId, optional } of tabs.initialHereTabs ?? []) on.initialHereTabs!.find(t => t.tabId === tabId)!.optional = optional
   }
   assert.equal(hasStop(checkDraft(plan, tenant, raw)), false)
   const must = raw.recipients.slice(1).map(r => r.tabs!.initialHereTabs!.filter(t => /^310 option/.test(t.tabLabel) && t.optional === 'false').map(t => t.tabLabel))
   assert.deepEqual(must, [['310 option A'], ['310 option A']])
+  const buyer = raw.recipients[1]!.tabs!.initialHereTabs!
+  buyer.push({ ...buyer.find(t => t.tabLabel === '310 option A')!, tabId: 'x', tabLabel: '310 option B', optional: 'true' })
+  assert.ok(checkDraft(plan, tenant, raw).some(x => x.severity === 'stop' && /310 option B/.test(x.message)), 'a box for the option not chosen must stop the draft')
 })
 
 test('offer: Option A or B follows what the seller pays', () => {

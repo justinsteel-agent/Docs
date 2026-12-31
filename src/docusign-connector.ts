@@ -12,11 +12,11 @@ export type CallTool = (server: string, tool: string, input: unknown, options?: 
 /** Turns a DocuSign web request into the matching connector tool and its input. */
 export function toTool(accountId: string, method: string, path: string, body?: unknown): [string, Record<string, unknown>] {
   assertDraftOnly(method, path, body)
-  if (method === 'POST') return ['createEnvelope', { accountId, envelopeDefinition: body }]
   const [, , envelopeId, part, recipientId] = path.replace(/\?.*/, '').split('/'), at = { accountId, envelopeId }
+  if (method === 'POST' && !recipientId) return ['createEnvelope', { accountId, envelopeDefinition: body }]
   if (method === 'GET') return part === 'documents' ? ['listEnvelopeDocuments', at] : ['listRecipients', { ...at, include_tabs: 'true' }]
   if (method === 'DELETE') return ['updateEnvelopeRecipients', { ...at, recipientsToRemove: { signers: [{ recipientId }] } }]
-  if (recipientId) return ['updateEnvelopeTabs', { ...at, action: 'update', recipientId, tabs: body }]
+  if (recipientId) return ['updateEnvelopeTabs', { ...at, action: method === 'POST' ? 'add' : 'update', recipientId, tabs: body }]
   return ['updateEnvelope', { ...at, envelopeUpdate: body }]
 }
 

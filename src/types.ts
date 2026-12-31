@@ -51,6 +51,8 @@ export interface PacketMapping {
   fields?: Record<string, string>
   standing?: Record<string, string>
   conditionalInitials?: Record<string, string>
+  /** Conditional initial boxes the template leaves out. Each draft adds only the ones its deal needs. */
+  placedInitials?: Record<string, { document: string; page: string; y: string; x: Record<string, string> }>
   /** REALTOR name preprinted on the blank forms. */
   printedAgent?: string
   signatures?: Record<string, string[]>

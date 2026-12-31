@@ -8,7 +8,7 @@ import { assertDraftOnly, draftMessage, makeDraft, subjectFor, type Call } from 
 import { connect, keysFromEnv, signIn } from '../src/docusign-api.ts'
 import { throughConnector, TOOLS, toTool, type CallTool } from '../src/docusign-connector.ts'
 import type { Draft, Tab } from '../src/docusign.ts'
-import { buyerFacts, listingFacts } from './facts.ts'
+import { buyerFacts, listingFacts, offerFacts } from './facts.ts'
 
 const tenant = steelGroup(), id = '11111111-2222-3333-4444-555555555555'
 /** Behaves like DocuSign for the calls a draft needs, starting from a real template draft. */
@@ -19,6 +19,11 @@ function fakeDocuSign(fixture: string, breakIt?: (method: string, path: string, 
     log.push(`${method} ${path.replace(id, 'ID')}`)
     const forced = breakIt?.(method, path, draft)
     if (forced !== undefined) return forced
+    if (method === 'POST' && path.endsWith('/tabs')) {
+      const r = draft.recipients.find(x => path.includes(`/recipients/${x.recipientId}/`))!
+      r.tabs!.initialHereTabs!.push(...(body as { initialHereTabs: Tab[] }).initialHereTabs.map((t, i) => ({ ...t, tabId: `new${r.recipientId}${i}` })))
+      return {}
+    }
     if (method === 'POST') { state.subject = (body as { emailSubject: string }).emailSubject; return { envelopeId: id, status: 'created' } }
     if (path.includes('include_tabs')) return structuredClone({ signers: draft.recipients })
     if (path.endsWith('/documents')) return { envelopeDocuments: [...draft.documents.map(d => ({ ...d, type: 'content' })), { documentId: 'certificate', name: 'Summary', type: 'summary', order: '999' }] }
@@ -33,7 +38,7 @@ function fakeDocuSign(fixture: string, breakIt?: (method: string, path: string, 
     state.subject = (body as { emailSubject: string }).emailSubject
     return {}
   }
-  return { call, log, state }
+  return { call, log, state, draft }
 }
 
 test('an approved listing becomes a checked draft with the unused seller removed', async () => {
@@ -48,6 +53,18 @@ test('an approved buyer agency becomes a checked draft', async () => {
   const d = fakeDocuSign('buyer-agency'), r = await makeDraft(buildPlan(buyerFacts(), tenant), tenant, d.call)
   assert.equal(r.ok, true)
   assert.equal(d.state.subject, 'Buyer Agency Agreement - Keller Williams Pawleys Island')
+})
+
+test('an offer gets initial boxes only for the option it uses, and none when the seller pays nothing', async () => {
+  const boxes = async (edit: (i: Record<string, string>) => void) => {
+    const f = offerFacts(), d = fakeDocuSign('buyer-offer-lead-paint'); edit(f.intake as Record<string, string>)
+    const r = await makeDraft(buildPlan(f, tenant, '2026-12-31'), tenant, d.call)
+    assert.equal(r.ok, true, JSON.stringify(r.findings))
+    return d.draft.recipients.slice(1).map(x => x.tabs!.initialHereTabs!.filter(t => /^310 option/.test(t.tabLabel)).map(t => `${t.tabLabel} ${t.optional}`))
+  }
+  assert.deepEqual(await boxes(() => {}), [['310 option A false'], ['310 option A false']])
+  assert.deepEqual(await boxes(i => { i.brokerCreditOption = 'B'; delete i.brokerCredit }), [['310 option B false'], ['310 option B false']])
+  assert.deepEqual(await boxes(i => { delete i.brokerCreditOption; delete i.brokerCredit; delete i.sellerPaidCosts }), [[], []])
 })
 
 test('live proof: DocuSign\'s real answers on 2026-12-31 for one buyer with no extra fees', async () => {
@@ -90,7 +107,7 @@ test('sending, voiding and deleting are refused', () => {
   for (const [m, p, b] of [
     ['POST', '/envelopes', { status: 'sent' }], ['POST', '/envelopes', {}], ['PUT', `/envelopes/${id}`, { status: 'sent' }], ['PUT', `/envelopes/${id}`, { status: 'voided' }],
     ['PUT', `/envelopes/${id}`, { emailSubject: 'x', status: 'sent' }], ['PUT', `/envelopes/${id}`, { purgeState: 'x' }], ['PUT', `/envelopes/${id}?resend_envelope=true`, { emailSubject: 'x' }],
-    ['PUT', '/folders/recyclebin', { envelopeIds: [id] }], ['DELETE', `/envelopes/${id}`, undefined], ['POST', `/envelopes/${id}/views/sender`, {}],
+    ['PUT', '/folders/recyclebin', { envelopeIds: [id] }], ['DELETE', `/envelopes/${id}`, undefined], ['POST', `/envelopes/${id}/views/sender`, {}], ['POST', `/envelopes/${id}/recipients/2/tabs`, { textTabs: [] }],
   ] as const) assert.throws(() => assertDraftOnly(m, p, b), /only creates and fills drafts/, `${m} ${p}`)
 })
 
