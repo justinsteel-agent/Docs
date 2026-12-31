@@ -7,7 +7,7 @@
 | Listing | Works | Nothing |
 | Listing, built before 1978 | Works, tested live | Nothing |
 | Buyer agency | Works, tested live | Look over one draft in DocuSign before first real use; replace the preprinted forms later |
-| Buyer offer | Works, tested live | Compare the signature box height on the 310 and 130 before first real use |
+| Buyer offer | Works, tested live | Signature and initial boxes on the 310 moved onto their lines December 31, 2026; Justin to glance at the result |
 
 ## What was tested
 One invented listing (one seller, built 1965) was drafted in the live account, filled, read back and checked. It has six documents in order, one recipient per person, and every value matched. It was not sent. Two sellers and non-default fees passed in automated tests using the real template's fields, but were not filled live.
