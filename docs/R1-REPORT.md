@@ -82,8 +82,10 @@ A longer message goes to Claude, which picks out only what the agent said. Every
 - Optional lines nobody mentioned (price range, area, contingencies) are left blank and shown in the summary, not asked.
 - Tested with a stand-in for Claude. Accuracy on real wording still has to be measured.
 
-### SureSend lookup
+### SureSend lookup (parked)
+Justin moved this to later on December 31, 2026. The code is kept but switched off everywhere.
+
 Once the chat has the clients' names, it fills in email and cell from SureSend and labels them in the summary. Only exact name matches count. If two contacts share a name, the agent picks. Contact details found this way are not sent to Claude.
 
 - Read-only. Updating SureSend from an approved contract is not built.
-- The test page uses the viewer's own SureSend connection. The text version needs its own SureSend access, kept in Netlify.
+- When it is picked up again, the app needs its own SureSend access, kept in Netlify.

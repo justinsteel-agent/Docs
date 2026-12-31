@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Contract text chat test</title>
-<meta name="claude:search" content="A text-message style test chat for drafting real estate contracts. The person describes a whole deal in one message, Claude picks out the facts, contact details come from the SureSend CRM, and the chat asks for what is missing before showing a summary to approve. It looks like a phone message thread on sky blue. Also called an SMS bot simulator or chatbot demo.">
+<meta name="claude:search" content="A text-message style test chat for drafting real estate contracts. The person describes a whole deal in one message, Claude picks out the facts, and the chat asks for what is missing before showing a summary to approve. It looks like a phone message thread on sky blue. Also called an SMS bot simulator or chatbot demo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@600&display=swap">
 <style>
@@ -18,14 +18,14 @@ textarea{flex:1;height:72px;resize:none;border:0;border-radius:22px;padding:11px
 button{min-height:44px;border:0;border-radius:22px;padding:0 16px;font:500 15px Inter,sans-serif;background:var(--paper);color:var(--ink);cursor:pointer}
 form button{background:#10223a;color:#fff;min-height:48px}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 </style></head><body><main>
-<header><h1>Contract text chat</h1><p>Test page. Say the whole deal at once or answer one question at a time. It looks up client contact details in SureSend but never changes them. Nothing is texted or sent to DocuSign.</p></header>
+<header><h1>Contract text chat</h1><p>Test page. Say the whole deal at once or answer one question at a time. Use made-up clients only. Your messages go to Claude; nothing is texted or sent to DocuSign.</p></header>
 <div id="log" role="log" aria-live="polite"></div>
 <div class="tries" id="tries"></div>
 <form id="f"><textarea id="msg" rows="2" aria-label="Message" placeholder="Say the whole deal here"></textarea><button>Send</button></form>
 </main>
 <script type="module">
 import { newSession, reply } from './chat.js'
-import { talk } from './crm.js'
+import { converse } from './reader.js'
 import { tenant } from './definitions.js'
 const $ = i => document.getElementById(i), hot = window.claude?.hot
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
@@ -40,25 +40,16 @@ const askClaude = async prompt => {
   const sample = await reader
   try { return await sample.json(prompt) } catch (e) { offline = true; throw e }
 }
-let offline = false, crmDown = false
-const crm = Promise.race([window.claude?.use?.('mcp') ?? null, new Promise(r => setTimeout(r, 10000, null))])
-const find = async name => {
-  try {
-    const { result } = await (await crm).callTool('SureSend', 'search_people', { query: name, limit: 25 }).then(x => ({ result: x.result ?? x }))
-    const p = result.payload ?? result.content?.find(c => c.type === 'text')?.text
-    return typeof p === 'string' ? JSON.parse(p) : p
-  } catch (e) { crmDown = true; throw e }
-}
+let offline = false
 const send = async text => {
   if (busy) return
-  busy = true; offline = crmDown = false
+  busy = true; offline = false
   log.push(['me', text], ['bot', 'Reading...']); draw()
   let r
-  try { r = await talk(session, text, tenant, { ask: askClaude, find }) }
+  try { r = await converse(session, text, tenant, askClaude) }
   catch { r = { message: 'Something went wrong. Please send that again.' } }
   busy = false; log.pop()
   if (offline) log.push(['bot', "I couldn't reach Claude to read that whole message, so I only caught the basics."])
-  if (crmDown) log.push(['bot', "I couldn't check SureSend, so I'll ask for contact details."])
   log.push(['bot', r.approved ? 'Approved. When DocuSign is connected, this is where your draft gets created for you to review. Text a new contract any time.' : r.message])
   draw()
 }
