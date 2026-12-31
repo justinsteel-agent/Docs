@@ -63,10 +63,10 @@ Web findings below come from search summaries; the original pages were blocked h
 2. Finish DocuSign's identity verification, then go-live under Apps & Keys.
 3. Done December 31, 2026: DocuSign reconnected in Zapier; firm name corrected on the listing template.
 4. For text messaging registration (not started): legal business name, EIN, business address, and the phone number provider.
-5. Approve deleting the empty unnamed template and archiving the old listing template. Neither has been touched.
+5. Done December 31, 2026: the empty unnamed template was deleted, and the old listing template was renamed "ZZ ARCHIVED - DO NOT USE". DocuSign has no archive button; it can be renamed back.
 
-## Test drafts to delete
-Six unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".
+## Test drafts
+The five older test drafts were deleted December 31, 2026. One is kept for Justin's layout review: "TEST DRAFT - DO NOT SEND - Buyer Agency Agreement".
 
 ## Approved deal to DocuSign draft (December 31, 2026)
 Built: on approval the app creates the draft, removes unused signer slots, fills every field, reads it back and checks it. The draft's subject starts with NOT READY until every check passes, so a half-finished draft is never mistaken for a good one.
