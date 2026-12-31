@@ -7,7 +7,7 @@
 | Listing | Works | Nothing |
 | Listing, built before 1978 | Works, tested live | Nothing |
 | Buyer agency | Works, tested live | Look over one draft in DocuSign before first real use; replace the preprinted forms later |
-| Buyer offer | Blocked | The forms are added by hand today; the app has no confirmed way to pull them |
+| Buyer offer | Blocked | Needs a blank SCR 310 from the Form Library, then the TSG - Buyer Offer template |
 
 ## What was tested
 One invented listing (one seller, built 1965) was drafted in the live account, filled, read back and checked. It has six documents in order, one recipient per person, and every value matched. It was not sent. Two sellers and non-default fees passed in automated tests using the real template's fields, but were not filled live.
@@ -143,3 +143,11 @@ Found with it, and fixed in the live DocuSign templates on Dec 31, 2026 with Jus
 - Listing agreement, last page: the email and phone for two owners, and the owner address, had no fields. They now fill in. The chat asks for each seller's cell and the owner's mailing address (SAME for the property, or SKIP).
 - The unrepresented buyer field is now named "Unrepresented Buyer Fee Pct". The chat summary shows the total with the listing fee, because the form adds the two.
 - Checked with one invented two-seller listing with lead paint, left as an unsent draft: the app's requests were relayed to DocuSign by hand, every value read back correctly, and the values were seen on the right lines. The live page itself has not yet made a listing draft with the new fields.
+
+## Buyer offer template (approved December 31, 2026)
+Justin changed the "no template for offers" rule. The app will use one "TSG - Buyer Offer" template.
+
+- Why: DocuSign's published eSignature specification has no Form Library calls. DocuSign Rooms does, but it is a separate product and connection; whether this account has it is not confirmed.
+- The risk is a stale form. The app refuses to draft an offer unless a person confirmed the form editions in the last 30 days. Built and tested; it takes effect when the template is ready.
+- Forms: 310, 130, 110, 610, and 315 when built before 1978. All but 310 are already in the other templates.
+- Waiting on: a blank 310, saved as a draft in DocuSign.

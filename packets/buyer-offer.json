@@ -4,6 +4,7 @@
   "name": "Buyer Offer",
   "state": "SC",
   "needsProperty": true,
+  "editionCheckDays": 30,
   "documents": [
     {
       "key": "purchase-contract",

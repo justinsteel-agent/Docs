@@ -237,7 +237,7 @@
       },
       "buyer-offer": {
         "status": "blocked",
-        "blockedReason": "Offers come from the DocuSign Form Library. A way for the app to pull those forms has not been confirmed, so offers are still drafted with the write-buyer-offer skill."
+        "blockedReason": "The TSG - Buyer Offer template is not built yet. Offers are still drafted with the write-buyer-offer skill."
       }
     }
   }

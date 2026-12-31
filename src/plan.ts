@@ -105,13 +105,22 @@ const applies = (when: string, p?: Property) => {
   return p?.yearBuilt !== undefined && p.yearBuilt < 1978
 }
 
+/** A template goes stale when the association revises a form, so a person must keep confirming the editions. */
+function checkEditions(packet: PacketDef, tenant: Tenant, today: string): Finding[] {
+  if (!packet.editionCheckDays) return []
+  const confirmed = parseDate(tenant.docusign.packets[packet.id]?.editionsConfirmed), now = parseDate(today)
+  const age = confirmed && now ? (now.getTime() - confirmed.getTime()) / 86_400_000 : NaN
+  if (age >= 0 && age <= packet.editionCheckDays) return []
+  return [stop('editions', `The ${packet.name} forms ${confirmed ? `were last checked ${showDate(confirmed)}` : 'have not been checked'}. Confirm in the DocuSign Form Library that they are still the current editions. That is needed every ${packet.editionCheckDays} days.`)]
+}
+
 /** Compares an intake answer with a condition such as "bonus=yes". */
 const answered = (condition: string, intake: Facts['intake']) => {
   const [key, value] = condition.split('=') as [string, string]
   return intake[key] === value
 }
 
-export function buildPlan(facts: Facts, tenant: Tenant): Plan {
+export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISOString().slice(0, 10)): Plan {
   const main = structuredClone(getPacketDefinition(facts.packet))
   main.documents = main.documents.filter(d => !d.when || applies(d.when, facts.property))
   const packets = [main, ...main.addOns.filter(a => applies(a.when, facts.property)).map(a => getPacketDefinition(a.packet))]
@@ -122,7 +131,7 @@ export function buildPlan(facts: Facts, tenant: Tenant): Plan {
   const agentRole = main.roles.find(r => r.kind === 'agent')!
   const agent = signers[agentRole.key]
 
-  const findings = checkSigners(signers, main)
+  const findings = [...checkSigners(signers, main), ...checkEditions(main, tenant, today)]
   for (const key of Object.keys(facts.signers))
     if (facts.signers[key] && !main.roles.some(r => r.key === key)) findings.push(stop('signer-role', `This packet has no "${key}" signer.`))
   if (main.needsProperty) findings.push(...checkProperty(facts.property))

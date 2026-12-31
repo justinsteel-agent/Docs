@@ -128,6 +128,9 @@ const offer = (): Facts => ({
 })
 
 test('offer: lead paint form, weekday closing, separate agents', () => {
+  const tenant = steelGroup(), today = '2026-12-31'
+  tenant.docusign.packets['buyer-offer']!.editionsConfirmed = today
+  const rules = (f: Facts) => buildPlan(f, tenant, today).findings.filter(x => x.severity === 'stop').map(x => x.rule)
   const keys = (f: Facts) => buildPlan(f, tenant).packets[0]!.documents.map(d => d.key)
   assert.deepEqual(rules(offer()), [])
   assert.ok(keys(offer()).includes('lead-paint-offer'))
@@ -140,7 +143,10 @@ test('offer: lead paint form, weekday closing, separate agents', () => {
 })
 
 test('packets that are not ready refuse to draft instead of producing a bad one', () => {
-  assert.throws(() => createDraftRequest(buildPlan(offer(), tenant), tenant, 'x'), /Form Library/)
+  const t = steelGroup(), m = t.docusign.packets['buyer-offer']!
+  assert.throws(() => createDraftRequest(buildPlan(offer(), t), t, 'x'), /Fix every stop/)
+  m.editionsConfirmed = '2026-12-31'
+  assert.throws(() => createDraftRequest(buildPlan(offer(), t, '2026-12-31'), t, 'x'), /not built yet/)
 })
 
 const buyer = (edit: (f: Facts) => void = () => {}) => { const f = buyerFacts(); edit(f); return f }
@@ -207,4 +213,17 @@ test('requests are always drafts', () => {
 test('month arithmetic clamps to the end of short months', () => {
   assert.equal(showDate(addMonths(parseDate('2026-08-31')!, 6)), '02/28/2027')
   assert.equal(showDate(addMonths(parseDate('2026-12-03')!, 6)), '06/03/2027')
+})
+
+test('offers need the form editions confirmed in the last 30 days', () => {
+  const f = change(x => { x.packet = 'buyer-offer' })
+  const stops = (confirmed?: string) => {
+    const t = steelGroup(), m = t.docusign.packets['buyer-offer']!
+    if (confirmed) m.editionsConfirmed = confirmed
+    return buildPlan(f, t, '2026-12-31').findings.filter(x => x.rule === 'editions').map(x => x.severity)
+  }
+  assert.deepEqual(stops('2026-12-31'), [])
+  assert.deepEqual(stops('2026-12-01'), [])
+  for (const bad of [undefined, '2026-11-30', '2027-01-01', 'soon']) assert.deepEqual(stops(bad), ['stop'], String(bad))
+  assert.deepEqual(buildPlan(listingFacts(), tenant, '2030-01-01').findings, [])
 })

@@ -397,11 +397,11 @@ function open(s: Session, text: string) {
 
 export const APPROVE = 'Reply YES to create the draft, or tell me what to change.'
 /** Whether the deal is complete with nothing left to fix. */
-export const ready = (s: Session, tenant: Tenant) => s.stage === 'review' && !buildPlan(s.facts, tenant).findings.some(f => f.severity === 'stop')
+export const ready = (s: Session, tenant: Tenant) => s.stage === 'review' && !buildPlan(s.facts, tenant, s.today).findings.some(f => f.severity === 'stop')
 
 function review(s: Session, tenant: Tenant): string {
   s.stage = 'review'
-  const plan = buildPlan(s.facts, tenant)
+  const plan = buildPlan(s.facts, tenant, s.today)
   const stops = plan.findings.filter(f => f.severity === 'stop').map(f => f.message)
   const lines = live(s).map((x, i) => `${i + 1}. ${x.label}: ${x.show(s)}`)
   const long = plan.findings.filter(f => f.rule === 'too-long').map(f => f.message)
@@ -432,7 +432,7 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   }
   if (s.stage === 'review') {
     if (isYes(text)) {
-      const plan = buildPlan(s.facts, tenant)
+      const plan = buildPlan(s.facts, tenant, s.today)
       if (plan.findings.some(f => f.severity === 'stop')) return { message: review(s, tenant) }
       s.stage = 'approved'
       return { message: 'Creating the draft.', approved: plan }

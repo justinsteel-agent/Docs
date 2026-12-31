@@ -24,6 +24,8 @@ export interface PacketDef {
   roles: RoleDef[]; fields: FieldDef[]; standing: StandingRule[]
   /** Initials the clients must give only when an intake answer matches. */
   conditionalInitials?: { key: string; label: string; when: string }[]
+  /** Refuse to draft when nobody has confirmed the form editions within this many days. */
+  editionCheckDays?: number
 }
 
 export interface Signer { name: string; email?: string; phone?: string }
@@ -52,6 +54,8 @@ export interface PacketMapping {
   /** REALTOR name preprinted on the blank forms. */
   printedAgent?: string
   signatures?: Record<string, string[]>
+  /** Day a person last confirmed these forms are the current editions, as YYYY-MM-DD. */
+  editionsConfirmed?: string
 }
 export interface Tenant {
   tenantId: string; team: string
