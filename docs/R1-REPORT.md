@@ -78,6 +78,12 @@ The conversation is built for buyer agency and listing: one line or the whole de
 A longer message goes to Claude, which picks out only what the agent said. Every fact must match words in the message, then passes the same checks as a typed answer. The chat lists everything still missing. Terms with no place on the forms are called out. Only YES approves, and Claude never handles that step.
 
 - The test page uses the viewer's own Claude account. The text version will use Justin's Claude API account, with the key stored in Netlify.
-- Before real clients: Justin approves the 30-day data retention the model requires.
+- Justin approved the 30-day data retention the model requires (December 31, 2026).
 - Optional lines nobody mentioned (price range, area, contingencies) are left blank and shown in the summary, not asked.
 - Tested with a stand-in for Claude. Accuracy on real wording still has to be measured.
+
+### SureSend lookup
+Once the chat has the clients' names, it fills in email and cell from SureSend and labels them in the summary. Only exact name matches count. If two contacts share a name, the agent picks. Contact details found this way are not sent to Claude.
+
+- Read-only. Updating SureSend from an approved contract is not built.
+- The test page uses the viewer's own SureSend connection. The text version needs its own SureSend access, kept in Netlify.

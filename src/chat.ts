@@ -18,6 +18,12 @@ export interface Session {
   settled: string[]
   /** Things the agent said that have no place on these forms. Shown in the summary so nothing is dropped quietly. */
   notes?: string[]
+  /** Client roles already looked up in the CRM, by the name that was searched. */
+  looked?: Record<string, string>
+  /** CRM contacts sharing a client's name; the agent picks one. */
+  choices?: Record<string, Signer[]>
+  /** Client roles whose contact details came from the CRM. */
+  fromCrm?: string[]
   /** Step being changed from the summary; asked before anything else. */
   asking?: string
 }
@@ -138,13 +144,40 @@ const names = (what: string): Step => ({
   show: s => clientRoles(s).flatMap(r => s.facts.signers[r]?.name ?? []).join(' and '),
 })
 
+/** Fills only what is still blank. An email another signer already uses is left out, since each person needs their own. */
+export function fillFromCrm(s: Session, role: string, found: Signer) {
+  const p = s.facts.signers[role]!
+  const taken = Object.values(s.facts.signers).some(x => x && x !== p && x.email && x.email.toLowerCase() === found.email?.toLowerCase())
+  const before = JSON.stringify(p)
+  if (found.email && !taken) p.email ??= found.email
+  if (found.phone) p.phone ??= found.phone
+  if (JSON.stringify(p) !== before) s.fromCrm = [...new Set([...(s.fromCrm ?? []), role])]
+}
+/** Clients still missing contact details whose name has not been looked up yet. */
+export const toLookUp = (s: Session) => (s.stage !== 'asking' ? [] : clientRoles(s).filter((role, i) => {
+  const p = s.facts.signers[role]
+  return p && s.looked?.[role] !== p.name && !live(s).find(x => x.id === `contact${i + 1}`)!.done(s)
+}))
+
 /** Email and cell can come together or one at a time. */
 const contact = (i: number, phone: boolean): Step => {
   const who = (s: Session) => s.facts.signers[clientRoles(s)[i]!]
   return {
     id: `contact${i + 1}`, label: `Contact ${i + 1}`, when: s => !!who(s), done: s => !!who(s)?.email && (!phone || !!who(s)?.phone),
-    ask: s => { const p = who(s)!; return !p.email && phone && !p.phone ? `Email and cell for ${p.name}?` : !p.email ? `Email for ${p.name}?` : `Cell number for ${p.name}?` },
+    ask: s => {
+      const p = who(s)!, same = s.choices?.[clientRoles(s)[i]!]
+      if (same) return `SureSend has ${same.length} contacts named ${p.name}. Which one?\n${same.map((c, n) => `${n + 1} ${[c.email, c.phone].filter(Boolean).join(', ')}`).join('\n')}\nOr send the right email and cell.`
+      return !p.email && phone && !p.phone ? `Email and cell for ${p.name}?` : !p.email ? `Email for ${p.name}?` : `Cell number for ${p.name}?`
+    },
     take: (t, s) => {
+      const role = clientRoles(s)[i]!, same = s.choices?.[role]
+      if (same && /^\d{1,2}$/.test(t.trim())) {
+        const chosen = same[Number(t.trim()) - 1]
+        if (!chosen) return `Reply with a number from 1 to ${same.length}, or send the right email and cell.`
+        delete s.choices![role]
+        fillFromCrm(s, role, chosen)
+        return undefined
+      }
       const p = who(s)!, email = /[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}/.exec(t)?.[0]
       const digits = t.replace(email ?? '', '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')
       if (!email && !p.email && /\bno\b.*\bemail\b|\bnone\b|^no$|doesn'?t have/i.test(t)) return `${p.name} needs their own email to sign in DocuSign. Without one they have to sign on paper, so I can't draft this packet. Send an email, or START OVER.`
@@ -155,10 +188,13 @@ const contact = (i: number, phone: boolean): Step => {
       }
       if (digits.length === 10) p.phone = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
       else if (digits.length && phone && !p.phone) return `That phone number is not 10 digits. Cell number for ${p.name}?`
-      return !email && digits.length !== 10 ? 'I did not find an email or phone number in that.' : undefined
+      if (!email && digits.length !== 10) return 'I did not find an email or phone number in that.'
+      delete s.choices?.[role]
+      s.fromCrm = s.fromCrm?.filter(x => x !== role)
+      return undefined
     },
     clear: s => { delete who(s)?.email; delete who(s)?.phone },
-    show: s => [who(s)?.email, who(s)?.phone].filter(Boolean).join(', '),
+    show: s => [who(s)?.email, who(s)?.phone].filter(Boolean).join(', ') + (s.fromCrm?.includes(clientRoles(s)[i]!) ? ' (from SureSend)' : ''),
   }
 }
 
@@ -323,14 +359,14 @@ function review(s: Session, tenant: Tenant): string {
     stops.length ? `Fix before drafting:\n${stops.join('\n')}\nReply with the number to change.` : 'Reply YES to approve the draft, or a number to change it.'].join('\n')
 }
 
-export interface Reply { message: string; /** Set once, when the agent approves. */ approved?: Plan }
+export interface Reply { message: string; /** Problems to repeat if the question below them is rewritten. */ head?: string[]; /** Set once, when the agent approves. */ approved?: Plan }
 
 /** Handles one incoming message. Changes the session and returns what to say back. */
 export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   const text = incoming.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').trim()
   if (/^(start over|restart|new)$/i.test(text) || s.stage === 'approved') {
     const again = s.stage === 'approved' && !/^(start over|restart|new)$/i.test(text)
-    Object.assign(s, newSession(s.agent, s.today), { asking: undefined, notes: undefined })
+    Object.assign(s, newSession(s.agent, s.today), { asking: undefined, notes: undefined, looked: undefined, choices: undefined, fromCrm: undefined })
     if (!again || !readPacket(text)) return { message: OPENING }
   }
   if (s.stage === 'start') {
@@ -417,15 +453,21 @@ export function applyReading(s: Session, incoming: string, reading: Reading, ten
   // Optional lines nobody mentioned stay blank; the summary shows them.
   for (const x of live(s)) if (OPTIONAL.includes(x.id) && !x.done(s) && !s.settled.includes(x.id) && !problems.some(p => p.startsWith(`${x.label}:`))) s.settled.push(x.id)
   if (s.asking && live(s).find(x => x.id === s.asking)?.done(s)) s.asking = undefined
+  const head = [...problems, ...(notes.length ? [`No place on these forms for: ${notes.join('; ')}`] : [])]
+  return { head, message: [...head, whatsNext(s, tenant)].join('\n') }
+}
+
+/** Everything still missing, or the summary when nothing is. */
+export function whatsNext(s: Session, tenant: Tenant): string {
   const missing = live(s).filter(x => !x.done(s))
-  if (!missing.length) return { message: [...problems, review(s, tenant)].join('\n') }
+  if (!missing.length) return review(s, tenant)
   s.stage = 'asking'
+  const first = nextStep(s)!.ask(s)
+  if (missing.length === 1) return first
   const need = missing.map(x => {
-    const who = /^contact(\d)$/.exec(x.id)
-    return who ? x.ask(s).replace(/\?$/, '') : x.id === 'address' && s.facts.property ? 'County' : x.label
+    const i = Number(/^contact(\d)$/.exec(x.id)?.[1])
+    if (i) { const role = clientRoles(s)[i - 1]!; return s.choices?.[role] ? `Which ${s.facts.signers[role]!.name}` : x.ask(s).replace(/\?$/, '') }
+    return x.id === 'address' && s.facts.property ? 'County' : x.label
   })
-  return { message: [
-    ...problems, ...(notes.length ? [`No place on these forms for: ${notes.join('; ')}`] : []),
-    ...(missing.length > 1 ? [`Still need:\n${need.map(n => `- ${n}`).join('\n')}\nSend them all together, or one at a time.\nFirst: ${nextStep(s)!.ask(s)}`] : [nextStep(s)!.ask(s)]),
-  ].join('\n') }
+  return `Still need:\n${need.map(n => `- ${n}`).join('\n')}\nSend them all together, or one at a time.\nFirst: ${first}`
 }
