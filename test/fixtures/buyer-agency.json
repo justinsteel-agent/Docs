@@ -2,11 +2,776 @@
  "recipients": [
   {
    "recipientId": "1",
-   "roleName": "Buyer",
-   "name": "TEST Buyer One",
-   "email": "test.buyer1@example.com",
+   "roleName": "Buyer's Agent",
+   "name": "TEST Buyers Agent",
+   "email": "ba@example.com",
    "routingOrder": "1",
-   "tabs": {}
+   "tabs": {
+    "textTabs": [
+     {
+      "tabId": "d0f94448-8449-46c8-82f0-5436dc061b30",
+      "tabLabel": "Buyer Names",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "4514e333-9d28-4f2f-b63e-afd03c965aa2",
+      "tabLabel": "Brokerage Firm",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "Keller Williams Pawleys Island",
+      "required": "true"
+     },
+     {
+      "tabId": "6eabba7f-8959-4ef7-a1fe-16b416bf19e7",
+      "tabLabel": "Type Residential X",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "082bc3ac-84ef-4989-b944-51601f621058",
+      "tabLabel": "Type Commercial X",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "2f934327-0e1c-42de-b659-7d56bf15bfb9",
+      "tabLabel": "Type Industrial X",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "4e5dd839-a6c4-4cfa-9cac-4b4afcb5fc2c",
+      "tabLabel": "Type Vacant Land X",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "06a3fbc0-0a33-4647-9a7a-7e987781717d",
+      "tabLabel": "Type Other X",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "ce2a6170-ba26-4ff0-b894-cf94b4433eb5",
+      "tabLabel": "General Description",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "8a6c568b-14b4-4afd-991b-e0e31adfe521",
+      "tabLabel": "Price Range",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "a19e1ae5-57aa-40a7-810d-34a9294d4533",
+      "tabLabel": "General Location",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "10d14e77-8504-4f21-a693-5684231625de",
+      "tabLabel": "Preferred Terms",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "2529d447-1fe2-4d05-90bd-065c5d6fdac9",
+      "tabLabel": "End Date",
+      "documentId": "1",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "e05d4ada-86fb-44d4-b28c-e5fa80b27c92",
+      "tabLabel": "Broker Fee Pct",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "90245f12-3c3a-4d45-b076-18b4e9f65bda",
+      "tabLabel": "Bonus Pct",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "a8c77b93-955b-4f9a-ab6e-edfbb9345075",
+      "tabLabel": "Bonus Amount",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "5a67fe95-4428-4311-9f11-5c33c6248f5e",
+      "tabLabel": "Retainer Amount",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "4871bcaa-4701-4130-bdd2-a901d7dca312",
+      "tabLabel": "Retainer Credited X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "55754b04-df96-48d1-9b5b-644f9a3f6806",
+      "tabLabel": "Retainer Not Credited X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "e555c9e6-0a94-400d-ae4b-2e12a492e74c",
+      "tabLabel": "Admin Fee Amount",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "b05959ca-e12e-4b1b-8ed3-419402685bba",
+      "tabLabel": "Admin Fee By Days X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "e6cb8449-c1ba-4948-aa16-38ed64af6f9d",
+      "tabLabel": "Admin Fee Days",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "c1e38ae7-d58e-41c4-b0b3-1076a60352fc",
+      "tabLabel": "Admin Fee At Closing X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "c4200574-1a27-4523-8ee5-88607e2e52fe",
+      "tabLabel": "Admin Fee Sole X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "d13c1e86-292c-4631-8f7f-2b7e774aee32",
+      "tabLabel": "Admin Fee Credited X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "2a4e87fe-8576-405e-9e8d-ad43368b2d9f",
+      "tabLabel": "Admin Fee Not Credited X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "2572e011-c469-4984-9955-add18e1e2824",
+      "tabLabel": "Seller May Pay X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "59fc012f-32f5-4ce0-89a7-5b0dfb0a181b",
+      "tabLabel": "Seller May Not Pay X",
+      "documentId": "1",
+      "pageNumber": "2",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "e3d67d9b-4171-4d30-80da-bf3e43fe5c19",
+      "tabLabel": "Protection Days",
+      "documentId": "1",
+      "pageNumber": "3",
+      "value": "",
+      "required": "true"
+     },
+     {
+      "tabId": "3f8c4b22-b0c9-4630-a677-4a44ee2e785f",
+      "tabLabel": "Contingencies 1",
+      "documentId": "1",
+      "pageNumber": "3",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "55f2b2e5-5c48-40a4-bf73-7455462b81b8",
+      "tabLabel": "Contingencies 2",
+      "documentId": "1",
+      "pageNumber": "3",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "7530004e-0c67-4927-9700-f0b206fa147e",
+      "tabLabel": "Contingencies 3",
+      "documentId": "1",
+      "pageNumber": "3",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "7f64a517-21d5-477e-b62b-8984fd16ecba",
+      "tabLabel": "Contingencies 4",
+      "documentId": "1",
+      "pageNumber": "3",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "dfad9dcc-e55b-4f3c-8e6d-5265ff7f0190",
+      "tabLabel": "Buyer 1 Email",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "83d622c6-d68e-47b3-9bea-86baf0ba0c2f",
+      "tabLabel": "Buyer 1 Phone",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "8aefdec5-1a4b-4135-a136-e69d24731f26",
+      "tabLabel": "Buyer 2 Email",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "e94d6fb5-c76c-44f7-9271-ab409391001e",
+      "tabLabel": "Buyer 2 Phone",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "07086863-a9fa-412b-8343-50887fcee3ad",
+      "tabLabel": "Brokerage Firm",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "Keller Williams Pawleys Island",
+      "required": "true"
+     },
+     {
+      "tabId": "34b180bb-5f8f-4092-bdc0-ced930a4743b",
+      "tabLabel": "Agent Phone",
+      "documentId": "1",
+      "pageNumber": "4",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "0e8fdcea-58ca-4a41-8fe4-01a5475e8fc2",
+      "tabLabel": "Brokerage Firm",
+      "documentId": "2",
+      "pageNumber": "3",
+      "value": "Keller Williams Pawleys Island",
+      "required": "true"
+     },
+     {
+      "tabId": "a66c36a1-4c9f-4364-8903-673dc233c5ea",
+      "tabLabel": "Brokerage Firm",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "Keller Williams Pawleys Island",
+      "required": "true"
+     },
+     {
+      "tabId": "c00e6a4b-0bcd-4c54-818e-8c1511253288",
+      "tabLabel": "Buyer Names",
+      "documentId": "3",
+      "pageNumber": "1",
+      "value": "",
+      "required": "true"
+     }
+    ],
+    "signHereTabs": [
+     {
+      "tabId": "bb154264-aa38-45c9-acb2-1314e8be9c45",
+      "tabLabel": "130 broker signature",
+      "documentId": "1",
+      "pageNumber": "4",
+      "optional": "false",
+      "scaleValue": "0.55"
+     },
+     {
+      "tabId": "231014e9-979f-454d-8bc9-b6689750e9aa",
+      "tabLabel": "110 signature",
+      "documentId": "2",
+      "pageNumber": "3",
+      "optional": "false",
+      "scaleValue": "0.8"
+     }
+    ],
+    "initialHereTabs": [
+     {
+      "tabId": "001f1174-8caa-4aab-b405-73bd901d58fd",
+      "tabLabel": "130 p1 initials",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "0b754d63-e9b7-4bf4-8c16-56d272e0f119",
+      "tabLabel": "130 p2 initials",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "7bafab77-aab2-479e-897c-70ce25631ab0",
+      "tabLabel": "130 p3 initials",
+      "documentId": "1",
+      "pageNumber": "3",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "be56c01a-8a94-4dbf-b260-9932bfb89fe2",
+      "tabLabel": "130 p4 initials",
+      "documentId": "1",
+      "pageNumber": "4",
+      "optional": "false",
+      "scaleValue": "0.6"
+     }
+    ]
+   }
+  },
+  {
+   "recipientId": "2",
+   "roleName": "Buyer 1",
+   "name": "TEST Buyer One",
+   "email": "b1@example.com",
+   "routingOrder": "2",
+   "tabs": {
+    "textTabs": [
+     {
+      "tabId": "4673a775-d49a-42be-8eeb-53b729a8d6d4",
+      "tabLabel": "KW Buyer box",
+      "documentId": "4",
+      "pageNumber": "1",
+      "value": "X",
+      "required": "false"
+     }
+    ],
+    "signHereTabs": [
+     {
+      "tabId": "3361057e-3d51-499c-b85f-e7099425fd7b",
+      "tabLabel": "130 signature",
+      "documentId": "1",
+      "pageNumber": "4",
+      "optional": "false",
+      "scaleValue": "0.8"
+     },
+     {
+      "tabId": "ca5f3412-6075-488a-8314-3181c664156e",
+      "tabLabel": "110 signature",
+      "documentId": "2",
+      "pageNumber": "3",
+      "optional": "false",
+      "scaleValue": "0.8"
+     },
+     {
+      "tabId": "d89094db-ce41-4672-b290-cc74ec14efde",
+      "tabLabel": "KW signature",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.8"
+     },
+     {
+      "tabId": "8577f806-8692-4537-8703-58cbd8d6725e",
+      "tabLabel": "233 signature",
+      "documentId": "5",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "7f78d9aa-bf16-4df5-86ee-4dcf8f4f4705",
+      "tabLabel": "610 signature",
+      "documentId": "6",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     }
+    ],
+    "initialHereTabs": [
+     {
+      "tabId": "3dd60da9-0e6b-4d46-b82b-6ada7c5d1d6d",
+      "tabLabel": "Agency explained ack",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "9ae29984-15b5-42a7-9f28-bbdf4b0bdf6d",
+      "tabLabel": "Dual Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "3a844cd9-12aa-4af7-a3f6-e6954a93d635",
+      "tabLabel": "Designated Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "2e0fc302-a61a-4c7c-811c-c63616317e87",
+      "tabLabel": "Broker fee pct option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "d983f669-ee4d-4176-875b-854864210ec5",
+      "tabLabel": "Bonus option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "true",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "e9797158-dc51-4985-aaa4-96391d13a876",
+      "tabLabel": "Retainer option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "true",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "1a1f8659-f64f-41c6-8025-8b71ec256f77",
+      "tabLabel": "Admin fee option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "true",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "4618d109-f32a-47bf-b78d-c87a46e3761b",
+      "tabLabel": "130 p1 initials",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "6745825b-6673-499e-aec8-6a40cb5bd24d",
+      "tabLabel": "130 p2 initials",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "29182c81-f65b-4568-8c0b-49c28a18d7aa",
+      "tabLabel": "130 p3 initials",
+      "documentId": "1",
+      "pageNumber": "3",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "38ea9bf5-aca3-4f99-a7cf-5770c5af8065",
+      "tabLabel": "130 p4 initials",
+      "documentId": "1",
+      "pageNumber": "4",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "027db057-19a9-4adc-9fbc-7351a1ded1d5",
+      "tabLabel": "KW initials y101",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "a5df3f41-c2c8-4ade-9bef-720905a3ee7f",
+      "tabLabel": "KW initials y165",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "d5fbc9e6-6c8f-4b4b-b583-ab0817275d2c",
+      "tabLabel": "KW initials y257",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "8d550d4f-dee7-47f7-b001-5eaf1098b101",
+      "tabLabel": "KW initials y419",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "4fd723a9-9ddb-466c-b5ac-682dff31bc98",
+      "tabLabel": "KW initials y505",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     }
+    ]
+   }
+  },
+  {
+   "recipientId": "3",
+   "roleName": "Buyer 2",
+   "name": "TEST Buyer Two",
+   "email": "b2@example.com",
+   "routingOrder": "2",
+   "tabs": {
+    "textTabs": [
+     {
+      "tabId": "a5b3bd01-8b04-4b24-a61d-bc80911fee5e",
+      "tabLabel": "KW Buyer box",
+      "documentId": "4",
+      "pageNumber": "1",
+      "value": "X",
+      "required": "false"
+     }
+    ],
+    "signHereTabs": [
+     {
+      "tabId": "eca6ddb4-56e7-4073-8f6d-c9d74cf650b2",
+      "tabLabel": "130 signature",
+      "documentId": "1",
+      "pageNumber": "4",
+      "optional": "false",
+      "scaleValue": "0.8"
+     },
+     {
+      "tabId": "29c93895-e359-4d33-b638-1b574ea77e39",
+      "tabLabel": "110 signature",
+      "documentId": "2",
+      "pageNumber": "3",
+      "optional": "false",
+      "scaleValue": "0.8"
+     },
+     {
+      "tabId": "de769fc5-d619-41d5-8331-f76d14b6eade",
+      "tabLabel": "KW signature",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.8"
+     },
+     {
+      "tabId": "dbaec385-5238-4b98-b517-ca6101fed799",
+      "tabLabel": "233 signature",
+      "documentId": "5",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "6c96d4a9-78a3-4ca7-afc4-062df0d41a46",
+      "tabLabel": "610 signature",
+      "documentId": "6",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     }
+    ],
+    "initialHereTabs": [
+     {
+      "tabId": "cdb2c241-624e-4cc5-9463-1ba0af961c5b",
+      "tabLabel": "Agency explained ack",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "636968a8-9f64-4ef0-881f-59f8d7d65ea8",
+      "tabLabel": "Dual Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "96b26e49-00a0-4489-8e39-561b9d41c9bc",
+      "tabLabel": "Designated Agency may be considered",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "3f5b8b6b-561a-46ff-94cd-ca819c029a61",
+      "tabLabel": "Broker fee pct option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "bc89255c-aae2-4f46-bed8-d3bae025f9a3",
+      "tabLabel": "Bonus option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "true",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "859a9d5e-0778-4718-9068-bfd39312eb00",
+      "tabLabel": "Retainer option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "true",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "9c9bf9a2-ceaf-4308-8b71-c88d0b9d4a1a",
+      "tabLabel": "Admin fee option",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "true",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "a40f0c7b-4e66-44dc-af7e-8cdbcdb40a36",
+      "tabLabel": "130 p1 initials",
+      "documentId": "1",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "81a0ebe3-d91d-4839-bcd9-416837922974",
+      "tabLabel": "130 p2 initials",
+      "documentId": "1",
+      "pageNumber": "2",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "aadae3bc-5ddd-49af-b094-b82a3c9df735",
+      "tabLabel": "130 p3 initials",
+      "documentId": "1",
+      "pageNumber": "3",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "3de64313-3227-435a-8006-495ae14a04fa",
+      "tabLabel": "130 p4 initials",
+      "documentId": "1",
+      "pageNumber": "4",
+      "optional": "false",
+      "scaleValue": "0.6"
+     },
+     {
+      "tabId": "1096d987-4a13-46d5-8801-226ea3c97587",
+      "tabLabel": "KW initials y101",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "97e00733-4b4a-4265-886f-620911bc1018",
+      "tabLabel": "KW initials y165",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "9b05d294-e6e9-42a1-8061-ac800c1c0356",
+      "tabLabel": "KW initials y257",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "0fe153a4-d033-48c0-87b1-6bad42b16870",
+      "tabLabel": "KW initials y419",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     },
+     {
+      "tabId": "159da0cd-40b7-4a77-bfc2-0d8592034cec",
+      "tabLabel": "KW initials y505",
+      "documentId": "4",
+      "pageNumber": "1",
+      "optional": "false",
+      "scaleValue": "0.5"
+     }
+    ]
+   }
   }
  ],
  "documents": [

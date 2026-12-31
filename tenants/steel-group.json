@@ -94,7 +94,8 @@
             "seller1",
             "seller2"
           ]
-        }
+        },
+        "printedAgent": "Justin Steel"
       },
       "listing-lead-paint": {
         "templateId": "c54df8a8-6219-4995-99a6-323cf7f77bc1",
@@ -129,8 +130,103 @@
       },
       "buyer-agency": {
         "templateId": "b71ea2c4-1faf-42ed-be05-4f65ff9df702",
-        "status": "blocked",
-        "blockedReason": "The buyer agency template has no signature lines or fill-in fields, and only one of its three signer roles. It must be rebuilt in DocuSign first."
+        "status": "ready",
+        "printedAgent": "Justin Steel",
+        "documents": {
+          "buyer-agency": "Exclusive Right to Buy Buyer Agency Contract - 6_26.pdf",
+          "agency-disclosure": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+          "compensation-agreement": "Compensation Agreement - Seller to Buyer's Broker- 3_26.pdf",
+          "kw-multidisclosure": "MultiDisclosure KW - 01_26.pdf",
+          "flood-insurance": "Flood and Property Insurance Disclosure - 6_26.pdf",
+          "wire-fraud": "Wire_Fraud_Warning___6_26.pdf"
+        },
+        "roles": {
+          "buyersAgent": {
+            "roleName": "Buyer's Agent",
+            "recipientId": "1"
+          },
+          "buyer1": {
+            "roleName": "Buyer 1",
+            "recipientId": "2"
+          },
+          "buyer2": {
+            "roleName": "Buyer 2",
+            "recipientId": "3"
+          }
+        },
+        "fieldRole": "buyersAgent",
+        "fields": {
+          "buyerNames": "Buyer Names",
+          "brokerageName": "Brokerage Firm",
+          "typeResidential": "Type Residential X",
+          "typeCommercial": "Type Commercial X",
+          "typeIndustrial": "Type Industrial X",
+          "typeVacantLand": "Type Vacant Land X",
+          "typeOther": "Type Other X",
+          "generalDescription": "General Description",
+          "priceRange": "Price Range",
+          "generalLocation": "General Location",
+          "preferredTerms": "Preferred Terms",
+          "endDate": "End Date",
+          "buyerBrokerFeePct": "Broker Fee Pct",
+          "sellerMayPayYes": "Seller May Pay X",
+          "sellerMayPayNo": "Seller May Not Pay X",
+          "bonusPct": "Bonus Pct",
+          "bonusAmount": "Bonus Amount",
+          "retainerAmount": "Retainer Amount",
+          "retainerCreditedYes": "Retainer Credited X",
+          "retainerCreditedNo": "Retainer Not Credited X",
+          "adminFeeAmount": "Admin Fee Amount",
+          "adminFeeByDays": "Admin Fee By Days X",
+          "adminFeeDays": "Admin Fee Days",
+          "adminFeeAtClosing": "Admin Fee At Closing X",
+          "adminFeeSole": "Admin Fee Sole X",
+          "adminFeeCredited": "Admin Fee Credited X",
+          "adminFeeNotCredited": "Admin Fee Not Credited X",
+          "protectionDays": "Protection Days",
+          "extraTerm1": "Contingencies 1",
+          "extraTerm2": "Contingencies 2",
+          "extraTerm3": "Contingencies 3",
+          "extraTerm4": "Contingencies 4",
+          "buyer1Email": "Buyer 1 Email",
+          "buyer1Phone": "Buyer 1 Phone",
+          "buyer2Email": "Buyer 2 Email",
+          "buyer2Phone": "Buyer 2 Phone",
+          "agentPhone": "Agent Phone"
+        },
+        "standing": {
+          "dualAgency": "Dual Agency may be considered",
+          "designatedAgency": "Designated Agency may be considered"
+        },
+        "conditionalInitials": {
+          "bonus": "Bonus option",
+          "retainer": "Retainer option",
+          "adminFee": "Admin fee option"
+        },
+        "signatures": {
+          "buyer-agency": [
+            "buyersAgent",
+            "buyer1",
+            "buyer2"
+          ],
+          "agency-disclosure": [
+            "buyersAgent",
+            "buyer1",
+            "buyer2"
+          ],
+          "kw-multidisclosure": [
+            "buyer1",
+            "buyer2"
+          ],
+          "flood-insurance": [
+            "buyer1",
+            "buyer2"
+          ],
+          "wire-fraud": [
+            "buyer1",
+            "buyer2"
+          ]
+        }
       },
       "buyer-offer": {
         "status": "blocked",

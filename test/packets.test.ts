@@ -5,7 +5,7 @@ import { getPacketDefinition, packetIds, steelGroup } from '../src/definitions.t
 import { addMonths, buildPlan, hasStop, parseDate, showDate } from '../src/plan.ts'
 import { checkDraft, createDraftRequest, fillRequests, unusedRecipients, type Draft } from '../src/docusign.ts'
 import type { Facts } from '../src/types.ts'
-import { listingFacts } from './facts.ts'
+import { buyerFacts, listingFacts } from './facts.ts'
 
 const tenant = steelGroup()
 const fixture = (name: string): Draft => JSON.parse(readFileSync(new URL(`fixtures/${name}.json`, import.meta.url), 'utf8'))
@@ -16,8 +16,11 @@ const change = (edit: (f: Facts) => void) => { const f = listingFacts(); edit(f)
 function apply(f: Facts, draft: Draft): Draft {
   const plan = buildPlan(f, tenant)
   const remove = unusedRecipients(plan, tenant, draft)
-  for (const { recipientId, tabs } of fillRequests(plan, tenant, draft)) for (const { tabId, value } of tabs.textTabs)
-    draft.recipients.find(r => r.recipientId === recipientId)!.tabs!.textTabs!.find(t => t.tabId === tabId)!.value = value
+  for (const { recipientId, tabs } of fillRequests(plan, tenant, draft)) {
+    const has = draft.recipients.find(r => r.recipientId === recipientId)!.tabs!
+    for (const { tabId, value } of tabs.textTabs ?? []) has.textTabs!.find(t => t.tabId === tabId)!.value = value
+    for (const { tabId, optional, scaleValue } of tabs.initialHereTabs ?? []) Object.assign(has.initialHereTabs!.find(t => t.tabId === tabId)!, { optional, scaleValue: scaleValue ?? '1' })
+  }
   draft.recipients = draft.recipients.filter(r => !remove.includes(r.recipientId))
   return draft
 }
@@ -30,7 +33,8 @@ test('every definition is internally consistent', () => {
     const m = tenant.docusign.packets[id]!
     if (m.status !== 'ready') continue
     assert.deepEqual(Object.keys(m.documents!), p.documents.map(d => d.key))
-    assert.deepEqual(Object.keys(m.fields!).sort(), p.fields.map(f => f.key).sort())
+    assert.deepEqual(Object.keys(m.fields!).sort(), p.fields.filter(f => f.documents.length).map(f => f.key).sort())
+    assert.deepEqual(Object.keys(m.conditionalInitials ?? {}), (p.conditionalInitials ?? []).map(c => c.key))
     assert.deepEqual(Object.keys(m.standing!).sort(), p.standing.map(s => s.key).sort())
   }
 })
@@ -56,7 +60,9 @@ test('listing, two sellers, built 1978: no lead paint, both sellers', () => {
   const plan = buildPlan(f, tenant)
   assert.deepEqual(plan.packets.map(p => p.id), ['listing'])
   assert.equal(plan.values.ownerNames, 'TEST Seller One and TEST Seller Two')
-  assert.deepEqual(checkDraft(plan, tenant, apply(f, fixture('listing-two-sellers'))), [])
+  assert.deepEqual(checkDraft(plan, tenant, apply(f, fixture('listing-two-sellers'))).map(x => x.rule), ['printed-agent'])
+  f.signers.listingAgent!.name = 'Justin Steel'
+  assert.ok(!checkDraft(buildPlan(f, tenant), tenant, fixture('listing-two-sellers')).some(x => x.rule === 'printed-agent'))
 })
 
 test('values come from the facts, with the exact brokerage name', () => {
@@ -135,10 +141,63 @@ test('offer: lead paint form, weekday closing, separate agents', () => {
 
 test('packets that are not ready refuse to draft instead of producing a bad one', () => {
   assert.throws(() => createDraftRequest(buildPlan(offer(), tenant), tenant, 'x'), /Form Library/)
-  const f: Facts = { packet: 'buyer-agency', signers: offer().signers, intake: { startDate: '2027-01-04', termMonths: 6, buyerBrokerFeePct: 3 } }
-  assert.deepEqual(rules(f), [])
-  assert.throws(() => createDraftRequest(buildPlan(f, tenant), tenant, 'x'), /rebuilt/)
-  assert.equal(fixture('buyer-agency').recipients.flatMap(r => Object.values(r.tabs ?? {}).flat()).length, 0)
+})
+
+const buyer = (edit: (f: Facts) => void = () => {}) => { const f = buyerFacts(); edit(f); return f }
+const label = (d: Draft, name: string) => d.recipients[0]!.tabs!.textTabs!.find(t => t.tabLabel === name)!.value ?? ''
+
+test('buyer agency, two buyers, every fee: real template draft becomes a clean draft', () => {
+  const plan = buildPlan(buyerFacts(), tenant)
+  assert.deepEqual(plan.findings.map(f => f.rule), ['blank']) // bonus given in dollars, so the % stays blank
+  assert.ok(hasStop(checkDraft(plan, tenant, fixture('buyer-agency'))), 'the untouched template must not pass')
+  const d = apply(buyerFacts(), fixture('buyer-agency'))
+  assert.equal(hasStop(checkDraft(plan, tenant, d)), false)
+  assert.equal(label(d, 'End Date'), '07/04/2027')
+  assert.deepEqual(['Type Residential X', 'Type Other X', 'Retainer Credited X', 'Retainer Not Credited X', 'Admin Fee By Days X', 'Admin Fee Not Credited X', 'Seller May Pay X', 'Seller May Not Pay X'].map(n => label(d, n)), ['X', '', 'X', '', 'X', 'X', 'X', ''])
+  const agency = d.recipients[1]!.tabs!.initialHereTabs!.filter(t => /^Dual|^Designated/.test(t.tabLabel)).map(t => t.tabLabel)
+  assert.deepEqual(agency, ['Dual Agency may be considered', 'Designated Agency may be considered'])
+})
+
+test('buyer agency, one buyer, no extra fees', () => {
+  const f = buyer(x => {
+    delete x.signers.buyer2
+    for (const k of ['bonusAmount', 'retainerAmount', 'retainerCredited', 'adminFeeAmount', 'adminFeeDue', 'adminFeeDays', 'adminFeeTreatment']) delete x.intake[k]
+    Object.assign(x.intake, { bonus: 'no', retainer: 'no', adminFee: 'no', sellerMayPay: 'no' })
+  })
+  const raw = fixture('buyer-agency')
+  Object.assign(raw.recipients[2]!, { name: '', email: '' }) // how DocuSign returns a role nobody was assigned to
+  const d = apply(f, raw)
+  assert.equal(hasStop(checkDraft(buildPlan(f, tenant), tenant, d)), false)
+  assert.deepEqual(d.recipients.map(r => r.roleName), ["Buyer's Agent", 'Buyer 1'])
+  assert.equal(label(d, 'Buyer Names'), 'TEST Buyer One')
+  assert.equal(label(d, 'Buyer 2 Email'), '')
+  assert.equal(d.recipients[1]!.tabs!.initialHereTabs!.find(t => t.tabLabel === 'Retainer option')!.optional, 'true')
+})
+
+test('buyer agency terms are asked every time and never assumed', () => {
+  for (const k of ['propertyType', 'buyerBrokerFeePct', 'sellerMayPay', 'bonus', 'retainer', 'adminFee', 'protectionDays', 'retainerAmount', 'retainerCredited', 'adminFeeAmount', 'adminFeeDue', 'adminFeeDays', 'adminFeeTreatment', 'bonusAmount'])
+    assert.ok(rules(buyer(f => { delete f.intake[k] })).includes('missing'), k)
+  assert.ok(rules(buyer(f => { f.intake.bonusPct = 1 })).includes('missing'))
+  assert.ok(rules(buyer(f => { f.intake.retainer = 'no' })).includes('contradiction'))
+  assert.ok(rules(buyer(f => { f.intake.adminFeeTreatment = 'sole' })).includes('contradiction'))
+})
+
+test('live proof: the filled buyer agency draft read back from DocuSign on 2026-12-31 passes', () => {
+  assert.equal(hasStop(checkDraft(buildPlan(buyerFacts(), tenant), tenant, fixture('buyer-agency-filled'))), false)
+})
+
+test('buyer agency: a name too long for its line is flagged', () => {
+  const f = buyer(x => { x.signers.buyer1!.name = 'TEST Bartholomew Featherstonehaugh' })
+  assert.ok(buildPlan(f, tenant).findings.some(x => x.rule === 'too-long' && x.severity === 'warn'))
+})
+
+test('buyer agency: a fee without required initials is caught', () => {
+  const d = apply(buyerFacts(), fixture('buyer-agency'))
+  d.recipients[1]!.tabs!.initialHereTabs!.find(t => t.tabLabel === 'Admin fee option')!.optional = 'true'
+  assert.ok(checkDraft(buildPlan(buyerFacts(), tenant), tenant, d).some(f => f.rule === 'initials'))
+  const big = apply(buyerFacts(), fixture('buyer-agency'))
+  big.recipients[1]!.tabs!.initialHereTabs!.find(t => t.tabLabel === 'Bonus option')!.scaleValue = '1'
+  assert.ok(checkDraft(buildPlan(buyerFacts(), tenant), tenant, big).some(f => f.rule === 'initials'))
 })
 
 test('requests are always drafts', () => {

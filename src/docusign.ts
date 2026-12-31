@@ -6,7 +6,7 @@
 import type { Finding, PacketMapping, Plan, Tenant } from './types.ts'
 import { hasStop } from './plan.ts'
 
-export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; required?: string }
+export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; required?: string; optional?: string; scaleValue?: string }
 export interface Recipient {
   recipientId: string; roleName: string; name: string; email: string; routingOrder: string
   tabs?: { textTabs?: Tab[]; signHereTabs?: Tab[]; initialHereTabs?: Tab[] }
@@ -64,6 +64,16 @@ function expectedFields(plan: Plan, tenant: Tenant, draft: Draft) {
   })
 }
 
+/** Initial boxes a deal needs that the template leaves optional, such as a retainer fee. */
+function neededInitials(plan: Plan, tenant: Tenant, draft: Draft) {
+  const m = mappings(plan, tenant)[0]!
+  return plan.roles.filter(r => r.kind === 'client' && plan.signers[r.key]).flatMap(r => plan.initials.map(key => {
+    const rec = draft.recipients.find(x => x.roleName === m.roles![r.key]!.roleName)
+    const label = plan.packets[0]!.conditionalInitials!.find(c => c.key === key)!.label
+    return { role: r.label, label, recipientId: rec?.recipientId ?? '', tab: rec?.tabs?.initialHereTabs?.find(t => t.tabLabel === m.conditionalInitials![key]) }
+  }))
+}
+
 /** Values to write, per recipient. A field missing from the form is an error, never skipped. */
 export function fillRequests(plan: Plan, tenant: Tenant, draft: Draft) {
   const byRecipient = new Map<string, { tabId: string; value: string }[]>()
@@ -72,7 +82,16 @@ export function fillRequests(plan: Plan, tenant: Tenant, draft: Draft) {
     for (const t of f.tabs) if ((t.value ?? '') !== f.value)
       byRecipient.set(f.recipientId, [...(byRecipient.get(f.recipientId) ?? []), { tabId: t.tabId, value: f.value }])
   }
-  return [...byRecipient].map(([recipientId, textTabs]) => ({ recipientId, tabs: { textTabs } }))
+  const requests: { recipientId: string; tabs: { textTabs?: { tabId: string; value: string }[]; initialHereTabs?: { tabId: string; optional: string; scaleValue: string }[] } }[] =
+    [...byRecipient].map(([recipientId, textTabs]) => ({ recipientId, tabs: { textTabs } }))
+  const required = new Map<string, { tabId: string; optional: string; scaleValue: string }[]>()
+  for (const { role, label, recipientId, tab } of neededInitials(plan, tenant, draft)) {
+    if (!tab) throw new Error(`${role} has nowhere to initial for: ${label}. The DocuSign template has changed.`)
+    // DocuSign resets the box to full size on any update that leaves the scale out.
+    if (tab.optional !== 'false') required.set(recipientId, [...(required.get(recipientId) ?? []), { tabId: tab.tabId, optional: 'false', scaleValue: tab.scaleValue! }])
+  }
+  for (const [recipientId, initialHereTabs] of required) requests.push({ recipientId, tabs: { initialHereTabs } })
+  return requests
 }
 
 /** Reads the finished draft back from DocuSign and proves it matches the plan. */
@@ -111,6 +130,13 @@ export function checkDraft(plan: Plan, tenant: Tenant, draft: Draft): Finding[] 
     if (!f.tabs.length) stop('fields', `The form has no "${f.def.label}" field on ${f.docKey}.`)
     for (const t of f.tabs) if ((t.value ?? '') !== f.value) stop('fields', `${f.def.label} on ${f.docKey} says "${t.value ?? ''}" but should say "${f.value}".`)
   }
+  for (const { role, label, tab } of neededInitials(plan, tenant, draft)) {
+    if (tab?.optional !== 'false') stop('initials', `${role} is not required to initial for: ${label}.`)
+    else if (Number(tab.scaleValue) >= 1) stop('initials', `The initials box for ${role} on ${label} is oversized and would overlap the form.`)
+  }
+  const agent = plan.signers[plan.roles.find(r => r.kind === 'agent')!.key], printed = maps[0]!.printedAgent
+  if (agent && printed && !agent.name.includes(printed))
+    out.push({ severity: 'warn', rule: 'printed-agent', message: `These blank forms are preprinted with ${printed} as the REALTOR, but the agent is ${agent.name}.` })
   for (const rec of draft.recipients) for (const t of rec.tabs?.textTabs ?? []) {
     if (/_{3,}/.test(t.value ?? '')) stop('blank-line', `"${t.tabLabel}" still has an unfilled blank line.`)
     if (t.required === 'true' && !t.value) stop('required', `"${t.tabLabel}" is required and empty.`)

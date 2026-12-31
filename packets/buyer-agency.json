@@ -1,6 +1,6 @@
 {
   "id": "buyer-agency",
-  "version": 1,
+  "version": 2,
   "name": "Buyer Agency",
   "state": "SC",
   "needsProperty": false,
@@ -45,25 +45,25 @@
   "addOns": [],
   "roles": [
     {
+      "key": "buyersAgent",
+      "label": "Buyer's Agent",
+      "kind": "agent",
+      "routingOrder": 1,
+      "required": true
+    },
+    {
       "key": "buyer1",
       "label": "Buyer 1",
       "kind": "client",
-      "routingOrder": 1,
+      "routingOrder": 2,
       "required": true
     },
     {
       "key": "buyer2",
       "label": "Buyer 2",
       "kind": "client",
-      "routingOrder": 1,
-      "required": false
-    },
-    {
-      "key": "buyersAgent",
-      "label": "Buyer's Agent",
-      "kind": "agent",
       "routingOrder": 2,
-      "required": true
+      "required": false
     }
   ],
   "fields": [
@@ -71,31 +71,13 @@
       "key": "buyerNames",
       "label": "Buyer names",
       "documents": [
-        "buyer-agency"
+        "buyer-agency",
+        "compensation-agreement"
       ],
       "type": "text",
       "source": "computed:clientNames",
-      "required": true
-    },
-    {
-      "key": "buyerEmail",
-      "label": "Buyer 1 email",
-      "documents": [
-        "buyer-agency"
-      ],
-      "type": "text",
-      "source": "crm:email",
-      "required": true
-    },
-    {
-      "key": "buyerPhone",
-      "label": "Buyer 1 phone",
-      "documents": [
-        "buyer-agency"
-      ],
-      "type": "text",
-      "source": "crm:phone",
-      "required": true
+      "required": true,
+      "fits": 36
     },
     {
       "key": "brokerageName",
@@ -110,34 +92,110 @@
       "required": true
     },
     {
-      "key": "agentPhone",
-      "label": "Buyer's agent phone",
+      "key": "propertyType",
+      "label": "Property type",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:propertyType",
+      "required": true,
+      "options": [
+        "Residential",
+        "Commercial",
+        "Industrial",
+        "Vacant Land",
+        "Other"
+      ],
+      "decision": "Asked every time (decided 12/31/2026)."
+    },
+    {
+      "key": "typeResidential",
+      "label": "Residential box",
       "documents": [
         "buyer-agency"
       ],
       "type": "text",
-      "source": "agent:phone",
-      "required": true
+      "source": "mark:propertyType=Residential",
+      "required": false
     },
     {
-      "key": "agentEmail",
-      "label": "Buyer's agent email",
+      "key": "typeCommercial",
+      "label": "Commercial box",
       "documents": [
         "buyer-agency"
       ],
       "type": "text",
-      "source": "agent:email",
-      "required": true
+      "source": "mark:propertyType=Commercial",
+      "required": false
     },
     {
-      "key": "startDate",
-      "label": "Term start date",
+      "key": "typeIndustrial",
+      "label": "Industrial box",
       "documents": [
         "buyer-agency"
       ],
-      "type": "date",
-      "source": "intake:startDate",
-      "required": true
+      "type": "text",
+      "source": "mark:propertyType=Industrial",
+      "required": false
+    },
+    {
+      "key": "typeVacantLand",
+      "label": "Vacant Land box",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:propertyType=Vacant Land",
+      "required": false
+    },
+    {
+      "key": "typeOther",
+      "label": "Other box",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:propertyType=Other",
+      "required": false
+    },
+    {
+      "key": "generalDescription",
+      "label": "General description",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:generalDescription",
+      "required": false
+    },
+    {
+      "key": "priceRange",
+      "label": "Approximate price range",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:priceRange",
+      "required": false
+    },
+    {
+      "key": "generalLocation",
+      "label": "General location",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:generalLocation",
+      "required": false
+    },
+    {
+      "key": "preferredTerms",
+      "label": "Preferred terms",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:preferredTerms",
+      "required": false
     },
     {
       "key": "endDate",
@@ -147,7 +205,8 @@
       ],
       "type": "date",
       "source": "computed:buyerEndDate",
-      "required": true
+      "required": true,
+      "decision": "The form has no start date: it begins when the last person signs. The end date is counted from the expected signing date."
     },
     {
       "key": "buyerBrokerFeePct",
@@ -158,8 +217,376 @@
       "type": "percent",
       "source": "intake:buyerBrokerFeePct",
       "required": true,
-      "decision": "Collect at intake. Never assumed."
+      "decision": "Asked every time (decided 12/31/2026). The template supports a percentage fee only."
+    },
+    {
+      "key": "sellerMayPay",
+      "label": "May Broker ask the seller to pay the fee",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:sellerMayPay",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "decision": "Asked every time (decided 12/31/2026)."
+    },
+    {
+      "key": "sellerMayPayYes",
+      "label": "Seller may pay: does",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:sellerMayPay=yes",
+      "required": false
+    },
+    {
+      "key": "sellerMayPayNo",
+      "label": "Seller may pay: does not",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:sellerMayPay=no",
+      "required": false
+    },
+    {
+      "key": "bonus",
+      "label": "Seller-paid bonus allowed",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:bonus",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "decision": "Asked every time (decided 12/31/2026)."
+    },
+    {
+      "key": "bonusPct",
+      "label": "Bonus %",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "percent",
+      "source": "intake:bonusPct",
+      "required": false,
+      "when": "bonus=yes"
+    },
+    {
+      "key": "bonusAmount",
+      "label": "Bonus amount",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "money",
+      "source": "intake:bonusAmount",
+      "required": false,
+      "when": "bonus=yes"
+    },
+    {
+      "key": "retainer",
+      "label": "Retainer fee",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:retainer",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "decision": "Asked every time (decided 12/31/2026)."
+    },
+    {
+      "key": "retainerAmount",
+      "label": "Retainer amount",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "money",
+      "source": "intake:retainerAmount",
+      "required": true,
+      "when": "retainer=yes"
+    },
+    {
+      "key": "retainerCredited",
+      "label": "Retainer credited against the broker fee",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:retainerCredited",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "when": "retainer=yes"
+    },
+    {
+      "key": "retainerCreditedYes",
+      "label": "Retainer: shall be credited",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:retainerCredited=yes",
+      "required": false
+    },
+    {
+      "key": "retainerCreditedNo",
+      "label": "Retainer: shall not be credited",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:retainerCredited=no",
+      "required": false
+    },
+    {
+      "key": "adminFee",
+      "label": "Administrative fee",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:adminFee",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "decision": "Asked every time (decided 12/31/2026)."
+    },
+    {
+      "key": "adminFeeAmount",
+      "label": "Administrative fee amount",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "money",
+      "source": "intake:adminFeeAmount",
+      "required": true,
+      "when": "adminFee=yes"
+    },
+    {
+      "key": "adminFeeDue",
+      "label": "Administrative fee due",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:adminFeeDue",
+      "required": true,
+      "options": [
+        "days",
+        "closing"
+      ],
+      "when": "adminFee=yes"
+    },
+    {
+      "key": "adminFeeByDays",
+      "label": "Administrative fee: due in days",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:adminFeeDue=days",
+      "required": false
+    },
+    {
+      "key": "adminFeeDays",
+      "label": "Administrative fee: number of days",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "integer",
+      "source": "intake:adminFeeDays",
+      "required": true,
+      "when": "adminFeeDue=days"
+    },
+    {
+      "key": "adminFeeAtClosing",
+      "label": "Administrative fee: due at closing",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:adminFeeDue=closing",
+      "required": false
+    },
+    {
+      "key": "adminFeeTreatment",
+      "label": "Administrative fee treatment",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:adminFeeTreatment",
+      "required": true,
+      "options": [
+        "sole",
+        "credited",
+        "not credited"
+      ],
+      "when": "adminFee=yes"
+    },
+    {
+      "key": "adminFeeSole",
+      "label": "Administrative fee: sole fee",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:adminFeeTreatment=sole",
+      "required": false
+    },
+    {
+      "key": "adminFeeCredited",
+      "label": "Administrative fee: credited",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:adminFeeTreatment=credited",
+      "required": false
+    },
+    {
+      "key": "adminFeeNotCredited",
+      "label": "Administrative fee: not credited",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:adminFeeTreatment=not credited",
+      "required": false
+    },
+    {
+      "key": "protectionDays",
+      "label": "Protection period, days",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "integer",
+      "source": "intake:protectionDays",
+      "required": true,
+      "decision": "Asked every time (decided 12/31/2026)."
+    },
+    {
+      "key": "extraTerm1",
+      "label": "Contingencies, line 1",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:extraTerm1",
+      "required": false
+    },
+    {
+      "key": "extraTerm2",
+      "label": "Contingencies, line 2",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:extraTerm2",
+      "required": false
+    },
+    {
+      "key": "extraTerm3",
+      "label": "Contingencies, line 3",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:extraTerm3",
+      "required": false
+    },
+    {
+      "key": "extraTerm4",
+      "label": "Contingencies, line 4",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "intake:extraTerm4",
+      "required": false
+    },
+    {
+      "key": "buyer1Email",
+      "label": "Buyer 1 email",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client1:email",
+      "required": true,
+      "fits": 25
+    },
+    {
+      "key": "buyer1Phone",
+      "label": "Buyer 1 phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client1:phone",
+      "required": true
+    },
+    {
+      "key": "buyer2Email",
+      "label": "Buyer 2 email",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client2:email",
+      "required": false,
+      "fits": 25
+    },
+    {
+      "key": "buyer2Phone",
+      "label": "Buyer 2 phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client2:phone",
+      "required": false
+    },
+    {
+      "key": "agentPhone",
+      "label": "Buyer's agent phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "agent:phone",
+      "required": true
     }
   ],
-  "standing": []
+  "standing": [
+    {
+      "key": "dualAgency",
+      "label": "Dual agency may be considered",
+      "by": "client"
+    },
+    {
+      "key": "designatedAgency",
+      "label": "Designated agency may be considered",
+      "by": "client"
+    }
+  ],
+  "conditionalInitials": [
+    {
+      "key": "bonus",
+      "label": "Bonus",
+      "when": "bonus=yes"
+    },
+    {
+      "key": "retainer",
+      "label": "Retainer fee",
+      "when": "retainer=yes"
+    },
+    {
+      "key": "adminFee",
+      "label": "Administrative fee",
+      "when": "adminFee=yes"
+    }
+  ]
 }

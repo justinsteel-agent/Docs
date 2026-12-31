@@ -1,26 +1,40 @@
 # Release 1 report: December 31, 2026
 
-**Release 1 is not finished. Listing and listing + lead paint work in the live DocuSign account. Buyer agency and buyer offer do not, and the app refuses to draft them.**
+**Release 1 is not finished. Listing, listing + lead paint and buyer agency each make a correct draft in the live DocuSign account. Buyer offer does not, and the app refuses to draft it.**
 
 | Packet | Status | What is left |
 |---|---|---|
-| Listing | Works | Correct the firm name on the template |
-| Listing, built before 1978 | Works, tested live | Same |
-| Buyer agency | Blocked | The template has no fields or signature lines; rebuild it |
+| Listing | Works | Nothing |
+| Listing, built before 1978 | Works, tested live | Nothing |
+| Buyer agency | Works, tested live | Look over one draft in DocuSign before first real use; replace the preprinted forms later |
 | Buyer offer | Blocked | The forms are added by hand today; the app has no confirmed way to pull them |
 
 ## What was tested
 One invented listing (one seller, built 1965) was drafted in the live account, filled, read back and checked. It has six documents in order, one recipient per person, and every value matched. It was not sent. Two sellers and non-default fees passed in automated tests using the real template's fields, but were not filled live.
 
-There is no app screen yet. In this test the assistant carried the requests to DocuSign through the connector. The app's own DocuSign connection comes with go-live approval.
+One invented buyer agency packet (two buyers, every optional fee turned on) was drafted from the new template, filled, read back and checked. It has six documents, three signers, and every value matched. It was not sent. One buyer with no extra fees passed in automated tests only. Field positions were checked by drawing them on the blank forms; nobody has signed a test copy yet.
+
+There is no app screen yet. In these tests the assistant carried the requests to DocuSign through the connector. The app's own DocuSign connection comes with go-live approval.
 
 ## Problems found in the templates
-1. **Wrong firm name.** The listing template prints "Keller Williams Realty" in four places. It should be "Keller Williams Pawleys Island". The app corrects each draft, but listings made by hand from this template probably carry the wrong name. Review those sent since November 2.
-2. **Buyer agency has nothing to sign.** Renaming it and adding roles will not fix it.
+1. **Wrong firm name.** Fixed December 31, 2026. The listing template printed "Keller Williams Realty" in four places and now says "Keller Williams Pawleys Island". Listings sent from it between November 2 and the fix probably carry the wrong name, so review those.
+2. **Buyer agency had nothing to sign.** Fixed December 31, 2026. The old "TSG - Purchase Offer" template is now "TSG - Buyer Agency", with roles, fields, initials and signatures.
 3. **Unfilled blank.** The listing template says "To be listed in CCAR MLS by ______________ EOD." The app fills it.
 4. **Fixed 6-month term.** The template's wording can contradict the end date. The app writes both from the same answer.
 5. **Lead paint.** DocuSign does not force the seller to initial the knowledge and records choices. The app warns; someone must check before filing.
 6. **Empty second seller.** One-seller files leave an unused signer. The app removes it.
+
+7. **Preprinted names.** The blank forms carry "Justin Steel" as the REALTOR and "Keller Williams Innovate South" in the footer; the KW disclosure names KW Innovate South in its text. Use them for now (Justin, December 31, 2026) and replace them with clean blanks later. The app warns when the agent is anyone else.
+8. **Email subject lines.** The listing and outbound referral templates still say "The Steel Group at Keller Williams Realty" in the email subject. Not changed.
+
+## Buyer agency rules (Justin, December 31, 2026)
+- The Buyer's Agent signs first, then the buyers, so buyers sign the final terms.
+- Dual and designated agency: buyers initial "may be considered" on both.
+- Asked every time, never assumed: property type, end date, broker fee, whether the seller may be asked to pay, bonus, retainer, administrative fee, protection period.
+- Broker fee is a percentage only. A flat fee needs a template change.
+- A bonus, retainer or administrative fee makes the buyers' initials next to it required.
+- SCR 120 (seller to buyer's broker compensation) stays in the packet with the firm and buyer names filled. Nobody signs it there; it is completed with the seller once there is a property.
+- The form has no start date. The term starts when the last person signs.
 
 ## Fields with no data source
 | Field | Decision |
@@ -45,12 +59,11 @@ Web findings below come from search summaries; the original pages were blocked h
 7. **Fields with no source:** use the table above.
 
 ## Needed from Justin
-1. Rebuild buyer agency in DocuSign from its form library (those forms come with fields), with Buyer 1, Buyer 2 and Buyer's Agent as separate roles.
-2. Correct the firm name on the listing template.
-3. Reconnect DocuSign in Zapier. The current connection has expired, and the direct connector cannot edit or archive templates.
-4. Run go-live under Apps & Keys in DocuSign.
-5. For text messaging registration (not started): legal business name, EIN, business address, and the phone number provider.
-6. Approve deleting the empty unnamed template and archiving the old listing template. Neither has been touched.
+1. Open the buyer agency test draft in DocuSign and confirm it looks right.
+2. Finish DocuSign's identity verification, then go-live under Apps & Keys.
+3. Done December 31, 2026: DocuSign reconnected in Zapier; firm name corrected on the listing template.
+4. For text messaging registration (not started): legal business name, EIN, business address, and the phone number provider.
+5. Approve deleting the empty unnamed template and archiving the old listing template. Neither has been touched.
 
 ## Test drafts to delete
-Four unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".
+Five unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".

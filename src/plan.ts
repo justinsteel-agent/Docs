@@ -104,6 +104,12 @@ const applies = (when: string, p?: Property) => {
   return p?.yearBuilt !== undefined && p.yearBuilt < 1978
 }
 
+/** Compares an intake answer with a condition such as "bonus=yes". */
+const answered = (condition: string, intake: Facts['intake']) => {
+  const [key, value] = condition.split('=') as [string, string]
+  return intake[key] === value
+}
+
 export function buildPlan(facts: Facts, tenant: Tenant): Plan {
   const main = structuredClone(getPacketDefinition(facts.packet))
   main.documents = main.documents.filter(d => !d.when || applies(d.when, facts.property))
@@ -127,10 +133,17 @@ export function buildPlan(facts: Facts, tenant: Tenant): Plan {
   for (const packet of packets) for (const def of packet.fields) {
     const [kind, path] = def.source.split(/:(.*)/) as [string, string]
     let raw: unknown
+    if (def.when && !answered(def.when, facts.intake)) {
+      const given = facts.intake[path]
+      if (given !== undefined && String(given).trim() !== '') findings.push(stop('contradiction', `${def.label} was given, but it only applies when ${def.when.replace('=', ' is ')}.`))
+      continue
+    }
     if (kind === 'intake') raw = facts.intake[path]
     else if (kind === 'tenant') raw = at(tenant.settings, path)
     else if (kind === 'agent') raw = at(agent, path)
-    else if (kind === 'crm') raw = at(clients[0], path)
+    else if (kind === 'crm' || kind === 'client1') raw = at(clients[0], path)
+    else if (kind === 'client2') raw = at(clients[1], path)
+    else if (kind === 'mark') raw = answered(path, facts.intake) ? 'X' : undefined
     else if (kind === 'computed') raw = computed(path, facts, tenant, clients)
     else if (kind === 'property') {
       raw = path === 'street' ? facts.property && streetLine(facts.property) : at(facts.property, path)
@@ -146,8 +159,15 @@ export function buildPlan(facts: Facts, tenant: Tenant): Plan {
     if (error) { findings.push(stop('invalid', `${def.label} ${error}.`)); continue }
     // Case-sensitive so "nc" inside words and names is untouched.
     if (def.type === 'text' && /\bNC\b/.test(value!)) findings.push(stop('new-construction', `${def.label}: write "New Construction" in full, never "NC".`))
+    if (def.fits && value!.length > def.fits) findings.push(warn('too-long', `${def.label} may run past its line on the form. Check it in DocuSign before sending.`))
     values[def.key] = value!
   }
+
+  if (main.id === 'buyer-agency' && facts.intake.bonus === 'yes' && !!values.bonusPct === !!values.bonusAmount)
+    findings.push(stop('missing', 'Give the seller-paid bonus as a percentage or a dollar amount, not both.'))
+
+  if (facts.intake.adminFeeTreatment === 'sole' && Number(values.buyerBrokerFeePct) > 0)
+    findings.push(stop('contradiction', `The administrative fee is marked as the only fee, but there is also a ${values.buyerBrokerFeePct}% broker fee.`))
 
   const start = parseDate(facts.intake.startDate), end = values.endDate
   if (start && end) {
@@ -158,7 +178,7 @@ export function buildPlan(facts: Facts, tenant: Tenant): Plan {
   if (main.id === 'listing' && facts.intake.endDate && mls && months > 0 && end !== showDate(addMonths(mls, months)))
     findings.push(stop('dates', `The end date (${end}) does not match ${months} months from the MLS date (${showDate(addMonths(mls, months))}).`))
 
-  return { packets, roles: main.roles, signers, values, findings }
+  return { packets, roles: main.roles, signers, values, findings, initials: (main.conditionalInitials ?? []).filter(c => answered(c.when, facts.intake)).map(c => c.key) }
 }
 
 export const hasStop = (findings: Finding[]) => findings.some(f => f.severity === 'stop')
