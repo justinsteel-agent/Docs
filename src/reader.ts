@@ -4,12 +4,12 @@
  * If the model is unavailable, the question-by-question chat still works.
  */
 import { applyReading, APPROVE, currentQuestion, isPlainStep, isYes, missing, newSession, ready, recorded, reply, useFound, whatsNext, type Found, type Reading, type Reply, type Session } from './chat.ts'
-import type { Tenant } from './types.ts'
+import type { Property, Tenant } from './types.ts'
 
 /** Sends a prompt to the model and returns its JSON answer. */
 export type AskModel = (prompt: string) => Promise<unknown>
 /** Searches the web for a property and returns the model's JSON answer. */
-export type LookUp = (prompt: string) => Promise<unknown>
+export type LookUp = (prompt: string, property: Property) => Promise<unknown>
 
 const SHARED = {
   names: 'Clients\' full names, joined with "and". "John and Mary Smith" is "John Smith and Mary Smith"',
@@ -179,7 +179,7 @@ async function respond(s: Session, text: string, tenant: Tenant, ask?: AskModel,
   const property = s.facts.property, place = property && [property.street, property.unit, property.city].join()
   if (lookUp && property && (property.city || property.zip) && (reading.lookup || (s.searched !== place && !(property.zip && property.county && property.yearBuilt)))) {
     s.searched = place
-    const results = offer(s, await lookUp(lookupPrompt(s)).catch(() => undefined))
+    const results = offer(s, await lookUp(lookupPrompt(s), property).catch(() => undefined))
     if (results) return { message: [...head, results].join('\n') }
     if (reading.lookup) return { message: [...head, "I searched online and couldn't confirm anything more on this property, so I need the rest from you.", whatsNext(s, tenant, false)].join('\n') }
   } else if (reading.lookup && lookUp) head.push('I need the street address and city before I can look it up.')

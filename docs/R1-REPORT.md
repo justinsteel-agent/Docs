@@ -102,6 +102,14 @@ Property lookup: for a listing, the app searches the web for county, ZIP, year b
 - Justin approved the 30-day data retention the model requires (December 31, 2026).
 - Optional lines nobody mentioned are left blank and shown in the summary, not asked.
 
+### County records (December 31, 2026)
+Horry County publishes address and parcel data for anyone to query, with no login. The app now has code that turns an address into county, ZIP and PIN from it. Tried on two public addresses: about half a second each.
+
+- Not connected to the chat page yet. The page cannot reach outside websites on its own; it needs a go-between such as Zapier, or its own server later.
+- Horry's open data has no year built. That still comes from the web search or the agent.
+- The county's newer parcel service asks for a login, so the app does not use it. Owner names are never requested.
+- Georgetown County uses an outside company's viewer (qPublic). Whether it allows automated lookups has not been confirmed, so Georgetown stays on web search.
+
 ### SureSend lookup (parked)
 Justin moved this to later on December 31, 2026. The code is kept but switched off everywhere.
 

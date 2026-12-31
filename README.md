@@ -10,6 +10,7 @@ Turns the facts of a deal into a DocuSign draft for an agent to review. It creat
 - `src/docusign-api.ts`: the app's own DocuSign sign-in. Keys come from environment settings only.
 - `src/docusign-connector.ts`: the same requests over the agent's DocuSign connection in Claude, for the chat page.
 - `src/chat.ts`, `src/reader.ts`: the text conversation, and reading a whole deal from one message.
+- `src/county.ts`: property lookup in Horry County's public records. Not connected to the page yet.
 - `src/crm.ts`: SureSend contact lookup. Parked; nothing uses it.
 - `preview/`: builds the private chat test page.
 - `test/`: run with `npm test`; `npm run typecheck` checks types. Needs Node 22.18 or later. Test data is invented; never add client data.
