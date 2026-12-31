@@ -6,7 +6,7 @@ import { getPacketDefinition } from './definitions.ts'
 import { addMonths, buildPlan, format, parseDate, showDate } from './plan.ts'
 import type { Facts, Plan, Signer, Tenant } from './types.ts'
 
-export const OPENING = 'What contract are we writing today?'
+export const OPENING = 'What can I help you draft today?'
 export const CHOICES = 'I can do a BUYER AGENCY, a LISTING or a BUYER OFFER.'
 
 export interface Session {

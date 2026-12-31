@@ -20,7 +20,7 @@ const say = (s: Session, ...texts: string[]): Reply => {
 const buyers = ['Buyer agency for John and Mary Smith, 6 months', 'john@example.com 843-555-0101', 'mary@example.com 8435550102', '1', '400k to 550k', 'skip', '1/4', '3%', 'yes', 'none', '90', 'skip']
 const seller = ['listing', 'Test Seller', 'seller@example.com 843-555-0101', '100 Test St, Unit 4B, Pawleys Island SC 29585', 'Georgetown', 'same', '1965', '450k', 'today', 'Jan 15', '6', '3', '2.5', '0', 'none']
 
-test('greeting gets the exact opening line', () => assert.equal(say(start(), 'hi').message, 'What contract are we writing today?'))
+test('greeting gets the exact opening line', () => assert.equal(say(start(), 'hi').message, 'What can I help you draft today?'))
 
 test('buyer agency: one sentence in, only missing facts asked, approved plan out', () => {
   const s = start()
