@@ -18,6 +18,8 @@ function marks(draft: Draft, documentId: string): (Mark & { page: number })[] {
     const mine = (list?: Tab[]) => (list ?? []).filter(t => t.documentId === documentId)
     return [
       ...mine(r.tabs?.textTabs).map(t => ({ ...at(t), kind: t.value?.trim() ? 'value' as const : 'blank' as const, w: Number(t.width) || 60, h: Number(t.height) || 12, text: t.value?.trim() ?? '', label: t.tabLabel })),
+      // DocuSign places a tick box up and to the left of the square printed on the form.
+      ...mine(r.tabs?.checkboxTabs).filter(t => t.selected === 'true').map(t => ({ ...at(t), x: Number(t.xPosition) + 6, y: Number(t.yPosition) + 1, kind: 'value' as const, w: 10, h: 12, text: 'X', label: t.tabLabel })),
       ...TODO.flatMap(([kind, text, w, h]) => mine(r.tabs?.[kind]).map(t => {
         const scale = Number(t.scaleValue) || 1, optional = t.optional === 'true'
         return { ...at(t), kind: optional ? 'maybe' as const : 'todo' as const, w: w * scale, h: h * scale, size: 6, text, label: `${text}: ${r.name}${optional ? ', only if it applies' : ''}` }

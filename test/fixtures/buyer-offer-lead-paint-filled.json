@@ -273,7 +273,7 @@
       "required": "false",
       "tabId": "3333cb0f-0efc-4a30-a40e-567b6135c719",
       "tabLabel": "CL100 days",
-      "value": ""
+      "value": "15"
      },
      {
       "documentId": "1",
@@ -637,6 +637,30 @@
      },
      {
       "documentId": "1",
+      "pageNumber": "1",
+      "required": "false",
+      "tabId": "00000000-0000-4000-8000-000000000000",
+      "tabLabel": "Personal Property",
+      "value": "None. Property sold as-is."
+     },
+     {
+      "documentId": "1",
+      "pageNumber": "2",
+      "required": "false",
+      "tabId": "00000000-0000-4000-8000-000000000001",
+      "tabLabel": "Escrow Dispute Fee",
+      "value": "95"
+     },
+     {
+      "documentId": "1",
+      "pageNumber": "8",
+      "required": "false",
+      "tabId": "00000000-0000-4000-8000-000000000002",
+      "tabLabel": "Seller Notice Address",
+      "value": "1 Test Way, Test City, AL 36500"
+     },
+     {
+      "documentId": "1",
       "pageNumber": "10",
       "required": "false",
       "tabId": "379907ff-ef15-48c5-98e6-c68e6ba143f8",
@@ -867,7 +891,7 @@
       "required": "false",
       "tabId": "49b5bd84-f18b-4854-b88d-c9c9b3039578",
       "tabLabel": "CL100 contingent",
-      "selected": "false"
+      "selected": "true"
      },
      {
       "documentId": "1",
@@ -891,7 +915,7 @@
       "required": "false",
       "tabId": "d7a67871-80c3-4014-8657-6fb592553fe4",
       "tabLabel": "CL100 Seller pays",
-      "selected": "false"
+      "selected": "true"
      },
      {
       "documentId": "1",
@@ -907,7 +931,7 @@
       "required": "false",
       "tabId": "8c7c8e2e-1312-4577-a039-622a47a39bec",
       "tabLabel": "CL100 Seller selects",
-      "selected": "false"
+      "selected": "true"
      },
      {
       "documentId": "1",
@@ -923,7 +947,7 @@
       "required": "false",
       "tabId": "5f42ada7-0682-4def-810b-2582748d3bde",
       "tabLabel": "CL100 Seller delivers",
-      "selected": "false"
+      "selected": "true"
      },
      {
       "documentId": "1",

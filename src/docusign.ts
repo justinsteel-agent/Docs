@@ -3,13 +3,13 @@
  * The request shapes match the DocuSign connector and the eSignature REST API v2.1.
  * There is deliberately no function here that sends an envelope.
  */
-import type { Finding, PacketMapping, Plan, Tenant } from './types.ts'
-import { hasStop } from './plan.ts'
+import type { FieldDef, Finding, PacketMapping, Plan, Tenant } from './types.ts'
+import { AFTER_EFFECTIVE, hasStop } from './plan.ts'
 
-export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; required?: string; optional?: string; scaleValue?: string; xPosition?: string; yPosition?: string; width?: string; height?: string; fontSize?: string; bold?: string }
+export interface Tab { tabId: string; tabLabel: string; documentId: string; pageNumber?: string; value?: string; selected?: string; required?: string; optional?: string; scaleValue?: string; xPosition?: string; yPosition?: string; width?: string; height?: string; fontSize?: string; bold?: string }
 export interface Recipient {
   recipientId: string; roleName: string; name: string; email: string; routingOrder: string
-  tabs?: { textTabs?: Tab[]; signHereTabs?: Tab[]; initialHereTabs?: Tab[]; dateSignedTabs?: Tab[]; fullNameTabs?: Tab[] }
+  tabs?: { textTabs?: Tab[]; checkboxTabs?: Tab[]; signHereTabs?: Tab[]; initialHereTabs?: Tab[]; dateSignedTabs?: Tab[]; fullNameTabs?: Tab[] }
 }
 export interface DraftDocument { documentId: string; name: string; order: string; pages?: unknown[] }
 export interface Draft { recipients: Recipient[]; documents: DraftDocument[] }
@@ -51,6 +51,9 @@ export function unusedRecipients(plan: Plan, tenant: Tenant, draft: Draft): stri
   return draft.recipients.filter(r => !used.has(r.roleName) && !r.name && !r.email).map(r => r.recipientId)
 }
 
+/** What a field holds now. A ticked box reads as X. */
+const held = (def: FieldDef, t: Tab) => (def.type === 'checkbox' ? (t.selected === 'true' ? 'X' : '') : t.value ?? '')
+
 function expectedFields(plan: Plan, tenant: Tenant, draft: Draft) {
   const maps = mappings(plan, tenant)
   return plan.packets.flatMap((p, i) => {
@@ -58,7 +61,7 @@ function expectedFields(plan: Plan, tenant: Tenant, draft: Draft) {
     const holder = m.fieldRole && draft.recipients.find(r => r.roleName === m.roles![m.fieldRole!]!.roleName)
     return p.fields.flatMap(def => def.documents.map(docKey => {
       const documentId = draft.documents.find(d => d.name === m.documents![docKey])?.documentId
-      const tabs = (holder && holder.tabs?.textTabs || []).filter(t => t.tabLabel === m.fields![def.key] && t.documentId === documentId)
+      const tabs = (holder && holder.tabs?.[def.type === 'checkbox' ? 'checkboxTabs' : 'textTabs'] || []).filter(t => t.tabLabel === m.fields![def.key] && t.documentId === documentId)
       return { def, docKey, recipientId: holder ? holder.recipientId : '', tabs, value: plan.values[def.key] ?? '' }
     }))
   })
@@ -86,14 +89,18 @@ export function addedInitials(plan: Plan, tenant: Tenant, draft: Draft) {
 
 /** Values to write, per recipient. A field missing from the form is an error, never skipped. */
 export function fillRequests(plan: Plan, tenant: Tenant, draft: Draft) {
-  const byRecipient = new Map<string, { tabId: string; value: string }[]>()
+  const byRecipient = new Map<string, { textTabs?: { tabId: string; value: string; fontSize?: string }[]; checkboxTabs?: { tabId: string; selected: string }[] }>()
   for (const f of expectedFields(plan, tenant, draft)) {
     if (!f.tabs.length) throw new Error(`The form has no "${f.def.label}" field on ${f.docKey}. The DocuSign template has changed.`)
-    for (const t of f.tabs) if ((t.value ?? '') !== f.value)
-      byRecipient.set(f.recipientId, [...(byRecipient.get(f.recipientId) ?? []), { tabId: t.tabId, value: f.value }])
+    for (const t of f.tabs) if (held(f.def, t) !== f.value) {
+      const tabs = byRecipient.get(f.recipientId) ?? {}
+      if (f.def.type === 'checkbox') (tabs.checkboxTabs ??= []).push({ tabId: t.tabId, selected: String(f.value === 'X') })
+      else (tabs.textTabs ??= []).push({ tabId: t.tabId, value: f.value, ...(f.def.relative && AFTER_EFFECTIVE.test(f.value) && { fontSize: f.def.relative }) })
+      byRecipient.set(f.recipientId, tabs)
+    }
   }
-  const requests: { recipientId: string; tabs: { textTabs?: { tabId: string; value: string }[]; initialHereTabs?: { tabId: string; optional: string; scaleValue: string }[] } }[] =
-    [...byRecipient].map(([recipientId, textTabs]) => ({ recipientId, tabs: { textTabs } }))
+  const requests: { recipientId: string; tabs: { textTabs?: { tabId: string; value: string; fontSize?: string }[]; checkboxTabs?: { tabId: string; selected: string }[]; initialHereTabs?: { tabId: string; optional: string; scaleValue: string }[] } }[] =
+    [...byRecipient].map(([recipientId, tabs]) => ({ recipientId, tabs }))
   const required = new Map<string, { tabId: string; optional: string; scaleValue: string }[]>()
   for (const { key, role, label, recipientId, tab } of neededInitials(plan, tenant, draft)) {
     if (!tab && mappings(plan, tenant)[0]!.placedInitials?.[key]) continue // added to the draft separately
@@ -139,7 +146,7 @@ export function checkDraft(plan: Plan, tenant: Tenant, draft: Draft): Finding[] 
 
   for (const f of expectedFields(plan, tenant, draft)) {
     if (!f.tabs.length) stop('fields', `The form has no "${f.def.label}" field on ${f.docKey}.`)
-    for (const t of f.tabs) if ((t.value ?? '') !== f.value) stop('fields', `${f.def.label} on ${f.docKey} says "${t.value ?? ''}" but should say "${f.value}".`)
+    for (const t of f.tabs) if (held(f.def, t) !== f.value) stop('fields', `${f.def.label} on ${f.docKey} says "${held(f.def, t)}" but should say "${f.value}".`)
   }
   for (const { role, label, tab } of neededInitials(plan, tenant, draft)) {
     if (tab?.optional !== 'false') stop('initials', `${role} is not required to initial for: ${label}.`)
@@ -169,6 +176,7 @@ function offerReminders(plan: Plan): Finding[] {
   if (v.loanType === 'fha' || v.loanType === 'va') say.push('FHA and VA loans need the FHA/VA Financing Addendum. Add it and tick that it is attached.')
   if (v.proofOfFunds === 'attached') say.push('Proof of funds is marked as attached. Add it to the draft.')
   if (v.leadPaintAttached) say.push('Lead paint: DocuSign does not force the buyer to initial the records and inspection choices. Check both. The seller side of that form comes back from the listing agent.')
-  say.push('Boxes I do not ask about are yours to tick when you sign first: HOA fees and assessments, CL-100, property condition disclosure, escrow interest, and the page 9 boxes if someone signs for a buyer, such as under a power of attorney.')
+  const cl100 = v.cl100Contingent || v.cl100NotContingent ? '' : ' CL-100,'
+  say.push(`Boxes I do not ask about are yours to tick when you sign first: HOA fees and assessments,${cl100} property condition disclosure, escrow interest, and the page 9 boxes if someone signs for a buyer, such as under a power of attorney.`)
   return say.map(message => ({ severity: 'warn', rule: 'offer', message }))
 }

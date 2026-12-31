@@ -213,3 +213,28 @@ test('an offer cannot close on a weekend', () => {
   assert.match(r.last, /weekend|weekday|Saturday/i)
   assert.equal(say(s, 'yes').approved, undefined)
 })
+
+test('offer: the five extras are never asked, and can be set, skipped and cleared from the summary', () => {
+  const s = start(), { summary, asked } = answerOffer(s, cashOffer)
+  assert.ok(!asked.slice(0, -1).some(q => /CL-100|personal property|dispute|address or email for notices/i.test(q.replace(/^\d+\. .*/gm, ''))))
+  const pick = (label: string, ...answers: string[]) => say(s, new RegExp(`(\\d+)\\. ${label}`).exec(say(s, '99').message + summaryNow())![1]!, ...answers).message
+  let shown = summary
+  const summaryNow = () => shown
+  for (const label of ['Personal property', "Seller's notice address", 'Termite report', 'Escrow dispute fee']) assert.match(summary, new RegExp(`${label}.*: left blank`))
+  shown = pick('Personal property', 'None. Property sold as-is.')
+  shown = pick('Escrow dispute fee', '95')
+  assert.match(pick('Termite report', 'maybe'), /NOT CONTINGENT, BUYER or SELLER/)
+  assert.match(say(s, 'seller').message, /How many days before closing/)
+  shown = say(s, '15').message
+  assert.match(shown, /contingent; seller pays, picks the inspector and delivers/)
+  shown = pick('Due diligence deadline', '10 days', 'skip')
+  assert.match(shown, /Due diligence deadline: 10 days after Effective Date/)
+  shown = pick("Seller's notice address", 'skip')
+  assert.match(shown, /Seller's notice address: left blank/)
+  const plan = say(s, 'yes').approved!
+  assert.equal(plan.values.personalProperty, 'None. Property sold as-is.')
+  assert.equal(plan.values.escrowDisputeFee, '95')
+  assert.equal(plan.values.cl100SellerPays, 'X')
+  assert.equal(plan.values.cl100Days, '15')
+  assert.equal(plan.values.sellerNotice, undefined)
+})

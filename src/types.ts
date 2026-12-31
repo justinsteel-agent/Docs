@@ -1,7 +1,7 @@
 export type Severity = 'ok' | 'warn' | 'stop'
 export interface Finding { severity: Severity; rule: string; message: string }
 
-export type FieldType = 'text' | 'date' | 'money' | 'percent' | 'integer' | 'choice'
+export type FieldType = 'text' | 'date' | 'money' | 'percent' | 'integer' | 'choice' | 'checkbox'
 export interface FieldDef {
   key: string; label: string; documents: string[]; type: FieldType
   /**
@@ -10,6 +10,8 @@ export interface FieldDef {
    */
   source: string
   required: boolean; options?: string[]; weekday?: boolean; decision?: string
+  /** Also takes "N days after Effective Date", written at this font size so it stays on the line. */
+  relative?: string
   /** Roughly how many characters fit on the printed line. */
   fits?: number
   /** Applies only when an intake answer matches, such as "bonus=yes" or "paymentType!=cash". */

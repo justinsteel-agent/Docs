@@ -132,6 +132,7 @@ test('offer, two buyers, pre-1978: real template draft becomes a clean draft', (
   for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) {
     const on = raw.recipients.find(r => r.recipientId === recipientId)!.tabs!
     for (const { tabId, value } of tabs.textTabs ?? []) on.textTabs!.find(t => t.tabId === tabId)!.value = value
+    for (const { tabId, selected } of tabs.checkboxTabs ?? []) on.checkboxTabs!.find(t => t.tabId === tabId)!.selected = selected
   }
   assert.equal(hasStop(checkDraft(plan, tenant, raw)), false)
   const must = raw.recipients.slice(1).map(r => r.tabs!.initialHereTabs!.filter(t => /^310 option/.test(t.tabLabel) && t.optional === 'false').map(t => t.tabLabel))
@@ -269,4 +270,25 @@ test('offers need the form editions confirmed in the last 30 days', () => {
   assert.deepEqual(stops('2026-12-01'), [])
   for (const bad of [undefined, '2026-11-30', '2027-01-01', 'soon']) assert.deepEqual(stops(bad), ['stop'], String(bad))
   assert.deepEqual(buildPlan(listingFacts(), tenant, '2030-01-01').findings, [])
+})
+
+test('offer: deadlines can count from the Effective Date, in smaller type so they fit', () => {
+  const f = (days: string) => offer(x => { x.intake.earnestDate = '5 days after Effective Date'; x.intake.dueDiligenceDeadline = days })
+  const plan = buildPlan(f('10 days after Effective Date'), tenant, today)
+  assert.deepEqual(plan.findings, [])
+  assert.equal(plan.values.dueDiligenceDeadline, '10 days after Effective Date')
+  const sent = fillRequests(plan, tenant, fixture('buyer-offer-lead-paint')).flatMap(r => r.tabs.textTabs ?? [])
+  assert.deepEqual(sent.filter(t => / after Effective Date$/.test(t.value)).map(t => t.fontSize).sort(), ['size7', 'size8'])
+  assert.ok(offerRules(f('90 days after Effective Date')).includes('dates'), 'a deadline past closing must stop the draft')
+  assert.ok(offerRules(f('soon')).includes('invalid'))
+})
+
+test('offer: a CL-100 box that is not ticked right stops the draft', () => {
+  const plan = buildPlan(offer(), tenant, today), draft = fixture('buyer-offer-lead-paint-filled')
+  assert.equal(hasStop(checkDraft(plan, tenant, draft)), false)
+  draft.recipients[0]!.tabs!.checkboxTabs!.find(t => t.tabLabel === 'CL100 Buyer pays')!.selected = 'true'
+  assert.ok(checkDraft(plan, tenant, draft).some(x => x.severity === 'stop' && /buyer pays/.test(x.message)))
+  const none = buildPlan(offer(x => { x.intake.cl100 = 'no'; delete x.intake.cl100By; delete x.intake.cl100Days }), tenant, today)
+  assert.equal(none.values.cl100NotContingent, 'X')
+  assert.ok(!Object.keys(none.values).some(k => /^cl100(Buyer|Seller|Days|Contingent)/.test(k) && none.values[k]))
 })

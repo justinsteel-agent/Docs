@@ -3,7 +3,7 @@
  * It knows nothing about phones or DocuSign: text in, text out. It never creates or sends anything.
  */
 import { getPacketDefinition } from './definitions.ts'
-import { addMonths, buildPlan, format, parseDate, showDate } from './plan.ts'
+import { AFTER_EFFECTIVE, addMonths, buildPlan, format, parseDate, showDate } from './plan.ts'
 import type { Facts, Plan, Signer, Tenant } from './types.ts'
 
 export const OPENING = 'What can I help you draft today?'
@@ -153,6 +153,24 @@ const line = (key: string, label: string, ask: string, max: number, when?: Step[
     return undefined
   },
   clear: drop(key), show: s => String(s.facts.intake[key]),
+})
+/** A deadline as a date, or counted from the day the contract starts. */
+const deadline = (key: string, label: string, ask: string, when?: Step['when']) => valueStep(key, label, `${ask} A date, or like 5 DAYS AFTER EFFECTIVE DATE.`, v => (AFTER_EFFECTIVE.test(v) ? v : pretty(v)), (t, s) => {
+  const n = Number(/^(\d{1,3}) *(?:calendar )?days?(?: (?:after|from)(?: the)? effective(?: date)?)?[.!]?$/i.exec(wordsToDigits(t.trim()))?.[1])
+  if (n) return n <= 120 ? `${n} day${n === 1 ? '' : 's'} after Effective Date` : undefined
+  const d = readDate(t, s.today)
+  return d && d >= s.today ? d : undefined
+}, 'Send a date that is today or later, like 1/4, or a number of days, like 5 DAYS AFTER EFFECTIVE DATE.', when)
+/** Never asked. The agent can mention it at any time, or pick its line from the summary. */
+const extra = (x: Step): Step => ({
+  ...x, optional: true, done: s => x.done(s) || s.asking !== x.id, ask: s => `${x.ask(s)} Or reply SKIP.`,
+  take: (t, s) => {
+    if (!SKIP.test(t.trim())) return x.take(t, s)
+    x.clear(s)
+    s.asking = undefined
+    return undefined
+  },
+  show: s => (x.done(s) ? x.show(s) : 'left blank'),
 })
 /** An optional line. SKIP leaves it blank. */
 const optional = (key: string, label: string, ask: string, max: number, when?: Step['when']) => maybe(line(key, label, ask, max, when))
@@ -472,6 +490,24 @@ const deedNames: Step = {
   show: s => String(s.facts.intake.deedNames ?? names('Buyers').show(s)),
 }
 
+const sellerNoticeLine = line('sellerNotice', "Seller's notice address", "What is the seller's address or email for notices?", 95)
+/** Spelled out so it is never mistaken for New Construction. */
+const sellerNotice: Step = { ...sellerNoticeLine, take: (t, s) => sellerNoticeLine.take(t.replace(/\bNC\b/g, 'North Carolina'), s) }
+/** Section 11 of the contract. One side is ticked for all three duties; the question says so. */
+const cl100: Step = {
+  id: 'cl100', label: 'Termite report (CL-100)', done: has('cl100'), clear: drop('cl100', 'cl100By', 'cl100Days'),
+  ask: () => 'Is the offer contingent on a termite report (CL-100)? Reply NOT CONTINGENT, BUYER or SELLER. BUYER or SELLER makes it contingent, and that side pays, picks the inspector and delivers the report.',
+  take: (t, s) => {
+    const said = t.trim().replace(/[.!]$/, '').toLowerCase(), by = /^(buyers?|sellers?)$/.exec(said)?.[1]?.replace(/s$/, '')
+    if (!by && !/^(it'?s |is )?not contingent$/.test(said) && !isNo(said)) return 'Reply NOT CONTINGENT, BUYER or SELLER.'
+    drop('cl100By', 'cl100Days')(s)
+    s.facts.intake.cl100 = by ? 'yes' : 'no'
+    if (by) s.facts.intake.cl100By = by
+    return undefined
+  },
+  show: s => (s.facts.intake.cl100 === 'yes' ? `contingent; ${s.facts.intake.cl100By} pays, picks the inspector and delivers the report` : 'not contingent'),
+}
+
 const STEPS: Record<string, Step[]> = {
   'buyer-agency': [
     names('Buyers'), contact(0, true), contact(1, true),
@@ -514,14 +550,18 @@ const STEPS: Record<string, Step[]> = {
     yesNo('saleContingent', 'Home sale contingency', "Is the offer contingent on selling the buyer's own property?"),
     day('closingDate', 'Closing date', 'What is the closing date?'), offerExpires,
     maybe(money('earnestMoney', 'Earnest money', 'How much earnest money?'), 'earnestDate', 'escrowAgent'),
-    maybe(day('earnestDate', 'Earnest money due', 'What date is the earnest money due?', has('earnestMoney'))),
+    maybe(deadline('earnestDate', 'Earnest money due', 'When is the earnest money due?', has('earnestMoney'))),
     optional('escrowAgent', 'Earnest money held by', 'Who holds the earnest money?', 50, has('earnestMoney')),
-    maybe(day('dueDiligenceDeadline', 'Due diligence deadline', 'What date does due diligence end?'), 'terminationFee'),
+    maybe(deadline('dueDiligenceDeadline', 'Due diligence deadline', 'When does due diligence end?'), 'terminationFee'),
     maybe(amount('terminationFee', 'Termination fee', 'Termination fee if they back out during due diligence?', has('dueDiligenceDeadline'))),
     sellerPaid, brokerCredit,
     optional('closingAttorney', 'Closing attorney', 'Who is the closing attorney?', 55),
     person('listingAgentName', 'Listing agent', 'Who is the listing agent?'), line('listingBrokerage', 'Listing brokerage', 'What brokerage is the listing agent with?', 52), maybe(listingContact),
     optional('sellerNames', 'Sellers', 'Who are the sellers?', 85), deedNames,
+    extra(line('personalProperty', 'Personal property', 'What personal property is included? It prints as you type it, like: None. Property sold as-is.', 85)),
+    extra(sellerNotice), extra(cl100),
+    maybe(valueStep('cl100Days', 'CL-100 due', 'How many days before closing is the CL-100 due?', v => `${v} days before closing`, t => { const n = readWhole(t); return n !== undefined && n <= 30 ? n : undefined }, 'Send a number of days from 0 to 30.', on('cl100'))),
+    extra(amount('escrowDisputeFee', 'Escrow dispute fee', 'What fee does the escrow agent get before taking an earnest money dispute to court?')),
     { ...term, label: 'Buyer agency term', ask: () => 'How long is the buyer agency agreement? Months or an end date.' },
     percent('buyerBrokerFeePct', 'Your fee', 'What is your fee on the buyer agency agreement, as a percentage?'),
     yesNo('sellerMayPay', 'Ask seller to pay your fee', 'Can you ask the seller to pay your fee?'),
@@ -627,7 +667,7 @@ export interface Reading {
 /** Left blank without asking once the agent has sent a full message. */
 const OPTIONAL = ['priceRange', 'generalLocation', 'extraTerm1', 'lender', 'listingContact']
 /** Free wording, where a remark could be mistaken for the answer. */
-const WORDED = ['names', 'fees', 'sellerNames', 'closingAttorney', 'escrowAgent', 'listingAgentName', 'listingBrokerage', 'deedNames', ...OPTIONAL]
+const WORDED = ['names', 'fees', 'sellerNames', 'closingAttorney', 'escrowAgent', 'listingAgentName', 'listingBrokerage', 'deedNames', 'personalProperty', 'sellerNotice', ...OPTIONAL]
 const plain = (t: string) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim()
 export const stepIds = (packet: string) => STEPS[packet]!.map(x => x.id)
 export const currentQuestion = (s: Session) => (s.stage === 'asking' ? nextStep(s)?.ask(s) : undefined)

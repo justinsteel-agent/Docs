@@ -361,7 +361,8 @@
       "type": "date",
       "source": "intake:earnestDate",
       "required": false,
-      "decision": "Asked once; left blank if the agent does not have it."
+      "decision": "Asked once; left blank if the agent does not have it.",
+      "relative": "size8"
     },
     {
       "key": "escrowAgent",
@@ -608,7 +609,8 @@
       "type": "date",
       "source": "intake:dueDiligenceDeadline",
       "required": false,
-      "decision": "Asked once; left blank if the agent does not have it."
+      "decision": "Asked once; left blank if the agent does not have it.",
+      "relative": "size7"
     },
     {
       "key": "terminationFee",
@@ -881,6 +883,130 @@
       "type": "text",
       "source": "tenant:brokerInCharge",
       "required": true
+    },
+    {
+      "key": "personalProperty",
+      "label": "Personal property",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:personalProperty",
+      "required": false,
+      "decision": "Optional. Never asked; the agent can say it or pick it from the summary."
+    },
+    {
+      "key": "sellerNotice",
+      "label": "Seller's notice address",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:sellerNotice",
+      "required": false,
+      "decision": "Optional. Never asked; the agent can say it or pick it from the summary."
+    },
+    {
+      "key": "escrowDisputeFee",
+      "label": "Escrow dispute fee",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:escrowDisputeFee",
+      "required": false,
+      "decision": "Optional. Never asked; the agent can say it or pick it from the summary."
+    },
+    {
+      "key": "cl100Contingent",
+      "label": "CL-100: contingent",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100=yes",
+      "required": false
+    },
+    {
+      "key": "cl100NotContingent",
+      "label": "CL-100: not contingent",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100=no",
+      "required": false
+    },
+    {
+      "key": "cl100BuyerPays",
+      "label": "CL-100: buyer pays",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100By=buyer",
+      "required": false
+    },
+    {
+      "key": "cl100SellerPays",
+      "label": "CL-100: seller pays",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100By=seller",
+      "required": false
+    },
+    {
+      "key": "cl100BuyerSelects",
+      "label": "CL-100: buyer selects",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100By=buyer",
+      "required": false
+    },
+    {
+      "key": "cl100SellerSelects",
+      "label": "CL-100: seller selects",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100By=seller",
+      "required": false
+    },
+    {
+      "key": "cl100BuyerDelivers",
+      "label": "CL-100: buyer delivers",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100By=buyer",
+      "required": false
+    },
+    {
+      "key": "cl100SellerDelivers",
+      "label": "CL-100: seller delivers",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "checkbox",
+      "source": "mark:cl100By=seller",
+      "required": false
+    },
+    {
+      "key": "cl100Days",
+      "label": "CL-100 days before closing",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "integer",
+      "source": "intake:cl100Days",
+      "required": false,
+      "when": "cl100=yes"
     },
     {
       "key": "typeResidential",

@@ -50,6 +50,9 @@ function computed(name: string, facts: Facts, tenant: Tenant, clients: Signer[])
   }
 }
 
+/** A deadline that starts when the contract does, in the form's own words. */
+export const AFTER_EFFECTIVE = /^(\d{1,3}) days? after Effective Date$/
+
 export function format(def: FieldDef, raw: unknown): { value?: string; error?: string } {
   const text = String(raw).trim()
   const num = Number(text.replace(/[$,%\s]/g, ''))
@@ -59,6 +62,7 @@ export function format(def: FieldDef, raw: unknown): { value?: string; error?: s
     case 'integer': return Number.isInteger(num) && num >= 0 ? { value: String(num) } : { error: 'must be a whole number' }
     case 'choice': return def.options?.includes(text) ? { value: text } : { error: `must be one of: ${def.options?.join(', ')}` }
     case 'date': {
+      if (def.relative && AFTER_EFFECTIVE.test(text)) return { value: text }
       if (/^\d{2}\/\d{2}\/\d{4}$/.test(text)) return { value: text } // already computed and formatted
       const d = parseDate(text)
       if (!d) return { error: 'is not a real date' }
@@ -199,7 +203,12 @@ export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISO
     if (option === 'A' && !(amount('brokerCredit') > 0 && amount('brokerCredit') <= amount('sellerPaidCosts'))) findings.push(stop('broker-credit', 'The Option A amount must be more than zero and no more than the seller is paying.'))
     const closing = String(facts.intake.closingDate ?? '')
     if (parseDate(closing)) for (const [key, what] of [['offerExpiresDate', 'The offer expires'], ['dueDiligenceDeadline', 'The due diligence deadline is'], ['earnestDate', 'The earnest money is due'], ['loanApplyBy', 'The loan application is due'], ['loanApprovalBy', 'The loan approval letter is due'], ['proofOfFundsDate', 'The proof of funds is due']] as const)
-      if (String(facts.intake[key] ?? '') > closing) findings.push(stop('dates', `${what} after the closing date.`))
+{
+      const given = String(facts.intake[key] ?? ''), days = AFTER_EFFECTIVE.exec(given)?.[1]
+      // Counted from today, the earliest the contract could start.
+      const due = days ? new Date(Date.parse(today) + Number(days) * 86_400_000).toISOString().slice(0, 10) : given
+      if (due > closing) findings.push(stop('dates', `${what} after the closing date.`))
+    }
   }
 
   return { packets, roles: main.roles, signers, values, findings, initials: (main.conditionalInitials ?? []).filter(c => answered(c.when, facts.intake)).map(c => c.key) }
