@@ -108,7 +108,9 @@ Horry County publishes address and parcel data for anyone to query, with no logi
 - Not connected to the chat page yet. The page cannot reach outside websites on its own; it needs a go-between such as Zapier, or its own server later.
 - Horry's open data has no year built. That still comes from the web search or the agent.
 - The county's newer parcel service asks for a login, so the app does not use it. Owner names are never requested.
-- Georgetown County uses an outside company's viewer (qPublic). Whether it allows automated lookups has not been confirmed, so Georgetown stays on web search.
+- qPublic (checked December 31, 2026): not usable. It returned a bot check to our automated request, and its published access rules bar AI assistants, Claude included. 20 of the 46 South Carolina counties, Georgetown among them, are listed on qPublic or its sister site Beacon. The app must not work around this, in Chrome or otherwise.
+- Georgetown runs its own map server too, and a search listing shows a parcel layer on it. Not confirmed: its security certificate expired December 12, 2026, so no data was read. Recheck after the county renews it.
+- For counties without open data, the option is a licensed nationwide data company. None has been tried yet.
 
 ### SureSend lookup (parked)
 Justin moved this to later on December 31, 2026. The code is kept but switched off everywhere.
