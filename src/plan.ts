@@ -166,7 +166,7 @@ export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISO
 
     if (raw === undefined || raw === null || String(raw).trim() === '') {
       if (def.required) findings.push(stop('missing', `Still needed: ${def.label}.`))
-      else if (def.source.startsWith('intake:') && !def.key.startsWith('extraTerm')) findings.push(warn('blank', `${def.label} will be left blank.`))
+      else if (/^(intake|agent):/.test(def.source) && !def.key.startsWith('extraTerm')) findings.push(warn('blank', `${def.label} will be left blank.`))
       continue
     }
     const { value, error } = format(def, raw)

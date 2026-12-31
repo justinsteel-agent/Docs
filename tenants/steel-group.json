@@ -323,6 +323,7 @@
           "agentName": "Agent Name",
           "agentPhone": "Agent Phone",
           "agentEmail": "Agent Email",
+          "agentLicense": "Agent License",
           "listingBrokerage": "Listing Firm",
           "listingAgentName": "Listing Agent Name",
           "listingAgentEmail": "Listing Agent Email",

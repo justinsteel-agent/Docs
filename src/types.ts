@@ -28,7 +28,7 @@ export interface PacketDef {
   editionCheckDays?: number
 }
 
-export interface Signer { name: string; email?: string; phone?: string }
+export interface Signer { name: string; email?: string; phone?: string; /** Agents only. */ license?: string }
 export interface Property {
   street: string; unit?: string; city: string; zip: string; county: string; state: string
   taxMap?: string; yearBuilt?: number

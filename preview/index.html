@@ -159,6 +159,6 @@ $('msg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposi
 $('f').onsubmit = e => { e.preventDefault(); const t = $('msg').value.trim(); if (t && !busy) { $('msg').value = ''; send(t) } }
 hot?.snapshot?.(() => ({ session, log, pending }))
 // A conversation begun for a different agent, such as the test one, is not carried over.
-const start = d => { if (d?.session?.agent?.email === agent.email) ({ session, log, pending = null } = d); else log = [['bot', reply(session, 'hi', tenant).message]]; draw() }
+const start = d => { if (d?.session?.agent?.email === agent.email) { ({ session, log, pending = null } = d); session.agent = agent } else log = [['bot', reply(session, 'hi', tenant).message]]; draw() }
 hot?.ready ? hot.ready(start) : start(hot?.data)
 </script></body></html>

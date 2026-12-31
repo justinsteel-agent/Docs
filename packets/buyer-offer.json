@@ -800,6 +800,16 @@
       "required": true
     },
     {
+      "key": "agentLicense",
+      "label": "Buyer's agent license number",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "agent:license",
+      "required": false
+    },
+    {
       "key": "listingBrokerage",
       "label": "Listing brokerage",
       "documents": [

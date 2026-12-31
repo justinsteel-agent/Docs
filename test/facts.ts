@@ -30,7 +30,7 @@ export const listingFacts = (): Facts => ({
 export const offerFacts = (): Facts => ({
   packet: 'buyer-offer',
   signers: {
-    buyersAgent: { name: 'TEST Buyers Agent', email: 'test.agent@example.com', phone: '(843) 555-0100' },
+    buyersAgent: { name: 'TEST Buyers Agent', email: 'test.agent@example.com', phone: '(843) 555-0100', license: '00000' },
     buyer1: { name: 'TEST Buyer One', email: 'test.buyer1@example.com', phone: '(843) 555-0101' },
     buyer2: { name: 'TEST Buyer Two', email: 'test.buyer2@example.com', phone: '(843) 555-0102' },
   },
