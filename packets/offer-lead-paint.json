@@ -1,0 +1,52 @@
+{
+  "id": "offer-lead-paint",
+  "version": 1,
+  "name": "Offer add-on: Lead Paint",
+  "state": "SC",
+  "needsProperty": true,
+  "documents": [
+    {
+      "key": "lead-paint-offer",
+      "form": "SCR 315",
+      "title": "Lead-Based Paint Addendum for Agreement",
+      "edition": "7/24"
+    }
+  ],
+  "addOns": [],
+  "roles": [
+    {
+      "key": "buyersAgent",
+      "label": "Buyer's Agent",
+      "kind": "agent",
+      "routingOrder": 1,
+      "required": true
+    },
+    {
+      "key": "buyer1",
+      "label": "Buyer 1",
+      "kind": "client",
+      "routingOrder": 2,
+      "required": true
+    },
+    {
+      "key": "buyer2",
+      "label": "Buyer 2",
+      "kind": "client",
+      "routingOrder": 2,
+      "required": false
+    }
+  ],
+  "fields": [
+    {
+      "key": "propertyFull",
+      "label": "Property full address",
+      "documents": [
+        "lead-paint-offer"
+      ],
+      "type": "text",
+      "source": "computed:propertyFull",
+      "required": true
+    }
+  ],
+  "standing": []
+}

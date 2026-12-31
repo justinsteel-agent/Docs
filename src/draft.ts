@@ -28,7 +28,7 @@ export function assertDraftOnly(method: string, path: string, body?: unknown) {
 const NOT_READY = 'NOT READY - '
 /** DocuSign allows 100 characters in a subject. */
 export function subjectFor(plan: Plan, tenant: Tenant, label = ''): string {
-  const firm = tenant.settings.brokerageName, name = `${plan.packets[0]!.name} Agreement`
+  const firm = tenant.settings.brokerageName, main = plan.packets[0]!, name = main.id === 'buyer-offer' ? main.name : `${main.name} Agreement`
   const full = [name, plan.values.propertyStreet, firm].filter(Boolean).join(' - ')
   return label + ((NOT_READY + label + full).length <= 100 ? full : `${name} - ${firm}`)
 }

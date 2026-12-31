@@ -6,13 +6,13 @@ export interface FieldDef {
   key: string; label: string; documents: string[]; type: FieldType
   /**
    * Where the value comes from: "<intake|property|tenant|agent|crm|client1|client2|computed>:<path>",
-   * or "mark:<question>=<answer>" for an X box. No documents means it is only a question.
+   * "mark:<question>=<answer>" for an X box, or "fixed:<text>" for text that never changes. No documents means it is only a question.
    */
   source: string
   required: boolean; options?: string[]; weekday?: boolean; decision?: string
   /** Roughly how many characters fit on the printed line. */
   fits?: number
-  /** Applies only when an intake answer matches, such as "bonus=yes". */
+  /** Applies only when an intake answer matches, such as "bonus=yes" or "paymentType!=cash". */
   when?: string
 }
 export interface RoleDef { key: string; label: string; kind: 'agent' | 'client'; routingOrder: number; required: boolean }

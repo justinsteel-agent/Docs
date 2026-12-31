@@ -143,5 +143,17 @@ export function checkDraft(plan: Plan, tenant: Tenant, draft: Draft): Finding[] 
   }
   if (plan.packets.some(p => p.id === 'listing-lead-paint'))
     out.push({ severity: 'warn', rule: 'lead-paint', message: 'Lead paint: DocuSign does not force the seller to initial the knowledge and records choices. Check both are initialed before filing.' })
+  if (plan.packets[0]!.id === 'buyer-offer') out.push(...offerReminders(plan))
   return out
+}
+
+/** Parts of an offer the chat does not settle, so the agent has to look at them before signing. */
+function offerReminders(plan: Plan): Finding[] {
+  const v = plan.values, say: string[] = []
+  if (v.saleContingent === 'yes') say.push("The offer depends on the sale of the buyer's property. Add SCR 504 and tick that it is attached.")
+  if (v.loanType === 'fha' || v.loanType === 'va') say.push('FHA and VA loans need the FHA/VA Financing Addendum. Add it and tick that it is attached.')
+  if (v.proofOfFunds === 'attached') say.push('Proof of funds is marked as attached. Add it to the draft.')
+  if (v.leadPaintAttached) say.push('Lead paint: DocuSign does not force the buyer to initial the records and inspection choices. Check both. The seller side of that form comes back from the listing agent.')
+  say.push('Boxes I do not ask about are yours to tick when you sign first: HOA fees and assessments, CL-100, property condition disclosure, and escrow interest.')
+  return say.map(message => ({ severity: 'warn', rule: 'offer', message }))
 }

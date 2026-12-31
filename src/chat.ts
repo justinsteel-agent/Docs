@@ -7,6 +7,7 @@ import { addMonths, buildPlan, format, parseDate, showDate } from './plan.ts'
 import type { Facts, Plan, Signer, Tenant } from './types.ts'
 
 export const OPENING = 'What contract are we writing today?'
+export const CHOICES = 'I can do a BUYER AGENCY, a LISTING or a BUYER OFFER.'
 
 export interface Session {
   stage: 'start' | 'asking' | 'review' | 'approved'
@@ -39,6 +40,8 @@ export interface Found { zip?: string; county?: string; yearBuilt?: string; taxM
 
 interface Step {
   id: string; label: string
+  /** Can be left blank with SKIP. */
+  optional?: boolean
   when?: (s: Session) => boolean
   done: (s: Session) => boolean
   ask: (s: Session) => string
@@ -122,24 +125,37 @@ const pick = (key: string, label: string, ask: string, options: [string, string]
   key, label, `${ask}\n${options.map(([, o], i) => `${i + 1} ${o}`).join('\n')}`, v => options.find(([k]) => k === v)?.[1] ?? v,
   t => (options[Number(t.trim()) - 1] ?? options.find(([k, o]) => [k, o].some(x => x.toLowerCase() === t.trim().toLowerCase())))?.[0],
   `Reply with a number from 1 to ${options.length}.`, when)
-const day = (key: string, label: string, ask: string) => valueStep(key, label, ask, v => pretty(v), (t, s) => {
+const day = (key: string, label: string, ask: string, when?: Step['when']) => valueStep(key, label, ask, v => pretty(v), (t, s) => {
   const d = readDate(t, s.today)
   return d && d >= s.today ? d : undefined
-}, 'Send a date that is today or later, like 1/4 or Jan 4 2027.')
+}, 'Send a date that is today or later, like 1/4 or Jan 4 2027.', when)
 
-/** An optional line. SKIP leaves it blank. */
-const optional = (key: string, label: string, ask: string, max: number): Step => ({
-  id: key, label, done: s => has(key)(s) || s.settled.includes(key), ask: () => `${ask} Or reply SKIP.`,
+const SKIP = /^(skip|leave (it|that) blank|(i )?(don'?t|do not) (know|have)( (it|that|one))?( yet)?|not sure( yet)?|unknown|tbd)[.!]?$/i
+/** Lets any question be skipped, which leaves it blank. Skipping also drops answers that only make sense with it. */
+const maybe = (x: Step, ...with_: string[]): Step => ({
+  ...x, optional: true, done: s => x.done(s) || s.settled.includes(x.id), ask: s => `${x.ask(s)} Or reply SKIP.`,
   take: (t, s) => {
-    if (/^skip$/i.test(t.trim()) || isNo(t)) { s.settled.push(key); return undefined }
+    if (!SKIP.test(t.trim()) && !isNo(t)) return x.take(t, s)
+    x.clear(s)
+    drop(...with_)(s)
+    s.settled = [...new Set([...s.settled, x.id])]
+    return undefined
+  },
+  clear: s => { x.clear(s); s.settled = s.settled.filter(id => id !== x.id) },
+  show: s => (x.done(s) ? x.show(s) : 'left blank'),
+})
+const line = (key: string, label: string, ask: string, max: number, when?: Step['when']): Step => ({
+  id: key, label, when, done: has(key), ask: () => ask,
+  take: (t, s) => {
     if (/\bNC\b/.test(t)) return 'Please write "New Construction" in full, never "NC".'
     if (t.trim().length > max) return `That will not fit on the line. Keep it under ${max} characters.`
     s.facts.intake[key] = t.trim().replace(/\s+/g, ' ')
     return undefined
   },
-  clear: s => { drop(key)(s); s.settled = s.settled.filter(x => x !== key) },
-  show: s => String(s.facts.intake[key] ?? 'left blank'),
+  clear: drop(key), show: s => String(s.facts.intake[key]),
 })
+/** An optional line. SKIP leaves it blank. */
+const optional = (key: string, label: string, ask: string, max: number, when?: Step['when']) => maybe(line(key, label, ask, max, when))
 
 const clientRoles = (s: Session) => getPacketDefinition(s.facts.packet).roles.filter(r => r.kind === 'client').map(r => r.key)
 
@@ -337,7 +353,104 @@ const yearBuilt: Step = {
   },
   show: s => `${s.facts.property!.yearBuilt}${s.facts.property!.yearBuilt! < 1978 ? ' (lead paint form added)' : ''}`,
 }
-const listPrice = valueStep('listPrice', 'List price', 'List price?', v => `$${Number(v).toLocaleString('en-US')}`, t => { const n = readMoney(t); return n && n >= 10_000 ? n : undefined }, 'Send the full price, like 450000 or 450k.')
+const readPrice = (t: string) => { const n = readMoney(t); return n && n >= 10_000 ? n : undefined }
+const listPrice = valueStep('listPrice', 'List price', 'List price?', v => `$${Number(v).toLocaleString('en-US')}`, readPrice, 'Send the full price, like 450000 or 450k.')
+
+// Buyer offers.
+const LOAN = ['loanContingent', 'loanTerm', 'loanTermOther', 'loanMaxPct', 'loanApplyBy', 'loanApprovalBy', 'lender', 'loanType']
+const usesLoan = (s: Session) => ['financed', 'both'].includes(String(s.facts.intake.paymentType))
+const usesCash = (s: Session) => ['cash', 'both'].includes(String(s.facts.intake.paymentType))
+const readZero = (t: string) => { const n = /^\$?\s*0(\.00?)?( dollars)?$/i.test(t.trim()) ? 0 : readMoney(t); return n?.toLocaleString('en-US', { maximumFractionDigits: 2 }) }
+/** Zero is a real answer here, so it is written on the form. */
+const amount = (key: string, label: string, ask: string, when?: Step['when']) => valueStep(key, label, ask, v => `$${v}`, readZero, 'Send a dollar amount, like 500.', when)
+const paid = pick('paymentType', 'Payment', 'How are they paying?', [['cash', 'Cash'], ['financed', 'Financed'], ['both', 'Financed and cash']])
+const payment: Step = {
+  ...paid,
+  take: (t, s) => {
+    const problem = paid.take(t, s)
+    if (!problem && !usesLoan(s)) { drop(...LOAN)(s); s.facts.intake.loanContingent = 'no' }
+    if (!problem && !usesCash(s)) drop('proofOfFunds', 'proofOfFundsDate')(s)
+    return problem
+  },
+  clear: s => { if (!usesLoan(s)) drop('loanContingent')(s); drop('paymentType')(s) },
+  show: s => `${paid.show(s)}${s.facts.intake.paymentType === 'cash' ? ', not contingent on financing' : ''}`,
+}
+const proofOfFunds: Step = {
+  id: 'proofOfFunds', label: 'Proof of funds', when: usesCash, done: has('proofOfFunds'), clear: drop('proofOfFunds', 'proofOfFundsDate'),
+  ask: () => 'Proof of funds: reply ATTACHED, or the date it will be delivered.',
+  take: (t, s) => {
+    const attached = /^(it'?s |is )?attached[.!]?$/i.test(t.trim()), d = attached ? undefined : readDate(t, s.today)
+    if (!attached && !(d && d >= s.today)) return 'Reply ATTACHED, or a date that is today or later, like 1/4.'
+    drop('proofOfFundsDate')(s)
+    s.facts.intake.proofOfFunds = attached ? 'attached' : 'date'
+    if (d) s.facts.intake.proofOfFundsDate = d
+    return undefined
+  },
+  show: s => (s.facts.intake.proofOfFunds === 'attached' ? 'attached' : `by ${pretty(s.facts.intake.proofOfFundsDate)}`),
+}
+const loanTerm: Step = {
+  id: 'loanTerm', label: 'Loan length', when: usesLoan, done: has('loanTerm'), clear: drop('loanTerm', 'loanTermOther'),
+  ask: () => 'How long is the loan? 30 years, 15 years, or something else.',
+  take: (t, s) => {
+    const years = /^(\d{1,2})[ -]*(years?|yrs?)?( fixed)?[.!]?$/i.exec(t.trim())?.[1]
+    if (!years && !/\bARM\b/i.test(t)) return 'Send the number of years, like 30.'
+    if (t.trim().length > 20) return 'That will not fit on the line. Keep it under 20 characters.'
+    drop('loanTermOther')(s)
+    s.facts.intake.loanTerm = years === '30' || years === '15' ? years : 'other'
+    if (s.facts.intake.loanTerm === 'other') s.facts.intake.loanTermOther = years ? `${years} year` : t.trim()
+    return undefined
+  },
+  show: s => String(s.facts.intake.loanTermOther ?? `${s.facts.intake.loanTerm} year`),
+}
+const readLoanPct = (t: string) => { const n = readPercent(t); return n !== undefined && n >= 1 && n <= 105 ? String(n) : undefined }
+const person = (key: string, label: string, ask: string): Step => ({
+  ...line(key, label, ask, 50),
+  take: (t, s) => {
+    const n = readNames(t)
+    if (n.length !== 1 || nameProblem(n)) return 'I need one first and last name.'
+    s.facts.intake[key] = n[0]!
+    return undefined
+  },
+})
+/** Extra contact details for the notice page. Never asked for on their own after a full message. */
+const listingContact: Step = {
+  id: 'listingContact', label: "Listing agent's contact", done: s => has('listingAgentEmail')(s) || has('listingAgentPhone')(s), clear: drop('listingAgentEmail', 'listingAgentPhone'),
+  ask: () => "Listing agent's email and phone?",
+  take: (t, s) => {
+    const email = /[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}/.exec(t)?.[0], digits = t.replace(email ?? '', '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')
+    if (digits.length ? digits.length !== 10 : !email) return 'Send an email, a 10-digit phone number, or both.'
+    if (email) s.facts.intake.listingAgentEmail = email
+    if (digits) s.facts.intake.listingAgentPhone = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
+    return undefined
+  },
+  show: s => [s.facts.intake.listingAgentEmail, s.facts.intake.listingAgentPhone].filter(Boolean).join(', '),
+}
+const EXPIRES = ['offerExpiresDate', 'offerExpiresTime', 'offerExpiresHalf']
+/** The form has separate blanks for the date and time and a box for AM or PM. */
+const offerExpires: Step = {
+  id: 'offerExpires', label: 'Offer expires', done: s => EXPIRES.every(k => has(k)(s)), clear: drop(...EXPIRES),
+  ask: () => 'When does the offer expire? Date and time, like 1/6 at 5 PM.',
+  take: (t, s) => {
+    const text = t.trim().replace(/\b(12 ?)?noon\b/i, '12:00 PM').replace(/\b(12 ?)?midnight\b/i, '11:59 PM')
+    const time = /\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b\.?/i.exec(text), hour = Number(time?.[1]), minute = time?.[2] ?? '00'
+    const d = readDate(text.replace(time?.[0] ?? '', ' ').replace(/\b(at|by|on|before)\b|[,.]/gi, ' ').replace(/\s+/g, ' '), s.today)
+    if (!time || hour < 1 || hour > 12 || Number(minute) > 59) return 'Send the date and the time with AM or PM, like 1/6 at 5 PM.'
+    if (!d || d < s.today) return 'Send a date that is today or later, with the time, like 1/6 at 5 PM.'
+    Object.assign(s.facts.intake, { offerExpiresDate: d, offerExpiresTime: `${hour}:${minute}`, offerExpiresHalf: `${time[3]!.toUpperCase()}M` })
+    return undefined
+  },
+  show: s => `${pretty(s.facts.intake.offerExpiresDate)} at ${s.facts.intake.offerExpiresTime} ${s.facts.intake.offerExpiresHalf}`,
+}
+/** Already answered with the buyers' names, so it is only asked when the agent picks it from the summary. */
+const deedNames: Step = {
+  id: 'deedNames', label: 'Deed in the name of', done: s => has('deedNames')(s) || s.asking !== 'deedNames', clear: drop('deedNames'),
+  ask: () => 'What names go on the deed? Reply SAME for the buyers.',
+  take: (t, s) => {
+    if (/^(the )?(same|buyers?)[.!]?$/i.test(t.trim())) { drop('deedNames')(s); s.asking = undefined; return undefined }
+    return line('deedNames', '', '', 90).take(t, s)
+  },
+  show: s => String(s.facts.intake.deedNames ?? names('Buyers').show(s)),
+}
 
 const STEPS: Record<string, Step[]> = {
   'buyer-agency': [
@@ -366,6 +479,34 @@ const STEPS: Record<string, Step[]> = {
     unrepresented,
     optional('extraTerm1', 'Other terms', 'Any other terms to write in?', 85),
   ],
+  'buyer-offer': [
+    names('Buyers'), contact(0, true), contact(1, true), address, yearBuilt,
+    valueStep('price', 'Offer price', 'Offer price?', v => `$${Number(v).toLocaleString('en-US')}`, readPrice, 'Send the full price, like 450000 or 450k.'),
+    payment, maybe(proofOfFunds),
+    yesNo('loanContingent', 'Contingent on financing', 'Is the offer contingent on financing?', usesLoan),
+    pick('loanType', 'Loan type', 'What kind of loan?', [['conventional', 'Conventional'], ['fha', 'FHA'], ['va', 'VA'], ['seller', 'Seller financing'], ['other', 'Other']], usesLoan),
+    loanTerm,
+    maybe(valueStep('loanMaxPct', 'Largest loan', 'Largest loan, as a percentage of the price?', v => `${v}% of the price`, readLoanPct, 'Send a percentage, like 80.', usesLoan)),
+    maybe(day('loanApplyBy', 'Apply for loan by', 'What date will they apply for the loan by?', usesLoan)),
+    maybe(day('loanApprovalBy', 'Loan approval letter by', 'What date is the loan approval letter due?', usesLoan)),
+    optional('lender', 'Lender', 'Who is the lender?', 38, usesLoan),
+    yesNo('appraisalContingent', 'Appraisal contingency', 'Is the offer contingent on the appraised value?'),
+    yesNo('saleContingent', 'Home sale contingency', "Is the offer contingent on selling the buyer's own property?"),
+    day('closingDate', 'Closing date', 'What is the closing date?'), offerExpires,
+    maybe(money('earnestMoney', 'Earnest money', 'How much earnest money?'), 'earnestDate', 'escrowAgent'),
+    maybe(day('earnestDate', 'Earnest money due', 'What date is the earnest money due?', has('earnestMoney'))),
+    optional('escrowAgent', 'Earnest money held by', 'Who holds the earnest money?', 50, has('earnestMoney')),
+    maybe(day('dueDiligenceDeadline', 'Due diligence deadline', 'What date does due diligence end?'), 'terminationFee'),
+    maybe(amount('terminationFee', 'Termination fee', 'Termination fee if they back out during due diligence?', has('dueDiligenceDeadline'))),
+    maybe(amount('sellerPaidCosts', "Seller pays toward buyer's costs", "How much is the seller paying toward the buyer's closing costs?")),
+    optional('closingAttorney', 'Closing attorney', 'Who is the closing attorney?', 55),
+    person('listingAgentName', 'Listing agent', 'Who is the listing agent?'), line('listingBrokerage', 'Listing brokerage', 'What brokerage is the listing agent with?', 52), maybe(listingContact),
+    optional('sellerNames', 'Sellers', 'Who are the sellers?', 85), deedNames,
+    { ...term, label: 'Buyer agency term', ask: () => 'How long is the buyer agency agreement? Months or an end date.' },
+    percent('buyerBrokerFeePct', 'Your fee', 'What is your fee on the buyer agency agreement, as a percentage?'),
+    yesNo('sellerMayPay', 'Ask seller to pay your fee', 'Can you ask the seller to pay your fee?'),
+    valueStep('protectionDays', 'Buyer agency protection period', 'Buyer agency protection period, in days?', v => `${v} days`, readWhole, 'Send a number of days, like 90.'),
+  ],
 }
 
 const live = (s: Session) => STEPS[s.facts.packet]!.filter(x => !x.when || x.when(s))
@@ -376,7 +517,9 @@ export function newSession(agent: Signer, today: string): Session {
 }
 
 function readPacket(text: string): string | undefined {
-  if (/\b(offer|purchase|310)\b/i.test(text)) return 'buyer-offer'
+  if (/\boffer\b/i.test(text)) return 'buyer-offer'
+  if (/\bbuyer'?s? agency\b/i.test(text)) return 'buyer-agency'
+  if (/\b(purchase|310)\b/i.test(text)) return 'buyer-offer'
   if (/\b(listing|list)\b/i.test(text)) return 'listing'
   if (/\bbuyer'?s?\b.*\b(agency|agreement|packet|rep|representation)\b|\bagency\b/i.test(text)) return 'buyer-agency'
   return undefined
@@ -384,13 +527,15 @@ function readPacket(text: string): string | undefined {
 
 function begin(s: Session, packet: string) {
   s.facts.packet = packet
+  // The buyer agency form inside an offer is dated the day the offer is written.
+  if (packet === 'buyer-offer') s.facts.intake.startDate = s.today
   s.facts.signers[getPacketDefinition(packet).roles.find(r => r.kind === 'agent')!.key] = { ...s.agent }
 }
 
 /** Picks up whatever the first message already says, such as names and the term. Unclear parts are asked for. */
 function open(s: Session, text: string) {
   const months = /\b(\d+|[a-z]+)[ -]*(?:months?|mos?)\b/i.exec(text)
-  if (months) setTerm(months[1]!, s)
+  if (months && s.facts.packet !== 'buyer-offer') setTerm(months[1]!, s)
   const who = /\bfor\s+([^,\d]+(?:,\s*(?:and\s+)?[^,\d]+)*)/i.exec(text)?.[1]?.replace(/,?\s+(?:for|at|in|on|starting|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]months?)\b.*$/i, '').replace(/[,\s]+$/, '')
   if (who) { const n = readNames(who); if (!nameProblem(n)) setNames(s, n) }
 }
@@ -423,8 +568,7 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   }
   if (s.stage === 'start') {
     const packet = readPacket(text)
-    if (!packet) return { message: /^(hi|hello|hey|)[.!]?$/i.test(text) ? OPENING : `${OPENING} I can do a BUYER AGENCY or a LISTING.` }
-    if (!STEPS[packet]) return { message: "Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING." }
+    if (!packet) return { message: /^(hi|hello|hey|)[.!]?$/i.test(text) ? OPENING : `${OPENING} ${CHOICES}` }
     begin(s, packet)
     open(s, text)
     s.stage = 'asking'
@@ -460,12 +604,15 @@ export interface Reading {
   later?: string[]; lookup?: boolean
 }
 
-const OPTIONAL = ['priceRange', 'generalLocation', 'extraTerm1']
+/** Left blank without asking once the agent has sent a full message. */
+const OPTIONAL = ['priceRange', 'generalLocation', 'extraTerm1', 'lender', 'listingContact']
+/** Free wording, where a remark could be mistaken for the answer. */
+const WORDED = ['names', 'fees', 'sellerNames', 'closingAttorney', 'escrowAgent', 'listingAgentName', 'listingBrokerage', 'deedNames', ...OPTIONAL]
 const plain = (t: string) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim()
 export const stepIds = (packet: string) => STEPS[packet]!.map(x => x.id)
 export const currentQuestion = (s: Session) => (s.stage === 'asking' ? nextStep(s)?.ask(s) : undefined)
 /** Questions whose answers have a fixed shape, so a short reply can be read without the model. */
-export const isPlainStep = (s: Session) => { const x = s.stage === 'asking' ? nextStep(s) : undefined; return !!x && x.id !== 'names' && x.id !== 'fees' && !OPTIONAL.includes(x.id) && !(x.id === 'address' && gap(s) !== 'zip') }
+export const isPlainStep = (s: Session) => { const x = s.stage === 'asking' ? nextStep(s) : undefined; return !!x && !WORDED.includes(x.id) && !(x.id === 'address' && gap(s) !== 'zip') }
 export const recorded = (s: Session) => (s.facts.packet ? live(s).filter(x => x.done(s) || (x.id === 'address' && s.facts.property)).map(x => `${x.id}: ${x.show(s)}`) : [])
 export const missing = (s: Session) => (s.facts.packet ? live(s).filter(x => !x.done(s)).map(x => `${x.id}: ${x.ask(s).split('\n')[0]}`) : [])
 
@@ -485,7 +632,6 @@ export function applyReading(s: Session, incoming: string, reading: Reading): { 
   let used = 0
   if (s.stage === 'start') {
     if (!reading.packet) return { used, head: [] }
-    if (!STEPS[reading.packet]) return { used, head: ["Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING."] }
     begin(s, reading.packet)
     s.stage = 'asking'
     used++
@@ -561,7 +707,7 @@ export function whatsNext(s: Session, tenant: Tenant, list = true): string {
     const i = Number(/^contact(\d)$/.exec(x.id)?.[1])
     if (i) { const role = clientRoles(s)[i - 1]!; return s.choices?.[role] ? `Which ${s.facts.signers[role]!.name}` : x.ask(s).replace(/\?$/, '') }
     const part = x.id === 'address' ? gap(s) : undefined
-    return part && part !== 'address' ? { city: 'City', zip: 'ZIP code', county: 'County' }[part] : x.label
+    return part && part !== 'address' ? { city: 'City', zip: 'ZIP code', county: 'County' }[part] : `${x.label}${x.optional ? ' (or skip)' : ''}`
   })
   return `Still need:\n${need.map(n => `- ${n}`).join('\n')}\nSend them all together, or one at a time.\nFirst: ${first}`
 }

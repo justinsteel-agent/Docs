@@ -1,6 +1,6 @@
 {
   "id": "buyer-offer",
-  "version": 1,
+  "version": 2,
   "name": "Buyer Offer",
   "state": "SC",
   "needsProperty": true,
@@ -10,56 +10,54 @@
       "key": "purchase-contract",
       "form": "SCR 310",
       "title": "Contract to Buy and Sell Real Estate (Residential)",
-      "edition": "current in Form Library"
+      "edition": "5/26"
     },
     {
       "key": "buyer-agency",
       "form": "SCR 130",
       "title": "Exclusive Right to Buy Buyer Agency Contract",
-      "edition": "current in Form Library"
+      "edition": "6/26"
     },
     {
       "key": "agency-disclosure",
       "form": "SCR 110",
       "title": "SC Disclosure of Real Estate Brokerage Relationships",
-      "edition": "current in Form Library"
+      "edition": "12/24"
     },
     {
       "key": "wire-fraud",
       "form": "SCR 610",
       "title": "Wire Fraud Warning",
-      "edition": "current in Form Library"
-    },
+      "edition": "6/26"
+    }
+  ],
+  "addOns": [
     {
-      "key": "lead-paint-offer",
-      "form": "SCR 315",
-      "title": "Lead-Based Paint Disclosure",
-      "edition": "current in Form Library",
+      "packet": "offer-lead-paint",
       "when": "yearBuilt<1978"
     }
   ],
-  "addOns": [],
   "roles": [
+    {
+      "key": "buyersAgent",
+      "label": "Buyer's Agent",
+      "kind": "agent",
+      "routingOrder": 1,
+      "required": true
+    },
     {
       "key": "buyer1",
       "label": "Buyer 1",
       "kind": "client",
-      "routingOrder": 1,
+      "routingOrder": 2,
       "required": true
     },
     {
       "key": "buyer2",
       "label": "Buyer 2",
       "kind": "client",
-      "routingOrder": 1,
-      "required": false
-    },
-    {
-      "key": "buyersAgent",
-      "label": "Buyer's Agent",
-      "kind": "agent",
       "routingOrder": 2,
-      "required": true
+      "required": false
     }
   ],
   "fields": [
@@ -72,38 +70,202 @@
       ],
       "type": "text",
       "source": "computed:clientNames",
-      "required": true
+      "required": true,
+      "fits": 36
     },
     {
-      "key": "buyerEmail",
-      "label": "Buyer 1 email",
-      "documents": [
-        "purchase-contract",
-        "buyer-agency"
-      ],
-      "type": "text",
-      "source": "crm:email",
-      "required": true
-    },
-    {
-      "key": "buyerPhone",
-      "label": "Buyer 1 phone",
-      "documents": [
-        "buyer-agency"
-      ],
-      "type": "text",
-      "source": "crm:phone",
-      "required": true
-    },
-    {
-      "key": "propertyStreet",
-      "label": "Property street, with unit",
+      "key": "sellerNames",
+      "label": "Seller names",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "property:street",
+      "source": "intake:sellerNames",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it.",
+      "fits": 85
+    },
+    {
+      "key": "closingAttorney",
+      "label": "Closing attorney",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:closingAttorney",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it.",
+      "fits": 55
+    },
+    {
+      "key": "buyerIsClient",
+      "label": "Buyer receives client service",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "fixed:X",
       "required": true
+    },
+    {
+      "key": "price",
+      "label": "Purchase price",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "money",
+      "source": "intake:price",
+      "required": true
+    },
+    {
+      "key": "paymentType",
+      "label": "Cash or financed",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:paymentType",
+      "required": true,
+      "options": [
+        "cash",
+        "financed",
+        "both"
+      ]
+    },
+    {
+      "key": "payFinanced",
+      "label": "Paid by finance",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:paymentType=financed",
+      "required": false
+    },
+    {
+      "key": "payBoth",
+      "label": "Paid by finance and cash",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:paymentType=both",
+      "required": false
+    },
+    {
+      "key": "payCash",
+      "label": "Paid by cash",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:paymentType=cash",
+      "required": false
+    },
+    {
+      "key": "proofOfFunds",
+      "label": "Proof of funds",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:proofOfFunds",
+      "required": false,
+      "options": [
+        "attached",
+        "date"
+      ],
+      "when": "paymentType!=financed",
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "fundsAttached",
+      "label": "Proof of funds attached",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:proofOfFunds=attached",
+      "required": false
+    },
+    {
+      "key": "fundsByDate",
+      "label": "Proof of funds by date",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:proofOfFunds=date",
+      "required": false
+    },
+    {
+      "key": "proofOfFundsDate",
+      "label": "Proof of funds date",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "date",
+      "source": "intake:proofOfFundsDate",
+      "required": true,
+      "when": "proofOfFunds=date"
+    },
+    {
+      "key": "saleContingent",
+      "label": "Contingent on the sale of the buyer's property",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:saleContingent",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "saleContingentYes",
+      "label": "Sale contingency: is",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:saleContingent=yes",
+      "required": false
+    },
+    {
+      "key": "saleContingentNo",
+      "label": "Sale contingency: is not",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:saleContingent=no",
+      "required": false
+    },
+    {
+      "key": "saleFormNotAttached",
+      "label": "SCR 504 is not attached",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:saleContingent=no",
+      "required": false
+    },
+    {
+      "key": "propertyStreet",
+      "label": "Property street",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "property:streetOnly",
+      "required": true
+    },
+    {
+      "key": "propertyUnit",
+      "label": "Unit",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "property:unit",
+      "required": false
     },
     {
       "key": "propertyCity",
@@ -136,43 +298,19 @@
       "required": true
     },
     {
-      "key": "price",
-      "label": "Contract price",
+      "key": "taxMap",
+      "label": "Tax map number",
       "documents": [
         "purchase-contract"
       ],
-      "type": "money",
-      "source": "intake:price",
-      "required": true
-    },
-    {
-      "key": "paymentType",
-      "label": "Cash or financed",
-      "documents": [
-        "purchase-contract"
-      ],
-      "type": "choice",
-      "source": "intake:paymentType",
-      "required": true,
-      "options": [
-        "cash",
-        "financed"
-      ]
-    },
-    {
-      "key": "proofOfFundsDate",
-      "label": "Proof of funds due (cash)",
-      "documents": [
-        "purchase-contract"
-      ],
-      "type": "date",
-      "source": "intake:proofOfFundsDate",
+      "type": "text",
+      "source": "property:taxMap",
       "required": false,
-      "decision": "Cash offers only. Ask; the older skill defaulted to 2 days out."
+      "decision": "Filled from the property record once confirmed; blank is allowed."
     },
     {
       "key": "closingDate",
-      "label": "Closing date (weekday)",
+      "label": "Closing date",
       "documents": [
         "purchase-contract"
       ],
@@ -183,20 +321,299 @@
     },
     {
       "key": "deedNames",
-      "label": "Deed in the name of",
+      "label": "Names on the deed",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
       "source": "computed:deedNames",
-      "required": true
+      "required": true,
+      "fits": 46,
+      "decision": "The buyers' names unless the agent says otherwise."
+    },
+    {
+      "key": "earnestMoney",
+      "label": "Earnest money",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "money",
+      "source": "intake:earnestMoney",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "earnestLater",
+      "label": "Earnest money paid later",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "money",
+      "source": "computed:earnestLater",
+      "required": false
+    },
+    {
+      "key": "earnestDate",
+      "label": "Earnest money due",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "date",
+      "source": "intake:earnestDate",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "escrowAgent",
+      "label": "Earnest money held by",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:escrowAgent",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it.",
+      "fits": 50
+    },
+    {
+      "key": "sellerPaidCosts",
+      "label": "Seller pays toward buyer's costs",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:sellerPaidCosts",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "loanContingent",
+      "label": "Contingent on financing",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:loanContingent",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "decision": "A cash offer is not contingent on financing."
+    },
+    {
+      "key": "loanContingentYes",
+      "label": "Financing contingency: is",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanContingent=yes",
+      "required": false
+    },
+    {
+      "key": "loanContingentNo",
+      "label": "Financing contingency: is not",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanContingent=no",
+      "required": false
+    },
+    {
+      "key": "loanTerm",
+      "label": "Loan length",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:loanTerm",
+      "required": true,
+      "options": [
+        "30",
+        "15",
+        "other"
+      ],
+      "when": "paymentType!=cash"
+    },
+    {
+      "key": "loan30",
+      "label": "30 year",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanTerm=30",
+      "required": false
+    },
+    {
+      "key": "loan15",
+      "label": "15 year",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanTerm=15",
+      "required": false
+    },
+    {
+      "key": "loanOther",
+      "label": "Other length",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanTerm=other",
+      "required": false
+    },
+    {
+      "key": "loanTermOther",
+      "label": "Other loan length",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:loanTermOther",
+      "required": true,
+      "when": "loanTerm=other"
+    },
+    {
+      "key": "loanMaxPct",
+      "label": "Largest loan, % of price",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:loanMaxPct",
+      "required": false,
+      "when": "paymentType!=cash",
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "loanApplyBy",
+      "label": "Apply for the loan by",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "date",
+      "source": "intake:loanApplyBy",
+      "required": false,
+      "when": "paymentType!=cash",
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "loanApprovalBy",
+      "label": "Loan approval letter by",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "date",
+      "source": "intake:loanApprovalBy",
+      "required": false,
+      "when": "paymentType!=cash",
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "lender",
+      "label": "Lender",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:lender",
+      "required": false,
+      "when": "paymentType!=cash",
+      "fits": 38
+    },
+    {
+      "key": "loanType",
+      "label": "Loan type",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:loanType",
+      "required": true,
+      "options": [
+        "conventional",
+        "fha",
+        "va",
+        "seller",
+        "other"
+      ],
+      "when": "paymentType!=cash"
+    },
+    {
+      "key": "loanFha",
+      "label": "FHA",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanType=fha",
+      "required": false
+    },
+    {
+      "key": "loanVa",
+      "label": "VA",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanType=va",
+      "required": false
+    },
+    {
+      "key": "loanConventional",
+      "label": "Conventional",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanType=conventional",
+      "required": false
+    },
+    {
+      "key": "loanSeller",
+      "label": "Seller financing",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanType=seller",
+      "required": false
+    },
+    {
+      "key": "loanTypeOther",
+      "label": "Other loan type",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:loanType=other",
+      "required": false
+    },
+    {
+      "key": "dueDiligenceDeadline",
+      "label": "Due diligence deadline",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "date",
+      "source": "intake:dueDiligenceDeadline",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it."
+    },
+    {
+      "key": "terminationFee",
+      "label": "Termination fee",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:terminationFee",
+      "required": false,
+      "decision": "Asked once; left blank if the agent does not have it."
     },
     {
       "key": "appraisalContingent",
       "label": "Contingent on appraised value",
-      "documents": [
-        "purchase-contract"
-      ],
+      "documents": [],
       "type": "choice",
       "source": "intake:appraisalContingent",
       "required": true,
@@ -206,59 +623,138 @@
       ]
     },
     {
-      "key": "saleContingent",
-      "label": "Contingent on sale of buyer's property",
+      "key": "appraisalYes",
+      "label": "Appraisal contingency: is",
       "documents": [
         "purchase-contract"
       ],
+      "type": "text",
+      "source": "mark:appraisalContingent=yes",
+      "required": false
+    },
+    {
+      "key": "appraisalNo",
+      "label": "Appraisal contingency: is not",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "mark:appraisalContingent=no",
+      "required": false
+    },
+    {
+      "key": "leadPaintAttached",
+      "label": "Lead paint disclosure attached",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "computed:leadPaintMark",
+      "required": false
+    },
+    {
+      "key": "wireFraudAttached",
+      "label": "Wire fraud warning attached",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "fixed:X",
+      "required": true
+    },
+    {
+      "key": "buyer1Email",
+      "label": "Buyer 1 email",
+      "documents": [
+        "purchase-contract",
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client1:email",
+      "required": true,
+      "fits": 25
+    },
+    {
+      "key": "buyer1Phone",
+      "label": "Buyer 1 phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client1:phone",
+      "required": true
+    },
+    {
+      "key": "buyer2Email",
+      "label": "Buyer 2 email",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client2:email",
+      "required": false,
+      "fits": 25
+    },
+    {
+      "key": "buyer2Phone",
+      "label": "Buyer 2 phone",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "client2:phone",
+      "required": false
+    },
+    {
+      "key": "offerExpiresTime",
+      "label": "Offer expires, time",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "intake:offerExpiresTime",
+      "required": true
+    },
+    {
+      "key": "offerExpiresHalf",
+      "label": "Offer expires, AM or PM",
+      "documents": [],
       "type": "choice",
-      "source": "intake:saleContingent",
+      "source": "intake:offerExpiresHalf",
       "required": true,
       "options": [
-        "yes",
-        "no"
+        "AM",
+        "PM"
       ]
     },
     {
-      "key": "offerExpires",
-      "label": "Offer expires, date and time",
+      "key": "offerExpiresAm",
+      "label": "Offer expires: AM",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "intake:offerExpires",
-      "required": true
+      "source": "mark:offerExpiresHalf=AM",
+      "required": false
     },
     {
-      "key": "listingAgentName",
-      "label": "Listing agent name",
+      "key": "offerExpiresPm",
+      "label": "Offer expires: PM",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "intake:listingAgentName",
-      "required": true
+      "source": "mark:offerExpiresHalf=PM",
+      "required": false
     },
     {
-      "key": "listingBrokerage",
-      "label": "Listing brokerage",
+      "key": "offerExpiresDate",
+      "label": "Offer expires, date",
       "documents": [
         "purchase-contract"
       ],
-      "type": "text",
-      "source": "intake:listingBrokerage",
-      "required": true
-    },
-    {
-      "key": "brokerageName",
-      "label": "Buyer's brokerage firm name",
-      "documents": [
-        "purchase-contract",
-        "buyer-agency",
-        "agency-disclosure"
-      ],
-      "type": "text",
-      "source": "tenant:brokerageName",
+      "type": "date",
+      "source": "intake:offerExpiresDate",
       "required": true
     },
     {
@@ -286,68 +782,168 @@
       "key": "agentEmail",
       "label": "Buyer's agent email",
       "documents": [
-        "purchase-contract",
-        "buyer-agency"
+        "purchase-contract"
       ],
       "type": "text",
       "source": "agent:email",
       "required": true
     },
     {
-      "key": "earnestMoney",
-      "label": "Earnest money",
+      "key": "listingBrokerage",
+      "label": "Listing brokerage",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "intake:earnestMoney",
-      "required": false,
-      "decision": "Ask once; leave blank and warn if the agent does not have it."
+      "source": "intake:listingBrokerage",
+      "required": true,
+      "fits": 52
     },
     {
-      "key": "dueDiligenceDeadline",
-      "label": "Due diligence deadline",
+      "key": "listingAgentName",
+      "label": "Listing agent name",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "intake:dueDiligenceDeadline",
-      "required": false,
-      "decision": "Ask once; leave blank and warn if the agent does not have it."
+      "source": "intake:listingAgentName",
+      "required": true
     },
     {
-      "key": "closingAttorney",
-      "label": "Closing attorney",
+      "key": "listingAgentEmail",
+      "label": "Listing agent email",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "intake:closingAttorney",
-      "required": false,
-      "decision": "Ask once; leave blank and warn if the agent does not have it."
+      "source": "intake:listingAgentEmail",
+      "required": false
     },
     {
-      "key": "sellerNames",
-      "label": "Seller names",
+      "key": "listingAgentPhone",
+      "label": "Listing agent phone",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "intake:sellerNames",
-      "required": false,
-      "decision": "Ask once; leave blank and warn if the agent does not have it."
+      "source": "intake:listingAgentPhone",
+      "required": false
     },
     {
-      "key": "taxMap",
-      "label": "Tax map number",
+      "key": "brokerageName",
+      "label": "Buyer's brokerage firm name",
+      "documents": [
+        "purchase-contract",
+        "buyer-agency",
+        "agency-disclosure"
+      ],
+      "type": "text",
+      "source": "tenant:brokerageName",
+      "required": true
+    },
+    {
+      "key": "buyersAgentOnly",
+      "label": "Represents the buyer only",
       "documents": [
         "purchase-contract"
       ],
       "type": "text",
-      "source": "property:taxMap",
-      "required": false,
-      "decision": "Fill from the property record once confirmed; blank is allowed."
+      "source": "fixed:X",
+      "required": true
+    },
+    {
+      "key": "brokerInCharge",
+      "label": "Broker-in-charge",
+      "documents": [
+        "purchase-contract"
+      ],
+      "type": "text",
+      "source": "tenant:brokerInCharge",
+      "required": true
+    },
+    {
+      "key": "typeResidential",
+      "label": "Property type: residential",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "fixed:X",
+      "required": true
+    },
+    {
+      "key": "endDate",
+      "label": "Buyer agency end date",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "date",
+      "source": "computed:buyerEndDate",
+      "required": true
+    },
+    {
+      "key": "buyerBrokerFeePct",
+      "label": "Buyer's broker fee %",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "percent",
+      "source": "intake:buyerBrokerFeePct",
+      "required": true
+    },
+    {
+      "key": "sellerMayPay",
+      "label": "May Broker ask the seller to pay the fee",
+      "documents": [],
+      "type": "choice",
+      "source": "intake:sellerMayPay",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "sellerMayPayYes",
+      "label": "Seller may pay: does",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:sellerMayPay=yes",
+      "required": false
+    },
+    {
+      "key": "sellerMayPayNo",
+      "label": "Seller may pay: does not",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "text",
+      "source": "mark:sellerMayPay=no",
+      "required": false
+    },
+    {
+      "key": "protectionDays",
+      "label": "Protection period, days",
+      "documents": [
+        "buyer-agency"
+      ],
+      "type": "integer",
+      "source": "intake:protectionDays",
+      "required": true
     }
   ],
-  "standing": []
+  "standing": [
+    {
+      "key": "dualAgency",
+      "label": "Dual agency may be considered",
+      "by": "client"
+    },
+    {
+      "key": "designatedAgency",
+      "label": "Designated agency may be considered",
+      "by": "client"
+    }
+  ]
 }

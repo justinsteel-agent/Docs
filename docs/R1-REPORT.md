@@ -1,13 +1,13 @@
 # Release 1 report: December 31, 2026
 
-**Release 1 is not finished. Listing, listing + lead paint and buyer agency each make a correct draft in the live DocuSign account. Buyer offer does not, and the app refuses to draft it.**
+**All four packets (listing, listing + lead paint, buyer agency, buyer offer) make a correct draft in the live DocuSign account. Release 1 still needs DocuSign go-live approval and Justin's layout check.**
 
 | Packet | Status | What is left |
 |---|---|---|
 | Listing | Works | Nothing |
 | Listing, built before 1978 | Works, tested live | Nothing |
 | Buyer agency | Works, tested live | Look over one draft in DocuSign before first real use; replace the preprinted forms later |
-| Buyer offer | Blocked | Needs a blank SCR 310 from the Form Library, then the TSG - Buyer Offer template |
+| Buyer offer | Ready | TSG - Buyer Offer, plus TSG - Buyer Offer Lead Paint when built before 1978 |
 
 ## What was tested
 One invented listing (one seller, built 1965) was drafted in the live account, filled, read back and checked. It has six documents in order, one recipient per person, and every value matched. It was not sent. Two sellers and non-default fees passed in automated tests using the real template's fields, but were not filled live.
@@ -83,7 +83,7 @@ Built: on approval the app creates the draft, removes unused signer slots, fills
 ## Text chat proof of concept (December 31, 2026)
 The conversation is built for buyer agency and listing: one line or the whole deal in, questions only for what is missing, a summary, and approval only on YES. It is tested with made-up clients. It is not connected to a phone number or to DocuSign.
 
-- Not handled by text: flat broker fees, an administrative fee as the only fee, more than two clients, buyer offers.
+- Not handled by text: flat broker fees, an administrative fee as the only fee, more than two clients.
 - Before connecting a number: allow only Justin's cell, verify that each message really came from the phone provider, and confirm the white-label provider can forward incoming texts to the app.
 
 ### How the conversation works (rebuilt December 31, 2026)
@@ -148,6 +148,11 @@ Found with it, and fixed in the live DocuSign templates on Dec 31, 2026 with Jus
 Justin changed the "no template for offers" rule. The app will use one "TSG - Buyer Offer" template.
 
 - Why: DocuSign's published eSignature specification has no Form Library calls. DocuSign Rooms does, but it is a separate product and connection; whether this account has it is not confirmed.
-- The risk is a stale form. The app refuses to draft an offer unless a person confirmed the form editions in the last 30 days. Built and tested; it takes effect when the template is ready.
+- The risk is a stale form. The app refuses to draft an offer unless a person confirmed the form editions in the last 30 days. In effect now. The current confirmation is dated December 31, 2026.
 - Forms: 310, 130, 110, 610, and 315 when built before 1978. All but 310 are already in the other templates.
 - Waiting on: a blank 310, saved as a draft in DocuSign.
+- **Live proof, December 31, 2026.** One invented financed offer (two buyers, built 1965) was drafted, filled, read back and checked: five forms, three signers, 61 values, no problems. It was not sent. Cash offers were tested on the saved copy of that draft.
+- The first live draft failed the check because DocuSign had not kept the fields on the lead paint template. They were added again, read back, and the second draft passed.
+- **Open: box height.** Signature and initial boxes on the 310 sit about 20 points lower against the line than on the 130, 110, 610 and 315. The 310 uses the SCAR library's positions; the others match Justin's existing templates. He compares 310 page 9 with 130 page 4 in DocuSign, and the wrong set gets moved.
+- Left for the agent to tick when signing first: HOA fees and assessments, CL-100, property condition disclosure, escrow interest, and the FHA/VA addendum.
+- Sellers are not signers. Their side comes back through the listing agent.

@@ -3,6 +3,7 @@
   "team": "The Steel Group",
   "settings": {
     "brokerageName": "Keller Williams Pawleys Island",
+    "brokerInCharge": "Jim Adams",
     "mlsName": "CCAR MLS",
     "listing": {
       "protectionDays": 90,
@@ -236,8 +237,162 @@
         }
       },
       "buyer-offer": {
-        "status": "blocked",
-        "blockedReason": "The TSG - Buyer Offer template is not built yet. Offers are still drafted with the write-buyer-offer skill."
+        "templateId": "883d057d-a54d-452e-ac77-a706b75e5ffd",
+        "status": "ready",
+        "printedAgent": "Justin Steel",
+        "editionsConfirmed": "2026-12-31",
+        "documents": {
+          "purchase-contract": "SCR 310 Contract to Buy and Sell Residential - 5_26.pdf",
+          "buyer-agency": "Exclusive Right to Buy Buyer Agency Contract - 6_26.pdf",
+          "agency-disclosure": "SC Disclosure of RE Brokerage Relationships - 12_24.pdf",
+          "wire-fraud": "Wire_Fraud_Warning___6_26.pdf"
+        },
+        "roles": {
+          "buyersAgent": {
+            "roleName": "Buyer's Agent",
+            "recipientId": "1"
+          },
+          "buyer1": {
+            "roleName": "Buyer 1",
+            "recipientId": "2"
+          },
+          "buyer2": {
+            "roleName": "Buyer 2",
+            "recipientId": "3"
+          }
+        },
+        "fieldRole": "buyersAgent",
+        "fields": {
+          "buyerNames": "Buyer Names",
+          "sellerNames": "Seller Names",
+          "closingAttorney": "Closing Attorney",
+          "buyerIsClient": "Buyer Is Client X",
+          "price": "Price",
+          "payFinanced": "Pay Financed X",
+          "payBoth": "Pay Both X",
+          "payCash": "Pay Cash X",
+          "fundsAttached": "Funds Attached X",
+          "fundsByDate": "Funds By Date X",
+          "proofOfFundsDate": "Funds By Date",
+          "saleContingentYes": "Sale Contingent X",
+          "saleContingentNo": "Sale Not Contingent X",
+          "saleFormNotAttached": "SCR504 Not Attached X",
+          "propertyStreet": "Property Street",
+          "propertyUnit": "Property Unit",
+          "propertyCity": "Property City",
+          "propertyZip": "Property ZIP",
+          "propertyCounty": "Property County",
+          "taxMap": "Tax Map",
+          "closingDate": "Closing Date",
+          "deedNames": "Deed Names",
+          "earnestMoney": "Earnest Total",
+          "earnestLater": "Earnest Later",
+          "earnestDate": "Earnest Date",
+          "escrowAgent": "Escrow Agent",
+          "sellerPaidCosts": "Seller Paid Costs",
+          "loanContingentYes": "Loan Contingent X",
+          "loanContingentNo": "Loan Not Contingent X",
+          "loan30": "Loan 30 Year X",
+          "loan15": "Loan 15 Year X",
+          "loanOther": "Loan Other X",
+          "loanTermOther": "Loan Other Term",
+          "loanMaxPct": "Loan Max Pct",
+          "loanApplyBy": "Loan Apply By",
+          "loanApprovalBy": "Loan Approval By",
+          "lender": "Lender",
+          "loanFha": "Loan FHA X",
+          "loanVa": "Loan VA X",
+          "loanConventional": "Loan Conventional X",
+          "loanSeller": "Loan Seller X",
+          "loanTypeOther": "Loan Other Type X",
+          "dueDiligenceDeadline": "Due Diligence Deadline",
+          "terminationFee": "Termination Fee",
+          "appraisalYes": "Appraisal Contingent X",
+          "appraisalNo": "Appraisal Not Contingent X",
+          "leadPaintAttached": "Lead Paint Attached X",
+          "wireFraudAttached": "Wire Fraud Attached X",
+          "buyer1Email": "Buyer 1 Email",
+          "buyer1Phone": "Buyer 1 Phone",
+          "buyer2Email": "Buyer 2 Email",
+          "buyer2Phone": "Buyer 2 Phone",
+          "offerExpiresTime": "Offer Expires Time",
+          "offerExpiresAm": "Offer Expires AM X",
+          "offerExpiresPm": "Offer Expires PM X",
+          "offerExpiresDate": "Offer Expires Date",
+          "agentName": "Agent Name",
+          "agentPhone": "Agent Phone",
+          "agentEmail": "Agent Email",
+          "listingBrokerage": "Listing Firm",
+          "listingAgentName": "Listing Agent Name",
+          "listingAgentEmail": "Listing Agent Email",
+          "listingAgentPhone": "Listing Agent Phone",
+          "brokerageName": "Brokerage Firm",
+          "buyersAgentOnly": "Buyer's Agent Only X",
+          "brokerInCharge": "Broker In Charge",
+          "typeResidential": "Type Residential X",
+          "endDate": "End Date",
+          "buyerBrokerFeePct": "Broker Fee Pct",
+          "sellerMayPayYes": "Seller May Pay X",
+          "sellerMayPayNo": "Seller May Not Pay X",
+          "protectionDays": "Protection Days"
+        },
+        "standing": {
+          "dualAgency": "Dual Agency may be considered",
+          "designatedAgency": "Designated Agency may be considered"
+        },
+        "signatures": {
+          "purchase-contract": [
+            "buyer1",
+            "buyer2"
+          ],
+          "buyer-agency": [
+            "buyersAgent",
+            "buyer1",
+            "buyer2"
+          ],
+          "agency-disclosure": [
+            "buyersAgent",
+            "buyer1",
+            "buyer2"
+          ],
+          "wire-fraud": [
+            "buyer1",
+            "buyer2"
+          ]
+        }
+      },
+      "offer-lead-paint": {
+        "templateId": "0e5b2719-836a-466e-bf9c-d1acbda334a2",
+        "status": "ready",
+        "documents": {
+          "lead-paint-offer": "Lead-Based Paint Addendum for Agreement - 7_24.pdf"
+        },
+        "roles": {
+          "buyersAgent": {
+            "roleName": "Buyer's Agent",
+            "recipientId": "1"
+          },
+          "buyer1": {
+            "roleName": "Buyer 1",
+            "recipientId": "2"
+          },
+          "buyer2": {
+            "roleName": "Buyer 2",
+            "recipientId": "3"
+          }
+        },
+        "fieldRole": "buyersAgent",
+        "fields": {
+          "propertyFull": "Property Full Address"
+        },
+        "standing": {},
+        "signatures": {
+          "lead-paint-offer": [
+            "buyersAgent",
+            "buyer1",
+            "buyer2"
+          ]
+        }
       }
     }
   }

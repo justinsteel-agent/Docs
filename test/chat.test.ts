@@ -124,7 +124,6 @@ test('business rules stop the conversation where the problem is', () => {
   const t = start()
   say(t, ...seller.slice(0, -1))
   assert.match(say(t, 'Sold as NC').message, /New Construction/)
-  assert.match(say(start(), 'write an offer').message, /aren't ready/)
 })
 
 test('start over clears the deal', () => {
@@ -148,4 +147,55 @@ test('opening messages in different wording', () => {
   assert.deepEqual(first("Buyer's agreement, 3 months, for Pat Jones"), ['buyer-agency', 'Pat Jones', 3])
   assert.deepEqual(first('New listing for Pat Jones at 100 Main St'), ['listing', 'Pat Jones', undefined])
   assert.deepEqual(first('Listing'), ['listing', undefined, undefined])
+})
+
+const cashOffer = 'Offer for Pat Test'
+
+/** Answers each question by what it asks, so the test follows the chat rather than a fixed order. */
+function answerOffer(s: Session, first: string, extra: [RegExp, string][] = []) {
+  const answers: [RegExp, string][] = [...extra,
+    [/Email and cell for/, 'pat@example.com 843-555-0101'], [/address/i, '100 Test St, Pawleys Island SC 29585'], [/county/i, 'Georgetown'], [/tax map/i, 'skip'], [/year/i, '1990'],
+    [/Offer price/, '425k'], [/How are they paying/, 'cash'], [/proof of funds/i, 'skip'], [/appraised value/, 'no'], [/buyer's own property/, 'no'], [/closing date/i, '2/12/2027'],
+    [/expire/i, 'Jan 5 at 5pm'], [/earnest money|holds/i, 'skip'], [/due diligence/i, 'skip'], [/seller paying/i, 'skip'], [/closing attorney/i, 'skip'],
+    [/Who is the listing agent/, 'Lee Example'], [/What brokerage/, 'Example Realty'], [/listing agent/i, 'skip'], [/Who are the sellers/, 'skip'], [/deed/i, 'same'],
+    [/How long is the buyer agency/, '6'], [/What is your fee/, '3'], [/ask the seller/, 'yes'], [/protection period/i, '90']]
+  let r = say(s, first)
+  const asked = [r.message]
+  while (s.stage !== 'review') {
+    const a = answers.find(([q]) => q.test(r.message.split('\n').filter(l => l.includes('?')).at(-1) ?? r.message))
+    assert.ok(a, `no answer for: ${r.message}`)
+    r = say(s, a![1]); asked.push(r.message)
+    assert.ok(asked.length < 45, `stuck on: ${r.message}`)
+  }
+  return { summary: r.message, asked }
+}
+
+test('cash offer: asked only what applies, skips are allowed, approved plan out', () => {
+  const s = start(), { summary, asked } = answerOffer(s, cashOffer)
+  assert.ok(!asked.slice(0, -1).some(q => /financing|loan|lender/i.test(q.replace(/^\d .*/gm, ''))), 'a cash offer must not ask about a loan')
+  assert.match(summary, /\$425,000/)
+  const plan = say(s, 'yes').approved!
+  assert.deepEqual(plan.packets.map(p => p.id), ['buyer-offer'])
+  assert.equal(hasStop(plan.findings), false)
+  assert.equal(plan.values.closingDate, '02/12/2027')
+  assert.equal(plan.values.offerExpiresDate, '01/05/2027')
+  assert.equal(plan.values.deedNames, 'Pat Test')
+  assert.equal(createDraftRequest(plan, tenant, 'x').status, 'created')
+})
+
+test('financed offer on an older home: loan questions asked and lead paint added', () => {
+  const s = start(), { asked } = answerOffer(s, cashOffer, [[/How long is the loan/, '30'], [/year/i, '1965'], [/How are they paying/, 'financed'], [/contingent on financing/, 'yes'], [/kind of loan/i, 'conventional'], [/Largest loan/, '80'], [/apply for the loan/, '1/8/2027'], [/approval letter/, '1/22/2027'], [/lender/i, 'skip']])
+  assert.ok(asked.some(q => /What kind of loan/.test(q)))
+  const plan = say(s, 'yes').approved!
+  assert.deepEqual(plan.packets.map(p => p.id), ['buyer-offer', 'offer-lead-paint'])
+  assert.equal(plan.values.loanMaxPct, '80')
+})
+
+test('an offer cannot close on a weekend', () => {
+  const s = start(), r = { last: '' }
+  const done = answerOffer(s, cashOffer)
+  say(s, /(\d+)\. Closing date:/.exec(done.summary)![1]!)
+  r.last = say(s, '2/13/2027').message
+  assert.match(r.last, /weekend|weekday|Saturday/i)
+  assert.equal(say(s, 'yes').approved, undefined)
 })

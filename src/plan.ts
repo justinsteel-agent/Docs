@@ -36,6 +36,9 @@ function computed(name: string, facts: Facts, tenant: Tenant, clients: Signer[])
   switch (name) {
     case 'clientNames': return clients.map(s => s.name.trim()).join(' and ')
     case 'deedNames': return intake.deedNames ?? clients.map(s => s.name.trim()).join(' and ')
+    // Assumes the whole deposit comes after the offer, on the date given. With no date only the total is written.
+    case 'earnestLater': return intake.earnestDate ? intake.earnestMoney : undefined
+    case 'leadPaintMark': return property?.yearBuilt !== undefined && property.yearBuilt < 1978 ? 'X' : undefined
     case 'propertyFull': return property && `${streetLine(property)}, ${property.city}, ${property.state} ${property.zip}`
     case 'ownerAddress': return intake.ownerAddress === 'same' ? computed('propertyFull', facts, tenant, clients) : intake.ownerAddress
     // The listing term runs from the MLS go-live date, matching the packet's own term language.
@@ -114,10 +117,10 @@ function checkEditions(packet: PacketDef, tenant: Tenant, today: string): Findin
   return [stop('editions', `The ${packet.name} forms ${confirmed ? `were last checked ${showDate(confirmed)}` : 'have not been checked'}. Confirm in the DocuSign Form Library that they are still the current editions. That is needed every ${packet.editionCheckDays} days.`)]
 }
 
-/** Compares an intake answer with a condition such as "bonus=yes". */
+/** Compares an intake answer with a condition such as "bonus=yes" or "paymentType!=cash". Nothing answered never matches. */
 const answered = (condition: string, intake: Facts['intake']) => {
-  const [key, value] = condition.split('=') as [string, string]
-  return intake[key] === value
+  const [, key, not, value] = /^(\w+)(!?)=(.*)$/.exec(condition) as unknown as [string, string, string, string]
+  return intake[key] !== undefined && (intake[key] === value) !== !!not
 }
 
 export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISOString().slice(0, 10)): Plan {
@@ -145,7 +148,7 @@ export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISO
     let raw: unknown
     if (def.when && !answered(def.when, facts.intake)) {
       const given = facts.intake[path]
-      if (given !== undefined && String(given).trim() !== '') findings.push(stop('contradiction', `${def.label} was given, but it only applies when ${def.when.replace('=', ' is ')}.`))
+      if (given !== undefined && String(given).trim() !== '') findings.push(stop('contradiction', `${def.label} was given, but it only applies when ${def.when.replace('!=', ' is not ').replace('=', ' is ')}.`))
       continue
     }
     if (kind === 'intake') raw = facts.intake[path]
@@ -154,9 +157,10 @@ export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISO
     else if (kind === 'crm' || kind === 'client1') raw = at(clients[0], path)
     else if (kind === 'client2') raw = at(clients[1], path)
     else if (kind === 'mark') raw = answered(path, facts.intake) ? 'X' : undefined
+    else if (kind === 'fixed') raw = path
     else if (kind === 'computed') raw = computed(path, facts, tenant, clients)
     else if (kind === 'property') {
-      raw = path === 'street' ? facts.property && streetLine(facts.property) : at(facts.property, path)
+      raw = path === 'street' ? facts.property && streetLine(facts.property) : at(facts.property, path === 'streetOnly' ? 'street' : path)
       if (path === 'taxMap' && !facts.property?.confirmed.includes('taxMap')) raw = undefined
     } else throw new Error(`Unknown source "${def.source}".`)
 
@@ -187,6 +191,13 @@ export function buildPlan(facts: Facts, tenant: Tenant, today = new Date().toISO
   const mls = parseDate(facts.intake.mlsDate), months = Number(facts.intake.termMonths)
   if (main.id === 'listing' && facts.intake.endDate && mls && months > 0 && end !== showDate(addMonths(mls, months)))
     findings.push(stop('dates', `The end date (${end}) does not match ${months} months from the MLS date (${showDate(addMonths(mls, months))}).`))
+
+  if (main.id === 'buyer-offer') {
+    if (facts.intake.paymentType === 'cash' && facts.intake.loanContingent === 'yes') findings.push(stop('contradiction', 'A cash offer cannot be contingent on financing.'))
+    const closing = String(facts.intake.closingDate ?? '')
+    if (parseDate(closing)) for (const [key, what] of [['offerExpiresDate', 'The offer expires'], ['dueDiligenceDeadline', 'The due diligence deadline is'], ['earnestDate', 'The earnest money is due'], ['loanApplyBy', 'The loan application is due'], ['loanApprovalBy', 'The loan approval letter is due'], ['proofOfFundsDate', 'The proof of funds is due']] as const)
+      if (String(facts.intake[key] ?? '') > closing) findings.push(stop('dates', `${what} after the closing date.`))
+  }
 
   return { packets, roles: main.roles, signers, values, findings, initials: (main.conditionalInitials ?? []).filter(c => answered(c.when, facts.intake)).map(c => c.key) }
 }

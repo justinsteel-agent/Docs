@@ -3,7 +3,7 @@
  * Fixed rules in chat.ts own everything that matters: which facts count, what is still missing, the summary and the YES.
  * If the model is unavailable, the question-by-question chat still works.
  */
-import { applyReading, APPROVE, currentQuestion, isPlainStep, isYes, missing, newSession, ready, recorded, reply, useFound, whatsNext, type Found, type Reading, type Reply, type Session } from './chat.ts'
+import { applyReading, APPROVE, CHOICES, currentQuestion, isPlainStep, isYes, missing, newSession, OPENING, ready, recorded, reply, useFound, whatsNext, type Found, type Reading, type Reply, type Session } from './chat.ts'
 import type { Property, Tenant } from './types.ts'
 
 /** Sends a prompt to the model and returns its JSON answer. */
@@ -17,6 +17,8 @@ const SHARED = {
   contact2: 'Email and/or phone of the second client',
   startDate: 'Day the agreement is signed or starts, as YYYY-MM-DD',
 }
+const PLACE = { address: 'Street, Unit X, City, State ZIP, with commas. Leave out any part not given', city: 'City, if given apart from the address', zip: 'ZIP, if given apart from the address', county: 'County', taxMap: 'Tax map or parcel number', yearBuilt: 'Four-digit year' }
+const BLANK = ' "SKIP" if the agent says to leave it blank'
 export const GUIDE: Record<string, Record<string, string>> = {
   'buyer-agency': {
     ...SHARED,
@@ -34,11 +36,29 @@ export const GUIDE: Record<string, Record<string, string>> = {
   },
   listing: {
     ...SHARED,
-    address: 'Street, Unit X, City, State ZIP, with commas. Leave out any part not given', city: 'City, if given apart from the address', zip: 'ZIP, if given apart from the address', county: 'County', taxMap: 'Tax map or parcel number', yearBuilt: 'Four-digit year',
+    ...PLACE,
     ownerAddress: 'The owner\'s own mailing address, or "SAME" if the agent says it is the property. Never assume it is the same',
     listPrice: 'Dollar amount', mlsDate: 'Day it goes live in the MLS, as YYYY-MM-DD', term: 'Length as "N months"',
     brokerFeePct: 'Listing fee percentage', buyerBrokerPct: "Percentage to the buyer's broker",
     unrepresentedBuyerPct: 'Unrepresented buyer fee: percentage added to the listing fee when the buyer has no agent. If the agent gives a combined total instead, ask what the added percentage is', extraTerm1: 'Other terms to write in',
+  },
+  'buyer-offer': {
+    names: SHARED.names, contact1: SHARED.contact1, contact2: SHARED.contact2,
+    address: PLACE.address, city: PLACE.city, zip: PLACE.zip, county: PLACE.county, taxMap: PLACE.taxMap, yearBuilt: PLACE.yearBuilt,
+    price: 'Offer price in dollars. "Full price" is not a number; ask for it',
+    paymentType: 'Exactly one of: cash, financed, both. "both" only if the agent says part cash and part loan; a down payment on a loan is financed',
+    proofOfFunds: `"attached", or the date it will be delivered as YYYY-MM-DD.${BLANK}`,
+    loanContingent: 'YES or NO: contingent on the buyer getting financing', loanType: 'Exactly one of: conventional, fha, va, seller, other', loanTerm: 'Length of the loan in years, like 30',
+    loanMaxPct: `Largest loan as a percentage of the price, only if the agent gives a loan percentage.${BLANK}`, loanApplyBy: `Date to apply for the loan by, as YYYY-MM-DD.${BLANK}`, loanApprovalBy: `Date the loan approval letter is due, as YYYY-MM-DD.${BLANK}`, lender: 'Lender name',
+    appraisalContingent: 'YES or NO: contingent on the appraised value', saleContingent: "YES or NO: contingent on selling the buyer's own property",
+    closingDate: 'Closing date as YYYY-MM-DD', offerExpires: 'Date and time the offer expires, like "2027-01-06 5:00 PM". Both must be stated',
+    earnestMoney: `Dollar amount.${BLANK}`, earnestDate: `Date the earnest money is due, as YYYY-MM-DD.${BLANK}`, escrowAgent: `Who holds the earnest money.${BLANK}`,
+    dueDiligenceDeadline: `Date due diligence ends, as YYYY-MM-DD.${BLANK}`, terminationFee: `Dollar amount owed if the buyer backs out during due diligence. 0 only if the agent says there is none.${BLANK}`,
+    sellerPaidCosts: `Dollar amount the seller pays toward the buyer's closing costs. 0 only if the agent says none.${BLANK}`, closingAttorney: `Attorney or law firm.${BLANK}`,
+    listingAgentName: "The other side's agent, first and last name", listingBrokerage: "The listing agent's brokerage", listingContact: "Listing agent's email and/or phone",
+    sellerNames: `Sellers' names.${BLANK}`, deedNames: 'Names for the deed, only if the agent says they differ from the buyers',
+    term: 'Length of the buyer agency agreement as "N months", or an end date as YYYY-MM-DD. Not the loan length or the closing date',
+    buyerBrokerFeePct: "The agent's own fee as a percentage", sellerMayPay: 'YES or NO: may the agent ask the seller to pay that fee', protectionDays: 'Buyer agency protection period in days. Not due diligence',
   },
 }
 
@@ -51,7 +71,7 @@ export function readerPrompt(s: Session, message: string, canSearch = false, ten
   const talk = (s.talk ?? []).slice(-30).map(x => `${x.who === 'agent' ? 'Agent' : 'Assistant'}: ${x.text}`).join('\n')
   return `You are the assistant in a chat with a South Carolina real estate agent. Together you gather the facts for one contract packet. Read the agent's newest message with the whole conversation in mind, then do two jobs: pick out facts, and write what you would say back.
 Today is ${day}, ${s.today}.
-What you can do: draft a buyer agency packet or a listing packet. After the agent approves a summary, the app makes a DocuSign draft that the agent reviews and sends. ${canSearch ? "For a listing, the app can look up a property's ZIP, county, year built and tax map number. It reads Horry County's public records directly. Other counties, and year built everywhere, come from a web search." : 'Property lookup is not available right now, so property details have to come from the agent.'} You cannot write purchase offers, contact clients, send anything, open MLS or a CRM, or give legal advice.
+What you can do: draft a buyer agency packet, a listing packet or a buyer offer (the residential purchase contract with its buyer agency, disclosure and wire fraud forms). After the agent approves a summary, the app makes a DocuSign draft that the agent reviews and sends. ${canSearch ? "For a listing or an offer, the app can look up a property's ZIP, county, year built and tax map number. It reads Horry County's public records directly. Other counties, and year built everywhere, come from a web search." : 'Property lookup is not available right now, so property details have to come from the agent.'} You cannot write counteroffers or other addenda, contact clients, send anything, open MLS or a CRM, or give legal advice.
 
 Contract: ${s.facts.packet || 'not chosen yet'}
 Already recorded:
@@ -69,6 +89,7 @@ Job 1, facts. These become legal contract terms, so report only what the agent a
 - When the agent says there are no extra fees, answer NO for bonus, retainer and adminFee. When they mention only some fees, leave the others out.
 - "packet" is buyer-agency (agreement to represent a buyer), listing (agreement to sell for an owner), buyer-offer (offer or purchase contract), or null if nobody has said.
 - "leftover" lists, in a few words each, any contract term in the newest message that has no matching fact above, such as a flat fee. Questions, requests to you and small talk are not contract terms. Use [] if there are none.
+- Dates given as a length of time, such as "close in 30 days", count from today. Work them out only when today is clearly the starting point; otherwise ask.
 - "later" lists the ids of missing facts the agent says they do not have yet or want to come back to.
 - "lookup" is true only when the agent asks you to look up property details.
 
@@ -163,9 +184,9 @@ async function respond(s: Session, text: string, tenant: Tenant, ask?: AskModel,
   // A short, clearly shaped answer to the question just asked needs no model, so it is instant.
   // Words around an email ("they both use ...") can change what it means, so those go to the model.
   const bare = !text.includes('@') || !/[a-z]{3,}/i.test(text.replace(/\S+@\S+/, ''))
-  if (bare && words(text) <= 6 && !text.includes('?') && (s.stage === 'start' ? words(text) <= 3 : question && last.endsWith(question) && isPlainStep(s))) {
+  if (bare && words(text) <= 6 && !text.includes('?') && (s.stage === 'start' ? words(text) <= 3 : question && last.endsWith(question) && (isPlainStep(s) || /^skip[.!]?$/i.test(text)))) {
     const trial = structuredClone(s), r = reply(trial, text, tenant)
-    if (JSON.stringify(trial.facts) !== JSON.stringify(s.facts) || (s.stage === 'start' && words(text) === 1)) { Object.assign(s, trial); return await search(s, tenant, lookUp) ?? r }
+    if (JSON.stringify([trial.facts, trial.settled]) !== JSON.stringify([s.facts, s.settled]) || (s.stage === 'start' && words(text) === 1)) { Object.assign(s, trial); return await search(s, tenant, lookUp) ?? r }
   }
   let reading: Reading | undefined
   try { reading = ask && parseReading(await ask(readerPrompt(s, text, !!lookUp, tenant))) } catch { /* handled below */ }
@@ -175,7 +196,7 @@ async function respond(s: Session, text: string, tenant: Tenant, ask?: AskModel,
   if (s.stage === 'start' && !reading.packet && !reading.reply) return withoutModel(s, text, tenant)
   const { used, head } = applyReading(s, text, reading)
   const said = reading.reply ?? ''
-  if (s.stage === 'start') return { message: said || head.join('\n') || 'What contract are we writing today? I can do a BUYER AGENCY or a LISTING.' }
+  if (s.stage === 'start') return { message: said || head.join('\n') || `${OPENING} ${CHOICES}` }
 
   const results = await search(s, tenant, lookUp, reading.lookup)
   if (results) return { message: [...head, results.message].join('\n') }

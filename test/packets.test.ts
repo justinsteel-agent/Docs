@@ -5,7 +5,7 @@ import { getPacketDefinition, packetIds, steelGroup } from '../src/definitions.t
 import { addMonths, buildPlan, hasStop, parseDate, showDate } from '../src/plan.ts'
 import { checkDraft, createDraftRequest, fillRequests, unusedRecipients, type Draft } from '../src/docusign.ts'
 import type { Facts } from '../src/types.ts'
-import { buyerFacts, listingFacts } from './facts.ts'
+import { buyerFacts, listingFacts, offerFacts } from './facts.ts'
 
 const tenant = steelGroup()
 const fixture = (name: string): Draft => JSON.parse(readFileSync(new URL(`fixtures/${name}.json`, import.meta.url), 'utf8'))
@@ -117,36 +117,57 @@ test('a stop for each business rule', () => {
   }
 })
 
-const offer = (): Facts => ({
-  packet: 'buyer-offer',
-  signers: {
-    buyer1: { name: 'TEST Buyer One', email: 'b1@example.com', phone: '(843) 555-0101' },
-    buyersAgent: { name: 'TEST Buyers Agent', email: 'ba@example.com', phone: '(843) 555-0102' },
-  },
-  property: { ...listingFacts().property! },
-  intake: { price: 250000, paymentType: 'cash', closingDate: '2027-01-15', appraisalContingent: 'no', saleContingent: 'no', offerExpires: '01/06/2027 5:00 PM', listingAgentName: 'TEST Other Agent', listingBrokerage: 'TEST Realty' },
+const offer = (edit: (f: Facts) => void = () => {}) => { const f = offerFacts(); edit(f); return f }
+const today = '2026-12-31'
+const offerRules = (f: Facts) => buildPlan(f, tenant, today).findings.filter(x => x.severity === 'stop').map(x => x.rule)
+
+test('offer, two buyers, pre-1978: real template draft becomes a clean draft', () => {
+  const plan = buildPlan(offer(), tenant, today)
+  assert.deepEqual(plan.findings, [])
+  const raw = fixture('buyer-offer-lead-paint')
+  assert.ok(hasStop(checkDraft(plan, tenant, raw)), 'the untouched template must not pass')
+  for (const { recipientId, tabs } of fillRequests(plan, tenant, raw)) for (const { tabId, value } of tabs.textTabs ?? [])
+    raw.recipients.find(r => r.recipientId === recipientId)!.tabs!.textTabs!.find(t => t.tabId === tabId)!.value = value
+  assert.equal(hasStop(checkDraft(plan, tenant, raw)), false)
+})
+
+test('live proof: the filled offer read back from DocuSign on 2026-12-31 passes', () => {
+  const draft = fixture('buyer-offer-lead-paint-filled')
+  assert.deepEqual(draft.recipients.map(r => r.roleName), ["Buyer's Agent", 'Buyer 1', 'Buyer 2'])
+  const found = checkDraft(buildPlan(offer(), tenant, today), tenant, draft)
+  assert.equal(hasStop(found), false)
+  assert.ok(found.some(f => /Lead paint/.test(f.message)))
 })
 
 test('offer: lead paint form, weekday closing, separate agents', () => {
-  const tenant = steelGroup(), today = '2026-12-31'
-  tenant.docusign.packets['buyer-offer']!.editionsConfirmed = today
-  const rules = (f: Facts) => buildPlan(f, tenant, today).findings.filter(x => x.severity === 'stop').map(x => x.rule)
-  const keys = (f: Facts) => buildPlan(f, tenant).packets[0]!.documents.map(d => d.key)
-  assert.deepEqual(rules(offer()), [])
-  assert.ok(keys(offer()).includes('lead-paint-offer'))
-  const newer = offer(); newer.property!.yearBuilt = 2001
-  assert.ok(!keys(newer).includes('lead-paint-offer'))
-  const sat = offer(); sat.intake.closingDate = '2027-01-16'
-  assert.ok(rules(sat).includes('invalid'))
-  const same = offer(); same.intake.listingAgentName = 'Test Buyers Agent'
-  assert.ok(rules(same).includes('separate-agents'))
+  const packets = (f: Facts) => buildPlan(f, tenant, today).packets.map(p => p.id)
+  assert.deepEqual(packets(offer()), ['buyer-offer', 'offer-lead-paint'])
+  assert.deepEqual(packets(offer(f => { f.property!.yearBuilt = 1978 })), ['buyer-offer'])
+  assert.ok(offerRules(offer(f => { f.intake.closingDate = '2027-02-13' })).includes('invalid'))
+  assert.ok(offerRules(offer(f => { f.intake.listingAgentName = 'Test Buyers Agent' })).includes('separate-agents'))
+})
+
+test('offer: dates after closing are stopped', () => {
+  for (const key of ['offerExpiresDate', 'dueDiligenceDeadline', 'earnestDate', 'loanApprovalBy']) assert.ok(offerRules(offer(f => { f.intake[key] = '2027-02-15' })).includes('dates'), key)
+})
+
+test('a cash offer leaves every loan field and box empty', () => {
+  const cash = offer(f => {
+    f.intake.paymentType = 'cash'
+    for (const k of ['loanContingent', 'loanType', 'loanTerm', 'loanMaxPct', 'loanApplyBy', 'loanApprovalBy', 'lender']) delete f.intake[k]
+    f.intake.loanContingent = 'no' // the chat sets this for cash
+  })
+  assert.deepEqual(offerRules(cash), [])
+  const raw = fixture('buyer-offer-lead-paint'), sent = new Map(fillRequests(buildPlan(cash, tenant, today), tenant, raw).flatMap(r => (r.tabs.textTabs ?? []).map(t => [t.tabId, t.value])))
+  const filled = raw.recipients[0]!.tabs!.textTabs!.filter(t => sent.get(t.tabId)).map(t => t.tabLabel)
+  assert.ok(filled.includes('Pay Cash X'))
+  assert.deepEqual(filled.filter(l => /^(Loan|Lender|Pay Financed)/.test(l) && l !== 'Loan Not Contingent X'), [])
 })
 
 test('packets that are not ready refuse to draft instead of producing a bad one', () => {
-  const t = steelGroup(), m = t.docusign.packets['buyer-offer']!
-  assert.throws(() => createDraftRequest(buildPlan(offer(), t), t, 'x'), /Fix every stop/)
-  m.editionsConfirmed = '2026-12-31'
-  assert.throws(() => createDraftRequest(buildPlan(offer(), t, '2026-12-31'), t, 'x'), /not built yet/)
+  const t = steelGroup()
+  t.docusign.packets['buyer-offer'] = { status: 'blocked', blockedReason: 'The offer template is not built yet.' } as never
+  assert.throws(() => createDraftRequest(buildPlan(offer(), t, today), t, 'x'), /not built yet|Fix every stop/)
 })
 
 const buyer = (edit: (f: Facts) => void = () => {}) => { const f = buyerFacts(); edit(f); return f }
@@ -220,6 +241,7 @@ test('offers need the form editions confirmed in the last 30 days', () => {
   const stops = (confirmed?: string) => {
     const t = steelGroup(), m = t.docusign.packets['buyer-offer']!
     if (confirmed) m.editionsConfirmed = confirmed
+    else delete m.editionsConfirmed
     return buildPlan(f, t, '2026-12-31').findings.filter(x => x.rule === 'editions').map(x => x.severity)
   }
   assert.deepEqual(stops('2026-12-31'), [])
