@@ -37,6 +37,7 @@ function computed(name: string, facts: Facts, tenant: Tenant, clients: Signer[])
     case 'clientNames': return clients.map(s => s.name.trim()).join(' and ')
     case 'deedNames': return intake.deedNames ?? clients.map(s => s.name.trim()).join(' and ')
     case 'propertyFull': return property && `${streetLine(property)}, ${property.city}, ${property.state} ${property.zip}`
+    case 'ownerAddress': return intake.ownerAddress === 'same' ? computed('propertyFull', facts, tenant, clients) : intake.ownerAddress
     // The listing term runs from the MLS go-live date, matching the packet's own term language.
     case 'listingEndDate': return explicitEnd() ?? from('mlsDate')
     case 'buyerEndDate': return explicitEnd() ?? from('startDate')

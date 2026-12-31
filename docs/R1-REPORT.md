@@ -138,6 +138,8 @@ The page created its first live DocuSign draft, a made-up listing at 100 Test St
 - A form whose document name or page count no longer matches its saved picture is not drawn. The page says to check it in DocuSign. When a form edition changes, its pictures must be replaced.
 - The pictures of the blank forms are not in this repository.
 
-Found with it, not yet fixed in the DocuSign templates:
-- Lead Paint: the Property Address line has no field, so it is always blank.
-- Listing agreement, last page: the owner's email, phone and address have no fields.
+Found with it, and fixed in the live DocuSign templates on Dec 31, 2026 with Justin's approval:
+- Lead Paint: the Property Address line had no field. It now fills in.
+- Listing agreement, last page: the email and phone for two owners, and the owner address, had no fields. They now fill in. The chat asks for each seller's cell and the owner's mailing address (SAME for the property, or SKIP).
+- The unrepresented buyer field is now named "Unrepresented Buyer Fee Pct". The chat summary shows the total with the listing fee, because the form adds the two.
+- Checked with one invented two-seller listing with lead paint, left as an unsent draft: the app's requests were relayed to DocuSign by hand, every value read back correctly, and the values were seen on the right lines. The live page itself has not yet made a listing draft with the new fields.

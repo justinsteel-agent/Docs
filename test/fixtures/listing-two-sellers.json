@@ -114,7 +114,7 @@
      },
      {
       "tabId": "aa4f307c-7bfd-4720-9ae2-5daa3893b484",
-      "tabLabel": "Unrepresented Buyer Extra Pct",
+      "tabLabel": "Unrepresented Buyer Fee Pct",
       "documentId": "1",
       "pageNumber": "2",
       "value": "3",
@@ -278,6 +278,46 @@
       "documentId": "3",
       "pageNumber": "1",
       "value": "3",
+      "required": "false"
+     },
+     {
+      "tabId": "added-owner-1",
+      "tabLabel": "Owner 1 Email",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "added-owner-2",
+      "tabLabel": "Owner 1 Phone",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "added-owner-3",
+      "tabLabel": "Owner 2 Email",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "added-owner-4",
+      "tabLabel": "Owner 2 Phone",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
+      "required": "false"
+     },
+     {
+      "tabId": "added-owner-5",
+      "tabLabel": "Owner Address",
+      "documentId": "1",
+      "pageNumber": "7",
+      "value": "",
       "required": "false"
      }
     ],

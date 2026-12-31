@@ -36,6 +36,17 @@
       "required": false
     }
   ],
-  "fields": [],
+  "fields": [
+    {
+      "key": "propertyFull",
+      "label": "Property full address",
+      "documents": [
+        "lead-paint-addendum"
+      ],
+      "type": "text",
+      "source": "computed:propertyFull",
+      "required": true
+    }
+  ],
   "standing": []
 }

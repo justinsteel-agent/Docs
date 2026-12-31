@@ -300,6 +300,31 @@ const address: Step = {
   },
   show: s => { const p = s.facts.property!; return `${p.street}${p.unit ? `, Unit ${p.unit}` : ''}${p.city && `, ${p.city}`}, SC${p.zip && ` ${p.zip}`}${p.county && `, ${p.county} County`}${p.taxMap ? `, tax map ${p.taxMap}` : ''}` },
 }
+/** SAME means the owner gets mail at the property. */
+const ownerAddress: Step = {
+  id: 'ownerAddress', label: "Owner's mailing address", done: s => has('ownerAddress')(s) || s.settled.includes('ownerAddress'),
+  ask: () => "What is the owner's mailing address? Reply SAME if it is the property, or SKIP to leave it blank.",
+  take: (t, s) => {
+    const v = t.trim().replace(/\s+/g, ' ')
+    if (/^skip[.!]?$/i.test(v)) { s.settled.push('ownerAddress'); return undefined }
+    if (/^(the )?same( as (the )?(property|listing)( address)?| address)?[.!]?$/i.test(v)) { s.facts.intake.ownerAddress = 'same'; return undefined }
+    if (!/\d/.test(v) || !/[a-z]{3}/i.test(v) || v.length < 10) return 'Send the full mailing address, or reply SAME or SKIP.'
+    if (v.length > 100) return 'That will not fit on the line. Keep it under 100 characters.'
+    // Spelled out so it is never mistaken for New Construction.
+    s.facts.intake.ownerAddress = v.replace(/\bNC\b/g, 'North Carolina')
+    return undefined
+  },
+  clear: s => { drop('ownerAddress')(s); s.settled = s.settled.filter(x => x !== 'ownerAddress') },
+  show: s => (s.facts.intake.ownerAddress === 'same' ? 'same as the property' : String(s.facts.intake.ownerAddress ?? 'left blank')),
+}
+/** The form adds this fee to the listing fee, so the summary shows the total too. */
+const unrepresented: Step = {
+  ...percent('unrepresentedBuyerPct', 'Unrepresented buyer fee', 'Unrepresented buyer fee? Percentage if the buyer has no agent. The form adds it to the listing fee, so 0 means no added fee.'),
+  show: s => {
+    const fee = Number(s.facts.intake.unrepresentedBuyerPct), listing = s.facts.intake.brokerFeePct
+    return `${fee}%${listing === undefined ? '' : ` (${Number((fee + Number(listing)).toFixed(3))}% total with the listing fee)`}`
+  },
+}
 const yearBuilt: Step = {
   id: 'yearBuilt', label: 'Year built', done: s => !!s.facts.property?.yearBuilt, ask: () => 'What year was it built?',
   clear: s => { delete s.facts.property!.yearBuilt; s.facts.property!.confirmed = s.facts.property!.confirmed.filter(x => x !== 'yearBuilt') },
@@ -333,12 +358,12 @@ const STEPS: Record<string, Step[]> = {
     optional('extraTerm1', 'Contingencies', 'Any contingencies to write in?', 85),
   ],
   listing: [
-    names('Sellers'), contact(0, false), contact(1, false), address, yearBuilt, listPrice,
+    names('Sellers'), contact(0, true), contact(1, true), address, ownerAddress, yearBuilt, listPrice,
     day('startDate', 'Start date', 'What day does the listing agreement start? TODAY or a date.'),
     day('mlsDate', 'MLS date', 'What day does it go live in the MLS?'), term,
     percent('brokerFeePct', 'Listing fee', 'Listing fee, as a percentage?'),
     percent('buyerBrokerPct', "Buyer's broker fee", "Percentage to the buyer's broker?"),
-    percent('unrepresentedBuyerPct', 'Unrepresented buyer fee', 'Unrepresented buyer fee? Percentage if the buyer has no agent.'),
+    unrepresented,
     optional('extraTerm1', 'Other terms', 'Any other terms to write in?', 85),
   ],
 }

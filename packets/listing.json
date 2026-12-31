@@ -307,6 +307,59 @@
       "decision": "Only when the agent asks for an extra term."
     },
     {
+      "key": "owner1Email",
+      "label": "Owner 1 email",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "client1:email",
+      "required": true,
+      "fits": 25
+    },
+    {
+      "key": "owner1Phone",
+      "label": "Owner 1 phone",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "client1:phone",
+      "required": true
+    },
+    {
+      "key": "owner2Email",
+      "label": "Owner 2 email",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "client2:email",
+      "required": false,
+      "fits": 25
+    },
+    {
+      "key": "owner2Phone",
+      "label": "Owner 2 phone",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "client2:phone",
+      "required": false
+    },
+    {
+      "key": "ownerAddress",
+      "label": "Owner mailing address",
+      "documents": [
+        "listing-agreement"
+      ],
+      "type": "text",
+      "source": "computed:ownerAddress",
+      "required": false,
+      "fits": 100
+    },
+    {
       "key": "agentPhone",
       "label": "Listing agent phone",
       "documents": [

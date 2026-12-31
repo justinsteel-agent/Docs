@@ -35,9 +35,10 @@ export const GUIDE: Record<string, Record<string, string>> = {
   listing: {
     ...SHARED,
     address: 'Street, Unit X, City, State ZIP, with commas. Leave out any part not given', city: 'City, if given apart from the address', zip: 'ZIP, if given apart from the address', county: 'County', taxMap: 'Tax map or parcel number', yearBuilt: 'Four-digit year',
+    ownerAddress: 'The owner\'s own mailing address, or "SAME" if the agent says it is the property. Never assume it is the same',
     listPrice: 'Dollar amount', mlsDate: 'Day it goes live in the MLS, as YYYY-MM-DD', term: 'Length as "N months"',
     brokerFeePct: 'Listing fee percentage', buyerBrokerPct: "Percentage to the buyer's broker",
-    unrepresentedBuyerPct: 'Unrepresented buyer fee: percentage if the buyer has no agent', extraTerm1: 'Other terms to write in',
+    unrepresentedBuyerPct: 'Unrepresented buyer fee: percentage added to the listing fee when the buyer has no agent. If the agent gives a combined total instead, ask what the added percentage is', extraTerm1: 'Other terms to write in',
   },
 }
 

@@ -54,7 +54,7 @@
           "listPrice": "List Price",
           "brokerFeePct": "Broker Fee Pct",
           "buyerBrokerPct": "Buyer Broker Pct",
-          "unrepresentedBuyerPct": "Unrepresented Buyer Extra Pct",
+          "unrepresentedBuyerPct": "Unrepresented Buyer Fee Pct",
           "protectionDays": "Protection Days",
           "expenseCap": "Expense Cap",
           "mlsName": "MLS Name",
@@ -64,6 +64,11 @@
           "adminFeeTerm": "Other Terms 4",
           "extraTerm1": "Other Terms 5",
           "extraTerm2": "Other Terms 6",
+          "owner1Email": "Owner 1 Email",
+          "owner1Phone": "Owner 1 Phone",
+          "owner2Email": "Owner 2 Email",
+          "owner2Phone": "Owner 2 Phone",
+          "ownerAddress": "Owner Address",
           "agentPhone": "Agent Phone"
         },
         "standing": {
@@ -118,7 +123,9 @@
           }
         },
         "fieldRole": "listingAgent",
-        "fields": {},
+        "fields": {
+          "propertyFull": "Property Full Address"
+        },
         "standing": {},
         "signatures": {
           "lead-paint-addendum": [

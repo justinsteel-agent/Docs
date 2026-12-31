@@ -18,7 +18,7 @@ const say = (s: Session, ...texts: string[]): Reply => {
   return last
 }
 const buyers = ['Buyer agency for John and Mary Smith, 6 months', 'john@example.com 843-555-0101', 'mary@example.com 8435550102', '1', '400k to 550k', 'skip', '1/4', '3%', 'yes', 'none', '90', 'skip']
-const seller = ['listing', 'Test Seller', 'seller@example.com', '100 Test St, Unit 4B, Pawleys Island SC 29585', 'Georgetown', '1965', '450k', 'today', 'Jan 15', '6', '3', '2.5', '0', 'none']
+const seller = ['listing', 'Test Seller', 'seller@example.com 843-555-0101', '100 Test St, Unit 4B, Pawleys Island SC 29585', 'Georgetown', 'same', '1965', '450k', 'today', 'Jan 15', '6', '3', '2.5', '0', 'none']
 
 test('greeting gets the exact opening line', () => assert.equal(say(start(), 'hi').message, 'What contract are we writing today?'))
 
@@ -45,6 +45,27 @@ test('listing: older home adds the lead paint form', () => {
   assert.deepEqual(approved!.packets.map(p => p.id), ['listing', 'listing-lead-paint'])
   assert.equal(approved!.values.endDate, '07/15/2027')
   assert.equal(approved!.values.unrepresentedBuyerPct, '0')
+})
+
+test('the owner contact lines and the lead paint address are filled from the deal', () => {
+  const s = start(); say(s, ...seller)
+  const v = say(s, 'yes').approved!.values, home = '100 Test St, Unit 4B, Pawleys Island, SC 29585'
+  assert.deepEqual([v.owner1Email, v.owner1Phone, v.owner2Email, v.ownerAddress, v.propertyFull], ['seller@example.com', '(843) 555-0101', undefined, home, home])
+})
+
+test('an owner who gets mail elsewhere, or who gave no address', () => {
+  const at = (t: string) => { const s = start(), r = say(s, ...seller.map(x => (x === 'same' ? t : x))); return [r.message, s.facts.intake.ownerAddress, say(s, 'yes').approved] as const }
+  const away = at('9 Oak Ave, Raleigh, NC 27601')
+  assert.equal(away[1], '9 Oak Ave, Raleigh, North Carolina 27601')
+  assert.ok(away[2], 'a North Carolina address must not trip the New Construction rule')
+  assert.match(at('skip')[0], /mailing address: left blank/)
+  const s = start(); say(s, ...seller.slice(0, 5))
+  assert.match(say(s, 'not the same').message, /reply SAME or SKIP/)
+})
+
+test('the summary shows the unrepresented buyer total', () => {
+  const s = start(), r = say(s, ...seller.map((x, i) => (i === 13 ? '3' : x)))
+  assert.match(r.message, /Unrepresented buyer fee: 3% \(6% total with the listing fee\)/)
 })
 
 test('every extra fee gets its follow-up questions', () => {
@@ -98,7 +119,7 @@ test('business rules stop the conversation where the problem is', () => {
   const l = start()
   say(l, ...seller.slice(0, 3))
   assert.match(say(l, '1 Main St, Charlotte NC 28202').message, /South Carolina/)
-  say(l, ...seller.slice(3, 5))
+  say(l, ...seller.slice(3, 6))
   assert.match(say(l, 'not sure').message, /lead paint/)
   const t = start()
   say(t, ...seller.slice(0, -1))

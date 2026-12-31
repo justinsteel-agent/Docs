@@ -103,7 +103,7 @@ test('questions get answered, then the same question is asked again, and nothing
   const s = start()
   await converse(s, 'listing for Pat Jones', tenant, never)
   const r = await converse(s, 'You should have contextual conversation ability', tenant, says("You're right, and I'm sorry."))
-  assert.equal(r.message, "You're right, and I'm sorry.\nEmail for Pat Jones?")
+  assert.equal(r.message, "You're right, and I'm sorry.\nEmail and cell for Pat Jones?")
 })
 
 test('a fact given earlier counts later, but cannot undo a correction', async () => {
@@ -143,7 +143,7 @@ test('answers the agent does not have yet are asked last', async () => {
 test('an address can come in pieces', async () => {
   const s = start()
   await converse(s, 'listing for Pat Jones', tenant, never)
-  await converse(s, 'pat@example.com', tenant, never)
+  await converse(s, 'pat@example.com 843-555-0101', tenant, never)
   await converse(s, 'it is at 100 test st in conway', tenant, model(null, [['address', '100 Test St, Conway', '100 test st in conway']]))
   assert.equal(s.talk!.at(-1)!.text, 'What is the ZIP code?')
   assert.match((await converse(s, '28202', tenant, says('Hm.'))).message, /ZIP/)

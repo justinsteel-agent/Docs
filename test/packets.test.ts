@@ -79,7 +79,7 @@ test('negotiated fees and term replace the 3% and 6-month template defaults', ()
   const draft = apply(f, fixture('listing-lead-paint-one-seller'))
   assert.equal(hasStop(checkDraft(buildPlan(f, tenant), tenant, draft)), false)
   const value = (label: string) => draft.recipients[0]!.tabs!.textTabs!.find(t => t.tabLabel === label)!.value
-  assert.deepEqual(['Broker Fee Pct', 'Buyer Broker Pct', 'Unrepresented Buyer Extra Pct', 'End Date'].map(value), ['2.5', '2', '1', '01/15/2028'])
+  assert.deepEqual(['Broker Fee Pct', 'Buyer Broker Pct', 'Unrepresented Buyer Fee Pct', 'End Date'].map(value), ['2.5', '2', '1', '01/15/2028'])
   assert.match(value('Other Terms 2')!, /12 months/)
 })
 
