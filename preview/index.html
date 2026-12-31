@@ -19,7 +19,7 @@ button{min-height:44px;border:0;border-radius:22px;padding:0 16px;font:500 15px 
 #log a{display:inline-block;padding:10px 0;color:inherit;font-weight:500}#log button{margin-top:8px;background:#10223a;color:#fff}
 form button{background:#10223a;color:#fff;min-height:48px}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 </style></head><body><main>
-<header><h1>Contract text chat</h1><p>Test page. Say the whole deal or talk it through. Use made-up clients only. A listing's address is searched online. YES creates a draft in your DocuSign account. Nothing is ever sent to a client.</p></header>
+<header><h1>Contract text chat</h1><p>Test page. Say the whole deal or talk it through. Use made-up clients only. A listing's address is looked up in Horry County's records and online. YES creates a draft in your DocuSign account. Nothing is ever sent to a client.</p></header>
 <div id="log" role="log" aria-live="polite"></div>
 <div class="tries" id="tries"></div>
 <form id="f"><textarea id="msg" rows="2" aria-label="Message" placeholder="Say the whole deal here"></textarea><button>Send</button></form>
@@ -29,6 +29,7 @@ import { newSession, reply } from './chat.js'
 import { converse } from './reader.js'
 import { draftMessage, makeDraft } from './draft.js'
 import { throughConnector } from './docusign-connector.js'
+import { lookEverywhere, throughZapier } from './county.js'
 import { tenant } from './definitions.js'
 const $ = i => document.getElementById(i), hot = window.claude?.hot
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
@@ -46,14 +47,27 @@ const askClaude = async prompt => {
   const sample = await reader
   try { return await sample.json(prompt, { cache: false, effort: 'low' }) } catch (e) { offline = true; throw e }
 }
-// Property lookup, where this viewer's Claude can search the web.
 const canSearch = reader.then(async sample => !!(await sample?.limits())?.webSearch).catch(() => false)
-const lookUp = async prompt => {
-  log.at(-1)[1] = 'Looking up the property online. This can take a minute...'; draw()
-  return (await reader).json(prompt, { webSearch: true, cache: false })
+const connection = window.claude?.use?.('mcp') ?? null
+const soon = ms => new Promise(r => setTimeout(r, ms, null))
+// Property lookup: Horry County's records through Zapier, and a web search where this viewer's Claude has one.
+const web = async prompt => (await reader).json(prompt, { webSearch: true, cache: false })
+let countyDown = ''
+const county = async url => {
+  try {
+    const mcp = await Promise.race([connection, soon(10000)])
+    if (!mcp) throw { code: 'no_connection' }
+    // Long enough to answer Claude's permission question. After that the web result is used alone.
+    const answer = await Promise.race([throughZapier((...a) => mcp.callTool(...a))(url), soon(60000)])
+    if (!Array.isArray(answer?.features)) throw { code: answer ? 'unexpected_answer' : 'no_answer' }
+    return answer
+  } catch (e) { countyDown = /^\w{1,40}$/.test(e?.code) ? e.code : 'failed'; throw e }
+}
+const lookUp = async (prompt, property) => {
+  log.at(-1)[1] = 'Looking up the property in county records and online. This can take a minute. If Claude asks to use Zapier, choose Allow.'; draw()
+  return lookEverywhere(await canSearch ? web : undefined, county)(prompt, property)
 }
 let offline = false
-const connection = window.claude?.use?.('mcp') ?? null
 const LABEL = 'TEST DRAFT - DO NOT SEND - '
 // One tap or one YES makes one attempt. A second attempt always needs a new tap.
 const draft = async plan => {
@@ -72,13 +86,14 @@ const draft = async plan => {
 }
 const send = async text => {
   if (busy) return
-  busy = true; offline = false; pending = null
+  busy = true; offline = false; countyDown = ''; pending = null
   log.push(['me', text], ['bot', 'Reading...']); draw()
   let r
-  try { r = await converse(session, text, tenant, askClaude, await canSearch ? lookUp : undefined) }
+  try { r = await converse(session, text, tenant, askClaude, connection || await canSearch ? lookUp : undefined) }
   catch { r = { message: 'Something went wrong. Please send that again.' } }
   busy = false; log.pop()
   if (offline) log.push(['bot', "I can't reach Claude right now, so I can only take one plain answer at a time."])
+  if (countyDown) log.push(['bot', `I couldn't read Horry County's records this time (${countyDown}).`])
   if (r.approved) return draft(r.approved)
   log.push(['bot', r.message]); draw()
 }

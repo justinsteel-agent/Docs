@@ -105,12 +105,13 @@ Property lookup: for a listing, the app searches the web for county, ZIP, year b
 ### County records (December 31, 2026)
 Horry County publishes address and parcel data for anyone to query, with no login. The app now has code that turns an address into county, ZIP and PIN from it. Tried on two public addresses: about half a second each.
 
-- Not connected to the chat page yet. The page cannot reach outside websites on its own; it needs a go-between such as Zapier, or its own server later.
+- The chat page reaches it through Justin's Zapier connection ("Webhooks by Zapier", fetch only). The page is not given Zapier's general tools, which could also reach Gmail and Drive.
+- The town or ZIP must match the county's record, so a Pawleys Island address never picks up the same street in Conway.
 - Horry's open data has no year built. That still comes from the web search or the agent.
 - The county's newer parcel service asks for a login, so the app does not use it. Owner names are never requested.
 - qPublic (checked December 31, 2026): not usable. It returned a bot check to our automated request, and its published access rules bar AI assistants, Claude included. 20 of the 46 South Carolina counties, Georgetown among them, are listed on qPublic or its sister site Beacon. The app must not work around this, in Chrome or otherwise.
 - Georgetown runs its own map server too, and a search listing shows a parcel layer on it. Not confirmed: its security certificate expired December 12, 2026, so no data was read. Recheck after the county renews it.
-- For counties without open data, the option is a licensed nationwide data company. None has been tried yet.
+- **Earmarked, not started:** RentCast, a licensed nationwide property data company, for counties without open data and for year built. Justin's decision, December 31, 2026: add it after the working version is complete. First step then: test about 10 public addresses before building on it. Its key belongs on the app's own server, not in the page.
 
 ### SureSend lookup (parked)
 Justin moved this to later on December 31, 2026. The code is kept but switched off everywhere.

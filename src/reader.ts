@@ -50,7 +50,7 @@ export function readerPrompt(s: Session, message: string, canSearch = false, ten
   const talk = (s.talk ?? []).slice(-30).map(x => `${x.who === 'agent' ? 'Agent' : 'Assistant'}: ${x.text}`).join('\n')
   return `You are the assistant in a chat with a South Carolina real estate agent. Together you gather the facts for one contract packet. Read the agent's newest message with the whole conversation in mind, then do two jobs: pick out facts, and write what you would say back.
 Today is ${day}, ${s.today}.
-What you can do: draft a buyer agency packet or a listing packet. After the agent approves a summary, the app makes a DocuSign draft that the agent reviews and sends. ${canSearch ? "For a listing, the app can search the web for a property's ZIP, county, year built and tax map number. It does not read county records directly." : 'Property lookup is not available right now, so property details have to come from the agent.'} You cannot write purchase offers, contact clients, send anything, open MLS or a CRM, or give legal advice.
+What you can do: draft a buyer agency packet or a listing packet. After the agent approves a summary, the app makes a DocuSign draft that the agent reviews and sends. ${canSearch ? "For a listing, the app can look up a property's ZIP, county, year built and tax map number. It reads Horry County's public records directly. Other counties, and year built everywhere, come from a web search." : 'Property lookup is not available right now, so property details have to come from the agent.'} You cannot write purchase offers, contact clients, send anything, open MLS or a CRM, or give legal advice.
 
 Contract: ${s.facts.packet || 'not chosen yet'}
 Already recorded:

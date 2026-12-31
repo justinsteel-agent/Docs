@@ -1,4 +1,5 @@
 /** Looks up an address in a county's own published records. Reads location and parcel numbers only, never owner details. */
+import type { CallTool } from './docusign-connector.ts'
 import type { LookUp } from './reader.ts'
 import type { Property } from './types.ts'
 
@@ -15,6 +16,7 @@ const tokens = (t: unknown) => clean(t).split(/\s+/).map(w => SHORT[w] ?? w)
 const same = (a: unknown, b: unknown) => tokens(a).join(' ') === tokens(b).join(' ')
 
 export function horryUrl(p: Property): string | undefined {
+  if (p.county && !/^horry\b/i.test(p.county.trim())) return undefined
   const [number, ...rest] = clean(p.street).split(/\s+/)
   // The street's own name finds the row whatever way "Street" or "North" is written.
   const name = tokens(rest.join(' ')).filter(w => !Object.values(SHORT).includes(w) || /^\d/.test(w)).sort((a, b) => b.length - a.length)[0]
@@ -28,18 +30,33 @@ type Facts = Record<string, { value: string; url: string }>
 /** Keeps only what every matching record agrees on, so a building with many units never gets one unit's number. */
 export function readHorry(raw: unknown, p: Property): Facts | undefined {
   const rows = (raw as { features?: { attributes?: Record<string, unknown> }[] } | null)?.features
-  if (!Array.isArray(rows)) return undefined
+  // A cut-off list could hide a second unit or town.
+  if (!Array.isArray(rows) || (raw as { exceededTransferLimit?: boolean }).exceededTransferLimit) return undefined
   const street = p.street.trim().replace(/^\S+\s+/, '')
   let hits = rows.map(r => r.attributes ?? {}).filter(a => same(a.STREETNAME, street) && (!p.zip || String(a.ZIPCODE) === p.zip))
   if (p.unit) hits = hits.filter(a => same(a.UNIT, p.unit))
   const inCity = hits.filter(a => same(a.CITY, p.city))
   if (inCity.length) hits = inCity
-  // The county may list a different town than the mailing address. One match is fine; several could be different places.
-  else if (new Set(hits.map(a => a.CITY)).size > 1) return undefined
+  // The same street exists in many towns, some of them in the next county. Without the town, only a matching ZIP will do.
+  else if (!p.zip) return undefined
   if (!hits.length) return undefined
   const agreed = (k: string) => { const v = new Set(hits.map(a => String(a[k] ?? ''))); return v.size === 1 ? [...v][0]! : '' }
   const zip = agreed('ZIPCODE'), pin = /^(\d{3})(\d{2})(\d{2})(\d{4})$/.exec(agreed('PIN'))?.slice(1).join('-'), url = 'https://www.horrycountysc.gov/apps/gis/'
   return { county: { value: 'Horry', url }, ...(zip && { zip: { value: zip, url } }), ...(pin && { taxMap: { value: pin, url } }) }
+}
+
+export const ZAPIER = 'Zapier'
+/** The one Zapier tool the page may use: fetch a public web address. Never the general tools, which also reach Gmail and Drive. */
+export const FETCH = 'webhooks_by_zapier_get'
+/** Fetches through the agent's own Zapier connection, for the chat page, which cannot reach websites itself. */
+export function throughZapier(callTool: CallTool): Get {
+  return async address => {
+    const url = new URL(address), data = Object.fromEntries(url.searchParams)
+    const { payload } = await callTool(ZAPIER, FETCH, { url: url.origin + url.pathname, data, output_hint: 'the complete response, unchanged, with every feature and every field' }, { cache: false })
+    const answer = (typeof payload === 'string' ? JSON.parse(payload) : payload) as { results?: unknown } | undefined
+    const results = answer?.results ?? answer
+    return Array.isArray(results) ? results[0] : results
+  }
 }
 
 /** Asks the county and the web at the same time. The county's answer wins. The web covers what the county does not publish, such as year built. */

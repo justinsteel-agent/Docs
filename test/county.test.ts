@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { horryUrl, lookEverywhere, readHorry } from '../src/county.ts'
+import { FETCH, horryUrl, lookEverywhere, readHorry, throughZapier, ZAPIER } from '../src/county.ts'
 import type { Property } from '../src/types.ts'
 
 const at = (street: string, more: Partial<Property> = {}): Property => ({ street, city: 'Conway', zip: '', county: '', state: 'SC', confirmed: ['address'], ...more })
@@ -21,6 +21,12 @@ test('units and towns are never mixed up', () => {
   assert.equal(readHorry(units, at('5 Test St', { unit: 'C' })), undefined)
   const towns = rows(row(1, 'TEST ST', null, 'Loris'), row(2, 'TEST ST', null, 'Aynor'))
   assert.equal(readHorry(towns, at('5 Test St')), undefined)
+  const conway = rows(row(36800000016, 'TEST ST'))
+  assert.equal(readHorry(conway, at('5 Test St', { city: 'Pawleys Island' })), undefined)
+  assert.equal(readHorry(conway, at('5 Test St', { city: 'Pawleys Island', zip: '29585' })), undefined)
+  assert.equal(values(readHorry(conway, at('5 Test St', { city: 'Red Hill', zip: '29526' })))!.taxMap, '368-00-00-0016')
+  assert.equal(readHorry({ ...conway, exceededTransferLimit: true }, at('5 Test St')), undefined)
+  assert.equal(horryUrl(at('5 Test St', { county: 'Georgetown' })), undefined)
   assert.equal(readHorry({ error: {} }, at('5 Test St')), undefined)
 })
 
@@ -36,4 +42,15 @@ test('the county wins over the web, and either can fail', async () => {
   assert.deepEqual([both.zip!.value, both.yearBuilt!.value, both.taxMap!.value], ['29526', '1965', '368-00-00-0016'])
   assert.equal((await lookEverywhere(down, get)('', at('5 Test St')) as typeof both).county!.value, 'Horry')
   assert.equal((await lookEverywhere(web, down)('', at('5 Test St')) as typeof both).zip!.value, '29999')
+})
+
+test('the page asks Zapier only to fetch the county address', async () => {
+  const calls: unknown[][] = []
+  const get = throughZapier(async (...a) => { calls.push(a); return { payload: { results: [rows(row(36800000016, 'TEST ST'))] } } })
+  assert.equal((await lookEverywhere(undefined, get)('', at('5 Test St')) as Record<string, { value: string }>).taxMap!.value, '368-00-00-0016')
+  const [server, tool, input] = calls[0] as [string, string, { url: string; data: Record<string, string> }]
+  assert.deepEqual([server, tool, calls.length], [ZAPIER, FETCH, 1])
+  assert.match(input.url, /^https:\/\/www\.horrycountysc\.gov\/[^?]+\/query$/)
+  assert.match(input.data.where!, /^StreetNum=5 AND /)
+  assert.doesNotMatch(input.data.outFields!, /owner/i)
 })
