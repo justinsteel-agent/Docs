@@ -19,7 +19,7 @@ button{min-height:44px;border:0;border-radius:22px;padding:0 16px;font:500 15px 
 #log a{display:inline-block;padding:10px 0;color:inherit;font-weight:500}#log button{margin-top:8px;background:#10223a;color:#fff}
 form button{background:#10223a;color:#fff;min-height:48px}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 </style></head><body><main>
-<header><h1>Contract text chat</h1><p>Test page. Say the whole deal at once or answer one question at a time. Use made-up clients only. YES creates a draft in your DocuSign account. Nothing is ever sent to a client.</p></header>
+<header><h1>Contract text chat</h1><p>Test page. Say the whole deal or talk it through. Use made-up clients only. A listing's address is searched online. YES creates a draft in your DocuSign account. Nothing is ever sent to a client.</p></header>
 <div id="log" role="log" aria-live="polite"></div>
 <div class="tries" id="tries"></div>
 <form id="f"><textarea id="msg" rows="2" aria-label="Message" placeholder="Say the whole deal here"></textarea><button>Send</button></form>
@@ -44,7 +44,13 @@ const draw = () => {
 const reader = Promise.race([window.claude?.use?.('sample') ?? null, new Promise(r => setTimeout(r, 10000, null))])
 const askClaude = async prompt => {
   const sample = await reader
-  try { return await sample.json(prompt) } catch (e) { offline = true; throw e }
+  try { return await sample.json(prompt, { cache: false, effort: 'low' }) } catch (e) { offline = true; throw e }
+}
+// Property lookup, where this viewer's Claude can search the web.
+const canSearch = reader.then(async sample => !!(await sample?.limits())?.webSearch).catch(() => false)
+const lookUp = async prompt => {
+  log.at(-1)[1] = 'Looking up the property online. This can take a minute...'; draw()
+  return (await reader).json(prompt, { webSearch: true, cache: false })
 }
 let offline = false
 const connection = window.claude?.use?.('mcp') ?? null
@@ -69,10 +75,10 @@ const send = async text => {
   busy = true; offline = false; pending = null
   log.push(['me', text], ['bot', 'Reading...']); draw()
   let r
-  try { r = await converse(session, text, tenant, askClaude) }
+  try { r = await converse(session, text, tenant, askClaude, await canSearch ? lookUp : undefined) }
   catch { r = { message: 'Something went wrong. Please send that again.' } }
   busy = false; log.pop()
-  if (offline) log.push(['bot', "I couldn't reach Claude to read that whole message, so I only caught the basics."])
+  if (offline) log.push(['bot', "I can't reach Claude right now, so I can only take one plain answer at a time."])
   if (r.approved) return draft(r.approved)
   log.push(['bot', r.message]); draw()
 }

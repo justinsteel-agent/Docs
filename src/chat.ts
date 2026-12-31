@@ -26,7 +26,16 @@ export interface Session {
   fromCrm?: string[]
   /** Step being changed from the summary; asked before anything else. */
   asking?: string
+  /** Questions the agent wants to come back to. They are asked last. */
+  later?: string[]
+  /** The conversation so far, so a fact given earlier is never lost. */
+  talk?: { who: 'agent' | 'assistant'; text: string }[]
+  /** Property details found online, waiting for the agent to say they are right. */
+  found?: Found
+  /** Address already looked up. */
+  searched?: string
 }
+export interface Found { zip?: string; county?: string; yearBuilt?: string; taxMap?: string }
 
 interface Step {
   id: string; label: string
@@ -41,7 +50,7 @@ interface Step {
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 const wordsToDigits = (t: string) => t.replace(new RegExp(`\\b(${WORDS.join('|')})\\b`, 'gi'), w => String(WORDS.indexOf(w.toLowerCase())))
-const isYes = (t: string) => /^(y|yes|yep|yeah)[.!]?$/i.test(t.trim())
+export const isYes = (t: string) => /^(y|yes|yep|yeah)[.!]?$/i.test(t.trim())
 const isNo = (t: string) => /^(n|no|nope|none)[.!]?$/i.test(t.trim())
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const pretty = (value: unknown) => { const d = parseDate(value); return d ? showDate(d) : '' }
@@ -188,7 +197,7 @@ const contact = (i: number, phone: boolean): Step => {
       }
       if (digits.length === 10) p.phone = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
       else if (digits.length && phone && !p.phone) return `That phone number is not 10 digits. Cell number for ${p.name}?`
-      if (!email && digits.length !== 10) return 'I did not find an email or phone number in that.'
+      if (!email && digits.length !== 10) return `I did not find an email or phone number in that. ${contact(i, phone).ask(s)}`
       delete s.choices?.[role]
       s.fromCrm = s.fromCrm?.filter(x => x !== role)
       return undefined
@@ -253,38 +262,52 @@ const bonus: Step = {
   show: s => (s.facts.intake.bonusPct !== undefined ? `${s.facts.intake.bonusPct}%` : `$${Number(s.facts.intake.bonusAmount).toLocaleString('en-US')}`),
 }
 
+/** The first part of the address still missing. */
+const gap = (s: Session) => { const p = s.facts.property; return !p ? 'address' : !p.city ? 'city' : !p.zip ? 'zip' : !p.county ? 'county' : undefined }
+const OUT_OF_STATE = 'I only write South Carolina contracts. Refer that one to an agent licensed in that state, or send a South Carolina address.'
+const titleCase = (t: string) => t.trim().replace(/\b[a-z]/g, x => x.toUpperCase())
 /** What the agent types is treated as confirmed only because the summary reads it back for a YES. */
 const address: Step = {
-  id: 'address', label: 'Property', done: s => !!s.facts.property?.county, clear: s => { delete s.facts.property },
-  ask: s => (s.facts.property ? 'What county is it in?' : 'Property address? Include the unit, city and zip.\nExample: 100 Main St, Unit 4B, Pawleys Island 29585'),
+  id: 'address', label: 'Property', done: s => !gap(s), clear: s => { delete s.facts.property },
+  ask: s => ({ address: 'What is the property address?', city: 'What city is it in?', zip: 'What is the ZIP code?', county: 'What county is it in?' })[gap(s) ?? 'address'],
   take: (t, s) => {
-    if (s.facts.property) {
-      const c = t.trim().replace(/\s+county$/i, '')
-      if (!/^[A-Za-z][A-Za-z ]+$/.test(c)) return 'Send the county name, like Georgetown.'
-      s.facts.property.county = c.replace(/\b[a-z]/g, x => x.toUpperCase())
+    const p = s.facts.property, need = gap(s), zipOnly = /^\D*(\d{5})$/.exec(t.trim())?.[1]
+    if (p && need === 'zip') {
+      if (!zipOnly) return 'Send the 5-digit ZIP code, like 29585.'
+      if (!zipOnly.startsWith('29')) return OUT_OF_STATE
+      p.zip = zipOnly
+      return undefined
+    }
+    if (p && need) {
+      const v = t.trim().replace(need === 'county' ? /\s+county$/i : /,?\s+(SC|South Carolina)$/i, '')
+      if (!/^[A-Za-z][A-Za-z .'-]{1,39}$/.test(v)) return `Send the ${need} name, like ${need === 'county' ? 'Georgetown' : 'Pawleys Island'}.`
+      p[need as 'city' | 'county'] = titleCase(v)
       return undefined
     }
     const zip = /\b(\d{5})(?:-\d{4})?\s*$/.exec(t.trim())?.[1]
     const parts = t.trim().replace(/[,\s]*\b\d{5}(-\d{4})?\s*$/, '').split(/\s*,\s*/).filter(Boolean)
-    let state = 'SC'
+    let state = ''
     const tail = /^(.*?)\s*\b(SC|South Carolina|NC|North Carolina|GA|Georgia)$/i.exec(parts.at(-1) ?? '')
     if (tail) { state = tail[2]!; if (tail[1]) parts[parts.length - 1] = tail[1]; else parts.pop() }
-    if (!/^(SC|South Carolina)$/i.test(state) || (zip && !zip.startsWith('29'))) return 'I only write South Carolina contracts. Refer that one to an agent licensed in that state, or send a South Carolina address.'
-    const unit = parts.length > 2 ? parts[1]!.replace(/^(unit|apt\.?|#)\s*/i, '') : undefined
-    if (!zip || parts.length < 2 || parts.length > 3 || !/^\d+\S*\s+\S/.test(parts[0]!)) return 'Send it with commas, like: 100 Main St, Unit 4B, Pawleys Island 29585'
-    s.facts.property = { street: parts[0]!, ...(unit && { unit }), city: parts.at(-1)!, zip, county: '', state: 'SC', confirmed: ['address'] }
+    if ((state && !/^(SC|South Carolina)$/i.test(state)) || (zip && !zip.startsWith('29'))) return OUT_OF_STATE
+    const isUnit = /^(unit|apt\.?|suite|lot|#)\s*/i
+    const unit = parts.length > 2 || (parts[1] && isUnit.test(parts[1])) ? parts[1]!.replace(isUnit, '') : undefined
+    const city = parts.length > 2 ? parts[2]! : unit ? '' : parts[1] ?? ''
+    // With a state or ZIP but no comma, the city is probably stuck to the street.
+    if (!/^\d+\S*\s+\S/.test(parts[0] ?? '') || parts.length > 3 || (!city && !unit && (zip || state))) return 'Send it with commas, like: 100 Main St, Unit 4B, Pawleys Island 29585'
+    s.facts.property = { street: parts[0]!, ...(unit && { unit }), city: titleCase(city), zip: zip ?? '', county: '', state: 'SC', confirmed: ['address'] }
     return undefined
   },
-  show: s => { const p = s.facts.property!; return `${p.street}${p.unit ? `, Unit ${p.unit}` : ''}, ${p.city}, SC ${p.zip}, ${p.county} County` },
+  show: s => { const p = s.facts.property!; return `${p.street}${p.unit ? `, Unit ${p.unit}` : ''}${p.city && `, ${p.city}`}, SC${p.zip && ` ${p.zip}`}${p.county && `, ${p.county} County`}${p.taxMap ? `, tax map ${p.taxMap}` : ''}` },
 }
 const yearBuilt: Step = {
   id: 'yearBuilt', label: 'Year built', done: s => !!s.facts.property?.yearBuilt, ask: () => 'What year was it built?',
-  clear: s => { delete s.facts.property!.yearBuilt; s.facts.property!.confirmed = ['address'] },
+  clear: s => { delete s.facts.property!.yearBuilt; s.facts.property!.confirmed = s.facts.property!.confirmed.filter(x => x !== 'yearBuilt') },
   take: (t, s) => {
     const y = /^\d{4}$/.test(t.trim()) ? Number(t.trim()) : 0
     if (y < 1700 || y > Number(s.today.slice(0, 4)) + 2) return 'I need the actual year, like 1985. It decides whether lead paint forms are required.'
     s.facts.property!.yearBuilt = y
-    s.facts.property!.confirmed = ['address', 'yearBuilt']
+    s.facts.property!.confirmed = [...new Set([...s.facts.property!.confirmed, 'yearBuilt' as const])]
     return undefined
   },
   show: s => `${s.facts.property!.yearBuilt}${s.facts.property!.yearBuilt! < 1978 ? ' (lead paint form added)' : ''}`,
@@ -321,7 +344,7 @@ const STEPS: Record<string, Step[]> = {
 }
 
 const live = (s: Session) => STEPS[s.facts.packet]!.filter(x => !x.when || x.when(s))
-const nextStep = (s: Session) => live(s).find(x => x.id === s.asking && !x.done(s)) ?? live(s).find(x => !x.done(s))
+const nextStep = (s: Session) => live(s).find(x => x.id === s.asking && !x.done(s)) ?? live(s).find(x => !x.done(s) && !s.later?.includes(x.id)) ?? live(s).find(x => !x.done(s))
 
 export function newSession(agent: Signer, today: string): Session {
   return { stage: 'start', agent, today, facts: { packet: '', signers: {}, intake: {} }, settled: [] }
@@ -347,6 +370,10 @@ function open(s: Session, text: string) {
   if (who) { const n = readNames(who); if (!nameProblem(n)) setNames(s, n) }
 }
 
+export const APPROVE = 'Reply YES to approve the draft, or tell me what to change.'
+/** Whether the deal is complete with nothing left to fix. */
+export const ready = (s: Session, tenant: Tenant) => s.stage === 'review' && !buildPlan(s.facts, tenant).findings.some(f => f.severity === 'stop')
+
 function review(s: Session, tenant: Tenant): string {
   s.stage = 'review'
   const plan = buildPlan(s.facts, tenant)
@@ -356,7 +383,7 @@ function review(s: Session, tenant: Tenant): string {
   const head = plan.packets.map(p => p.name).join(' + ')
   const notes = s.notes?.length ? [`Not in this draft: ${s.notes.join('; ')}`] : []
   return [`${head}`, ...lines, ...notes, ...long,
-    stops.length ? `Fix before drafting:\n${stops.join('\n')}\nReply with the number to change.` : 'Reply YES to approve the draft, or a number to change it.'].join('\n')
+    stops.length ? `Fix before drafting:\n${stops.join('\n')}\nReply with the number to change.` : APPROVE].join('\n')
 }
 
 export interface Reply { message: string; /** Problems to repeat if the question below them is rewritten. */ head?: string[]; /** Set once, when the agent approves. */ approved?: Plan }
@@ -366,7 +393,7 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   const text = incoming.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').trim()
   if (/^(start over|restart|new)$/i.test(text) || s.stage === 'approved') {
     const again = s.stage === 'approved' && !/^(start over|restart|new)$/i.test(text)
-    Object.assign(s, newSession(s.agent, s.today), { asking: undefined, notes: undefined, looked: undefined, choices: undefined, fromCrm: undefined })
+    Object.assign(s, newSession(s.agent, s.today), { asking: undefined, notes: undefined, looked: undefined, choices: undefined, fromCrm: undefined, later: undefined, talk: undefined, found: undefined, searched: undefined })
     if (!again || !readPacket(text)) return { message: OPENING }
   }
   if (s.stage === 'start') {
@@ -400,74 +427,116 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   return { message: next ? next.ask(s) : review(s, tenant) }
 }
 
-/** What the reader picked out of a longer message. Every answer must carry the words it came from. */
-export interface Reading { packet: string | null; answers: { id: string; answer: string; quote: string }[]; leftover: string[] }
+/** What the model made of a message. Every answer must carry the words it came from. */
+export interface Reading {
+  packet: string | null; answers: { id: string; answer: string; quote: string }[]; leftover: string[]
+  /** The assistant's own words back to the agent. Never treated as a fact. */
+  reply?: string
+  later?: string[]; lookup?: boolean
+}
 
 const OPTIONAL = ['priceRange', 'generalLocation', 'extraTerm1']
 const plain = (t: string) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim()
 export const stepIds = (packet: string) => STEPS[packet]!.map(x => x.id)
 export const currentQuestion = (s: Session) => (s.stage === 'asking' ? nextStep(s)?.ask(s) : undefined)
+/** Questions whose answers have a fixed shape, so a short reply can be read without the model. */
+export const isPlainStep = (s: Session) => { const x = s.stage === 'asking' ? nextStep(s) : undefined; return !!x && x.id !== 'names' && x.id !== 'fees' && !OPTIONAL.includes(x.id) && !(x.id === 'address' && gap(s) !== 'zip') }
+export const recorded = (s: Session) => (s.facts.packet ? live(s).filter(x => x.done(s) || (x.id === 'address' && s.facts.property)).map(x => `${x.id}: ${x.show(s)}`) : [])
+export const missing = (s: Session) => (s.facts.packet ? live(s).filter(x => !x.done(s)).map(x => `${x.id}: ${x.ask(s).split('\n')[0]}`) : [])
 
 /**
- * Puts a reading through the same checks as typed answers, then asks for what is missing.
- * Returns nothing when the reading held nothing usable. It can never approve.
+ * Puts a reading through the same checks as typed answers. It can never approve.
+ * Returns how many facts it used and any problems to tell the agent about.
  */
-export function applyReading(s: Session, incoming: string, reading: Reading, tenant: Tenant): Reply | undefined {
-  if (s.stage === 'approved') return undefined
-  const said = plain(incoming), problems: string[] = []
-  const answers = new Map(reading.answers.filter(a => a.answer.trim() && plain(a.quote) && said.includes(plain(a.quote))).map(a => [a.id, a.answer.trim()]))
-  if (s.stage === 'start') {
-    if (!reading.packet) return undefined
-    if (!STEPS[reading.packet]) return { message: "Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING." }
-    begin(s, reading.packet)
+export function applyReading(s: Session, incoming: string, reading: Reading): { used: number; head: string[] } {
+  const now = plain(incoming), before = (s.talk ?? []).filter(x => x.who === 'agent').map(x => plain(x.text)), problems: string[] = []
+  const answers = new Map<string, string>(), fresh = new Set<string>()
+  for (const a of reading.answers) {
+    const q = plain(a.quote)
+    if (!a.answer.trim() || !q || !(now.includes(q) || before.some(t => t.includes(q)))) continue
+    answers.set(a.id, a.answer.trim())
+    if (now.includes(q)) fresh.add(a.id); else fresh.delete(a.id)
   }
-  let used = s.stage === 'start'
+  let used = 0
+  if (s.stage === 'start') {
+    if (!reading.packet) return { used, head: [] }
+    if (!STEPS[reading.packet]) return { used, head: ["Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING."] }
+    begin(s, reading.packet)
+    s.stage = 'asking'
+    used++
+  }
+  // Something said earlier can fill a blank, but only the newest message can change what is already recorded.
+  const usable = (id: string, done: boolean) => answers.has(id) && (fresh.has(id) || !done)
   const attempt = (label: string, change: () => string | undefined) => {
-    const before = structuredClone(s.facts), settled = [...s.settled]
+    const facts = structuredClone(s.facts), settled = [...s.settled]
     const problem = change()
-    if (problem) { s.facts = before; s.settled = settled; problems.push(`${label}: ${problem}`) }
-    used = true
+    if (problem) { s.facts = facts; s.settled = settled; problems.push(`${label}: ${problem}`) } else used++
   }
   for (const step of STEPS[s.facts.packet]!) {
     if (step.id === 'fees') {
       for (const [k] of FEES) {
         const a = answers.get(k)
-        if (a === undefined || !(isYes(a) || isNo(a))) continue
+        if (a === undefined || !usable(k, has(k)(s)) || !(isYes(a) || isNo(a))) continue
         if (isNo(a)) for (const key of Object.keys(s.facts.intake)) if (key.startsWith(k)) delete s.facts.intake[key]
         s.facts.intake[k] = isYes(a) ? 'yes' : 'no'
-        used = true
+        used++
       }
     }
-    const answer = answers.get(step.id)
-    if (answer !== undefined && (!step.when || step.when(s))) attempt(step.label, () => {
+    if ((!step.when || step.when(s)) && usable(step.id, step.id === 'address' ? !!s.facts.property : step.done(s))) attempt(step.label, () => {
       // Names and contacts can be corrected in part, so they are not wiped first.
       if (step.id !== 'names' && !step.id.startsWith('contact')) step.clear(s)
-      return step.take(answer, s)
+      return step.take(answers.get(step.id)!, s)
     })
-    const county = step.id === 'address' ? answers.get('county') : undefined
-    if (county && s.facts.property) attempt('County', () => { s.facts.property!.county = ''; return step.take(county, s) })
+    if (step.id === 'address' && s.facts.property) for (const k of ['city', 'zip', 'county', 'taxMap'] as const) {
+      const p = s.facts.property
+      if (!usable(k, !!p[k])) continue
+      attempt({ city: 'City', zip: 'ZIP', county: 'County', taxMap: 'Tax map' }[k], () => setPropertyPart(s, k, answers.get(k)!))
+    }
   }
+  s.later = [...new Set([...(s.later ?? []), ...(reading.later ?? []).filter(id => live(s).some(x => x.id === id && !x.done(s)))])]
   const notes = reading.leftover.map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean)
   if (notes.length) s.notes = [...new Set([...(s.notes ?? []), ...notes])]
-  if (!used && !notes.length) return undefined
   // Optional lines nobody mentioned stay blank; the summary shows them.
-  for (const x of live(s)) if (OPTIONAL.includes(x.id) && !x.done(s) && !s.settled.includes(x.id) && !problems.some(p => p.startsWith(`${x.label}:`))) s.settled.push(x.id)
+  if (used) for (const x of live(s)) if (OPTIONAL.includes(x.id) && !x.done(s) && !problems.some(p => p.startsWith(`${x.label}:`))) s.settled.push(x.id)
   if (s.asking && live(s).find(x => x.id === s.asking)?.done(s)) s.asking = undefined
-  const head = [...problems, ...(notes.length ? [`No place on these forms for: ${notes.join('; ')}`] : [])]
-  return { head, message: [...head, whatsNext(s, tenant)].join('\n') }
+  return { used, head: [...problems, ...(notes.length ? [`No place on these forms for: ${notes.join('; ')}`] : [])] }
 }
 
-/** Everything still missing, or the summary when nothing is. */
-export function whatsNext(s: Session, tenant: Tenant): string {
-  const missing = live(s).filter(x => !x.done(s))
-  if (!missing.length) return review(s, tenant)
+function setPropertyPart(s: Session, key: 'city' | 'zip' | 'county' | 'taxMap', value: string): string | undefined {
+  const p = s.facts.property!
+  if (key === 'taxMap') {
+    if (!/^[\w][\w .-]{3,29}$/.test(value)) return 'That does not look like a tax map number.'
+    p.taxMap = value
+    p.confirmed = [...new Set([...p.confirmed, 'taxMap' as const])]
+    return undefined
+  }
+  if (key === 'zip' ? !/^\d{5}$/.test(value) : !/^[A-Za-z][A-Za-z .'-]{1,39}$/.test(value)) return `Send the ${key === 'zip' ? '5-digit ZIP code' : `${key} name`}.`
+  if (key === 'zip' && !value.startsWith('29')) return OUT_OF_STATE
+  p[key] = key === 'zip' ? value : titleCase(value.replace(/\s+county$/i, ''))
+  return undefined
+}
+
+/** Records property details the agent just said are right. */
+export function useFound(s: Session) {
+  const f = s.found ?? {}, p = s.facts.property
+  delete s.found
+  if (!p) return
+  for (const k of ['zip', 'county', 'taxMap'] as const) if (f[k] && !p[k]) setPropertyPart(s, k, f[k])
+  if (f.yearBuilt && !p.yearBuilt) yearBuilt.take(f.yearBuilt, s)
+}
+
+/** The next question, or the summary when nothing is missing. The full list helps after a long message and is noise otherwise. */
+export function whatsNext(s: Session, tenant: Tenant, list = true): string {
+  const open = live(s).filter(x => !x.done(s))
+  if (!open.length) return review(s, tenant)
   s.stage = 'asking'
   const first = nextStep(s)!.ask(s)
-  if (missing.length === 1) return first
-  const need = missing.map(x => {
+  if (open.length === 1 || !list) return first
+  const need = open.map(x => {
     const i = Number(/^contact(\d)$/.exec(x.id)?.[1])
     if (i) { const role = clientRoles(s)[i - 1]!; return s.choices?.[role] ? `Which ${s.facts.signers[role]!.name}` : x.ask(s).replace(/\?$/, '') }
-    return x.id === 'address' && s.facts.property ? 'County' : x.label
+    const part = x.id === 'address' ? gap(s) : undefined
+    return part && part !== 'address' ? { city: 'City', zip: 'ZIP code', county: 'County' }[part] : x.label
   })
   return `Still need:\n${need.map(n => `- ${n}`).join('\n')}\nSend them all together, or one at a time.\nFirst: ${first}`
 }

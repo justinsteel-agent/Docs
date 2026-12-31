@@ -86,13 +86,21 @@ The conversation is built for buyer agency and listing: one line or the whole de
 - Not handled by text: flat broker fees, an administrative fee as the only fee, more than two clients, buyer offers.
 - Before connecting a number: allow only Justin's cell, verify that each message really came from the phone provider, and confirm the white-label provider can forward incoming texts to the app.
 
-### Say the whole deal at once
-A longer message goes to Claude, which picks out only what the agent said. Every fact must match words in the message, then passes the same checks as a typed answer. The chat lists everything still missing. Terms with no place on the forms are called out. Only YES approves, and Claude never handles that step.
+### How the conversation works (rebuilt December 31, 2026)
+The first version read each message alone and answered with canned lines when it found no facts. Justin tested it and it failed. Now Claude sees the whole conversation with every message, answers questions, and picks up facts given earlier.
 
-- The test page uses the viewer's own Claude account. The text version will use Justin's Claude API account, with the key stored in Netlify.
+Fixed rules still own what matters:
+- A fact counts only if the agent's own words support it. The assistant's words never count, and an old message cannot undo a correction.
+- Every fact passes the same checks as a typed answer. The app decides what is missing and writes the summary.
+- Only a plain YES straight after the summary approves. YES to any other question does not.
+- Short, clearly shaped answers such as an email or a percentage skip Claude, so they are instant.
+
+Property lookup: for a listing, the app searches the web for county, ZIP, year built and tax map number, names the site each came from, and records nothing until the agent agrees. It does not read county records directly.
+
+- Tested with real Claude on made-up conversations, including Justin's own failing messages. Replies took 2 to 6 seconds and a lookup about 25 seconds. One public commercial address was looked up; the results came from a listing site, not the county.
+- The test page uses the viewer's own Claude account, which may run a different model. The text version will use Justin's Claude API account, with the key stored in Netlify.
 - Justin approved the 30-day data retention the model requires (December 31, 2026).
-- Optional lines nobody mentioned (price range, area, contingencies) are left blank and shown in the summary, not asked.
-- Tested with a stand-in for Claude. Accuracy on real wording still has to be measured.
+- Optional lines nobody mentioned are left blank and shown in the summary, not asked.
 
 ### SureSend lookup (parked)
 Justin moved this to later on December 31, 2026. The code is kept but switched off everywhere.

@@ -95,3 +95,85 @@ test('the prompt covers every question in the chat', () => {
   for (const p of Object.keys(GUIDE)) for (const id of stepIds(p)) if (id !== 'fees') assert.ok(GUIDE[p]![id], `${p} ${id}`)
   assert.match(readerPrompt(start(), 'x'), /Today is Thursday, 2026-12-31/)
 })
+
+/** A model that says exactly this back, with optional facts. */
+const says = (reply: string, more: Partial<Reading> = {}) => async () => ({ packet: null, answers: [], leftover: [], reply, ...more })
+
+test('questions get answered, then the same question is asked again, and nothing canned comes back', async () => {
+  const s = start()
+  await converse(s, 'listing for Pat Jones', tenant, never)
+  const r = await converse(s, 'You should have contextual conversation ability', tenant, says("You're right, and I'm sorry."))
+  assert.equal(r.message, "You're right, and I'm sorry.\nEmail for Pat Jones?")
+})
+
+test('a fact given earlier counts later, but cannot undo a correction', async () => {
+  const s = start()
+  await converse(s, 'New listing for Pat Jones at 100 Test St, Conway SC, asking 400k', tenant, model('listing', [['names', 'Pat Jones', 'Pat Jones']]))
+  await converse(s, 'I already gave you the property and the price', tenant, model(null, [['address', '100 Test St, Conway, SC', '100 Test St, Conway SC'], ['listPrice', '400k', '400k']]))
+  assert.equal(s.facts.property!.street, '100 Test St')
+  assert.equal(s.facts.intake.listPrice, 400000)
+  await converse(s, 'Actually make the price 395k please, not that', tenant, model(null, [['listPrice', '395k', '395k']]))
+  await converse(s, 'what did I say the price was before?', tenant, model(null, [['listPrice', '400k', '400k']]))
+  assert.equal(s.facts.intake.listPrice, 395000)
+})
+
+test('the assistant\'s own words never count as the agent\'s', async () => {
+  const s = start()
+  await converse(s, 'buyer agency', tenant, never)
+  await converse(s, 'what do people usually charge?', tenant, says('Some agents charge 3%, but it is negotiable.'))
+  await converse(s, 'hmm okay let me think about it', tenant, model(null, [['buyerBrokerFeePct', '3%', '3%']]))
+  assert.equal(s.facts.intake.buyerBrokerFeePct, undefined)
+})
+
+test('"yes" to a question the assistant asked is never an approval', async () => {
+  const s = start()
+  await converse(s, deal, tenant, dealReading)
+  await converse(s, 'maybe drop the fee', tenant, says('Do you want the fee at 2.5%?'))
+  assert.equal((await converse(s, 'yes', tenant, says('What should the fee be?'))).approved, undefined)
+  assert.match((await converse(s, 'never mind', tenant, says('No problem.'))).message, /^No problem\.\nReply YES/)
+  assert.ok((await converse(s, 'YES', tenant, never)).approved)
+})
+
+test('answers the agent does not have yet are asked last', async () => {
+  const s = start()
+  await converse(s, 'listing for Pat Jones', tenant, never)
+  assert.match((await converse(s, "I'll get the email later", tenant, says('No problem.', { later: ['contact1'] }))).message, /^No problem\.\nWhat is the property address\?$/)
+})
+
+test('an address can come in pieces', async () => {
+  const s = start()
+  await converse(s, 'listing for Pat Jones', tenant, never)
+  await converse(s, 'pat@example.com', tenant, never)
+  await converse(s, 'it is at 100 test st in conway', tenant, model(null, [['address', '100 Test St, Conway', '100 test st in conway']]))
+  assert.equal(s.talk!.at(-1)!.text, 'What is the ZIP code?')
+  assert.match((await converse(s, '28202', tenant, says('Hm.'))).message, /ZIP/)
+  assert.equal((await converse(s, '29526', tenant, never)).message, 'What county is it in?')
+})
+
+const web = (facts: Record<string, string>) => async () => Object.fromEntries(Object.entries(facts).map(([k, value]) => [k, { value, url: 'https://www.county.example/x' }]))
+const place = model('listing', [['names', 'Pat Jones', 'Pat Jones'], ['address', '100 Test St, Conway', '100 Test St, Conway']])
+
+test('property details found online are recorded only after the agent agrees', async () => {
+  const s = start(), look = web({ zip: '29526', county: 'Horry County', yearBuilt: '1965', taxMap: '123-45-67-890' })
+  const r = await converse(s, 'Listing for Pat Jones at 100 Test St, Conway', tenant, place, look)
+  assert.match(r.message, /- County: Horry \(county\.example\)[\s\S]*lead paint[\s\S]*Is that right\?/)
+  assert.equal(s.facts.property!.yearBuilt, undefined)
+  assert.match((await converse(s, 'is that from the county?', tenant, says('Yes, the county site.'), never)).message, /^Yes, the county site\.\nIs that right\?/)
+  await converse(s, 'yes', tenant, never, never)
+  assert.deepEqual([s.facts.property!.zip, s.facts.property!.county, s.facts.property!.yearBuilt, s.facts.property!.taxMap], ['29526', 'Horry', 1965, '123-45-67-890'])
+  assert.deepEqual(s.facts.property!.confirmed, ['address', 'taxMap', 'yearBuilt'])
+})
+
+test('bad or missing search results are ignored', async () => {
+  for (const look of [web({ zip: '28202', yearBuilt: 'old', county: '<b>' }), async () => null, async () => { throw new Error('x') }, async () => ({ county: { value: 'Horry' } })]) {
+    const s = start()
+    assert.doesNotMatch((await converse(s, 'Listing for Pat Jones at 100 Test St, Conway', tenant, place, look)).message, /found this online/)
+    assert.equal(s.found, undefined)
+  }
+})
+
+test('words around an email are read, not skipped', async () => {
+  const s = start()
+  await converse(s, 'Buyer agency for John and Mary Smith, 6 months', tenant)
+  assert.equal((await converse(s, 'they both use john@example.com', tenant, says('Each signer needs their own email.'))).message, 'Each signer needs their own email.\nEmail and cell for John Smith?')
+})
