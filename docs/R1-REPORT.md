@@ -69,7 +69,15 @@ Web findings below come from search summaries; the original pages were blocked h
 Five unsent drafts with invented signers. All subjects start with "TEST DRAFT - DO NOT SEND".
 
 ## Text chat proof of concept (December 31, 2026)
-The conversation is built for buyer agency and listing: one line in, one question at a time, a summary, and approval only on YES. It is tested with made-up clients. It is not connected to a phone number or to DocuSign.
+The conversation is built for buyer agency and listing: one line or the whole deal in, questions only for what is missing, a summary, and approval only on YES. It is tested with made-up clients. It is not connected to a phone number or to DocuSign.
 
 - Not handled by text: flat broker fees, an administrative fee as the only fee, more than two clients, buyer offers.
 - Before connecting a number: allow only Justin's cell, verify that each message really came from the phone provider, and confirm the white-label provider can forward incoming texts to the app.
+
+### Say the whole deal at once
+A longer message goes to Claude, which picks out only what the agent said. Every fact must match words in the message, then passes the same checks as a typed answer. The chat lists everything still missing. Terms with no place on the forms are called out. Only YES approves, and Claude never handles that step.
+
+- The test page uses the viewer's own Claude account. The text version will use Justin's Claude API account, with the key stored in Netlify.
+- Before real clients: Justin approves the 30-day data retention the model requires.
+- Optional lines nobody mentioned (price range, area, contingencies) are left blank and shown in the summary, not asked.
+- Tested with a stand-in for Claude. Accuracy on real wording still has to be measured.

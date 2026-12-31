@@ -16,6 +16,8 @@ export interface Session {
   facts: Facts
   /** Steps finished with an answer that leaves no fact behind, such as "skip". */
   settled: string[]
+  /** Things the agent said that have no place on these forms. Shown in the summary so nothing is dropped quietly. */
+  notes?: string[]
   /** Step being changed from the summary; asked before anything else. */
   asking?: string
 }
@@ -127,7 +129,7 @@ const optional = (key: string, label: string, ask: string, max: number): Step =>
 const clientRoles = (s: Session) => getPacketDefinition(s.facts.packet).roles.filter(r => r.kind === 'client').map(r => r.key)
 
 function setNames(s: Session, names: string[]) {
-  clientRoles(s).forEach((r, i) => { if (names[i]) s.facts.signers[r] = { name: names[i]! }; else delete s.facts.signers[r] })
+  clientRoles(s).forEach((r, i) => { if (names[i]) { if (s.facts.signers[r]?.name !== names[i]) s.facts.signers[r] = { name: names[i]! } } else delete s.facts.signers[r] })
 }
 const names = (what: string): Step => ({
   id: 'names', label: what, done: s => !!s.facts.signers[clientRoles(s)[0]!], ask: () => `Who are the ${what.toLowerCase()}? First and last names.`,
@@ -188,12 +190,14 @@ const FEES = [['bonus', 'seller-paid bonus'], ['retainer', 'retainer'], ['adminF
 /** One question settles three yes-or-no answers, so nothing is ever assumed. */
 const fees: Step = {
   id: 'fees', label: 'Extra fees', done: s => FEES.every(([k]) => has(k)(s)),
-  ask: () => 'Any extra fees? Reply NONE, or list any that apply: BONUS (paid by seller), RETAINER, ADMIN.',
+  ask: s => (FEES.some(([k]) => has(k)(s))
+    ? `Any other extra fees? Reply NONE, or list any that apply: ${FEES.filter(([k]) => !has(k)(s)).map(([k]) => ({ bonus: 'BONUS (paid by seller)', retainer: 'RETAINER', adminFee: 'ADMIN' })[k]).join(', ')}.`
+    : 'Any extra fees? Reply NONE, or list any that apply: BONUS (paid by seller), RETAINER, ADMIN.'),
   take: (t, s) => {
     const on = [/\bbonus\b/i, /\bretainer\b/i, /\badmin/i].map(r => r.test(t))
     if (/\b(no|not|without|except)\b/i.test(t) && on.some(Boolean)) return 'List only the fees that apply, or reply NONE.'
     if (!on.some(Boolean) && !isNo(t)) return 'Reply NONE, or list any that apply: BONUS, RETAINER, ADMIN.'
-    FEES.forEach(([k], i) => { s.facts.intake[k] = on[i] ? 'yes' : 'no' })
+    FEES.forEach(([k], i) => { if (on[i]) s.facts.intake[k] = 'yes'; else s.facts.intake[k] ??= 'no' })
     return undefined
   },
   clear: drop('bonus', 'bonusPct', 'bonusAmount', 'retainer', 'retainerAmount', 'retainerCredited', 'adminFee', 'adminFeeAmount', 'adminFeeDue', 'adminFeeDays', 'adminFeeTreatment'),
@@ -294,9 +298,13 @@ function readPacket(text: string): string | undefined {
   return undefined
 }
 
+function begin(s: Session, packet: string) {
+  s.facts.packet = packet
+  s.facts.signers[getPacketDefinition(packet).roles.find(r => r.kind === 'agent')!.key] = { ...s.agent }
+}
+
 /** Picks up whatever the first message already says, such as names and the term. Unclear parts are asked for. */
 function open(s: Session, text: string) {
-  s.facts.signers[getPacketDefinition(s.facts.packet).roles.find(r => r.kind === 'agent')!.key] = { ...s.agent }
   const months = /\b(\d+|[a-z]+)[ -]*(?:months?|mos?)\b/i.exec(text)
   if (months) setTerm(months[1]!, s)
   const who = /\bfor\s+([^,\d]+(?:,\s*(?:and\s+)?[^,\d]+)*)/i.exec(text)?.[1]?.replace(/,?\s+(?:for|at|in|on|starting|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]months?)\b.*$/i, '').replace(/[,\s]+$/, '')
@@ -310,7 +318,8 @@ function review(s: Session, tenant: Tenant): string {
   const lines = live(s).map((x, i) => `${i + 1}. ${x.label}: ${x.show(s)}`)
   const long = plan.findings.filter(f => f.rule === 'too-long').map(f => f.message)
   const head = plan.packets.map(p => p.name).join(' + ')
-  return [`${head}`, ...lines, ...long,
+  const notes = s.notes?.length ? [`Not in this draft: ${s.notes.join('; ')}`] : []
+  return [`${head}`, ...lines, ...notes, ...long,
     stops.length ? `Fix before drafting:\n${stops.join('\n')}\nReply with the number to change.` : 'Reply YES to approve the draft, or a number to change it.'].join('\n')
 }
 
@@ -321,14 +330,14 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   const text = incoming.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').trim()
   if (/^(start over|restart|new)$/i.test(text) || s.stage === 'approved') {
     const again = s.stage === 'approved' && !/^(start over|restart|new)$/i.test(text)
-    Object.assign(s, newSession(s.agent, s.today), { asking: undefined })
+    Object.assign(s, newSession(s.agent, s.today), { asking: undefined, notes: undefined })
     if (!again || !readPacket(text)) return { message: OPENING }
   }
   if (s.stage === 'start') {
     const packet = readPacket(text)
     if (!packet) return { message: /^(hi|hello|hey|)[.!]?$/i.test(text) ? OPENING : `${OPENING} I can do a BUYER AGENCY or a LISTING.` }
     if (!STEPS[packet]) return { message: "Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING." }
-    s.facts.packet = packet
+    begin(s, packet)
     open(s, text)
     s.stage = 'asking'
     return { message: nextStep(s)!.ask(s) }
@@ -353,4 +362,70 @@ export function reply(s: Session, incoming: string, tenant: Tenant): Reply {
   if (step.done(s)) s.asking = undefined
   const next = nextStep(s)
   return { message: next ? next.ask(s) : review(s, tenant) }
+}
+
+/** What the reader picked out of a longer message. Every answer must carry the words it came from. */
+export interface Reading { packet: string | null; answers: { id: string; answer: string; quote: string }[]; leftover: string[] }
+
+const OPTIONAL = ['priceRange', 'generalLocation', 'extraTerm1']
+const plain = (t: string) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim()
+export const stepIds = (packet: string) => STEPS[packet]!.map(x => x.id)
+export const currentQuestion = (s: Session) => (s.stage === 'asking' ? nextStep(s)?.ask(s) : undefined)
+
+/**
+ * Puts a reading through the same checks as typed answers, then asks for what is missing.
+ * Returns nothing when the reading held nothing usable. It can never approve.
+ */
+export function applyReading(s: Session, incoming: string, reading: Reading, tenant: Tenant): Reply | undefined {
+  if (s.stage === 'approved') return undefined
+  const said = plain(incoming), problems: string[] = []
+  const answers = new Map(reading.answers.filter(a => a.answer.trim() && plain(a.quote) && said.includes(plain(a.quote))).map(a => [a.id, a.answer.trim()]))
+  if (s.stage === 'start') {
+    if (!reading.packet) return undefined
+    if (!STEPS[reading.packet]) return { message: "Offers aren't ready yet. I can do a BUYER AGENCY or a LISTING." }
+    begin(s, reading.packet)
+  }
+  let used = s.stage === 'start'
+  const attempt = (label: string, change: () => string | undefined) => {
+    const before = structuredClone(s.facts), settled = [...s.settled]
+    const problem = change()
+    if (problem) { s.facts = before; s.settled = settled; problems.push(`${label}: ${problem}`) }
+    used = true
+  }
+  for (const step of STEPS[s.facts.packet]!) {
+    if (step.id === 'fees') {
+      for (const [k] of FEES) {
+        const a = answers.get(k)
+        if (a === undefined || !(isYes(a) || isNo(a))) continue
+        if (isNo(a)) for (const key of Object.keys(s.facts.intake)) if (key.startsWith(k)) delete s.facts.intake[key]
+        s.facts.intake[k] = isYes(a) ? 'yes' : 'no'
+        used = true
+      }
+    }
+    const answer = answers.get(step.id)
+    if (answer !== undefined && (!step.when || step.when(s))) attempt(step.label, () => {
+      // Names and contacts can be corrected in part, so they are not wiped first.
+      if (step.id !== 'names' && !step.id.startsWith('contact')) step.clear(s)
+      return step.take(answer, s)
+    })
+    const county = step.id === 'address' ? answers.get('county') : undefined
+    if (county && s.facts.property) attempt('County', () => { s.facts.property!.county = ''; return step.take(county, s) })
+  }
+  const notes = reading.leftover.map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean)
+  if (notes.length) s.notes = [...new Set([...(s.notes ?? []), ...notes])]
+  if (!used && !notes.length) return undefined
+  // Optional lines nobody mentioned stay blank; the summary shows them.
+  for (const x of live(s)) if (OPTIONAL.includes(x.id) && !x.done(s) && !s.settled.includes(x.id) && !problems.some(p => p.startsWith(`${x.label}:`))) s.settled.push(x.id)
+  if (s.asking && live(s).find(x => x.id === s.asking)?.done(s)) s.asking = undefined
+  const missing = live(s).filter(x => !x.done(s))
+  if (!missing.length) return { message: [...problems, review(s, tenant)].join('\n') }
+  s.stage = 'asking'
+  const need = missing.map(x => {
+    const who = /^contact(\d)$/.exec(x.id)
+    return who ? x.ask(s).replace(/\?$/, '') : x.id === 'address' && s.facts.property ? 'County' : x.label
+  })
+  return { message: [
+    ...problems, ...(notes.length ? [`No place on these forms for: ${notes.join('; ')}`] : []),
+    ...(missing.length > 1 ? [`Still need:\n${need.map(n => `- ${n}`).join('\n')}\nSend them all together, or one at a time.\nFirst: ${nextStep(s)!.ask(s)}`] : [nextStep(s)!.ask(s)]),
+  ].join('\n') }
 }
