@@ -59,9 +59,9 @@ const county = async url => {
     if (!mcp) throw { code: 'no_connection' }
     // Long enough to answer Claude's permission question. After that the web result is used alone.
     const answer = await Promise.race([throughZapier((...a) => mcp.callTool(...a))(url), soon(60000)])
-    if (!Array.isArray(answer?.features)) throw { code: answer ? 'unexpected_answer' : 'no_answer' }
+    if (!answer) throw { code: 'no_answer' }
     return answer
-  } catch (e) { countyDown = /^\w{1,40}$/.test(e?.code) ? e.code : 'failed'; throw e }
+  } catch (e) { countyDown = [e?.code ?? 'failed', e?.message].filter(Boolean).join(': ').slice(0, 300); throw e }
 }
 const lookUp = async (prompt, property) => {
   log.at(-1)[1] = 'Looking up the property in county records and online. This can take a minute. If Claude asks to use Zapier, choose Allow.'; draw()
@@ -93,7 +93,7 @@ const send = async text => {
   catch { r = { message: 'Something went wrong. Please send that again.' } }
   busy = false; log.pop()
   if (offline) log.push(['bot', "I can't reach Claude right now, so I can only take one plain answer at a time."])
-  if (countyDown) log.push(['bot', `I couldn't read Horry County's records this time (${countyDown}).`])
+  if (countyDown) log.push(['bot', `I couldn't read Horry County's records this time. Reason: ${countyDown}`])
   if (r.approved) return draft(r.approved)
   log.push(['bot', r.message]); draw()
 }

@@ -164,7 +164,7 @@ async function respond(s: Session, text: string, tenant: Tenant, ask?: AskModel,
   const bare = !text.includes('@') || !/[a-z]{3,}/i.test(text.replace(/\S+@\S+/, ''))
   if (bare && words(text) <= 6 && !text.includes('?') && (s.stage === 'start' ? words(text) <= 3 : question && last.endsWith(question) && isPlainStep(s))) {
     const trial = structuredClone(s), r = reply(trial, text, tenant)
-    if (JSON.stringify(trial.facts) !== JSON.stringify(s.facts) || (s.stage === 'start' && words(text) === 1)) { Object.assign(s, trial); return r }
+    if (JSON.stringify(trial.facts) !== JSON.stringify(s.facts) || (s.stage === 'start' && words(text) === 1)) { Object.assign(s, trial); return await search(s, tenant, lookUp) ?? r }
   }
   let reading: Reading | undefined
   try { reading = ask && parseReading(await ask(readerPrompt(s, text, !!lookUp, tenant))) } catch { /* handled below */ }
@@ -176,13 +176,9 @@ async function respond(s: Session, text: string, tenant: Tenant, ask?: AskModel,
   const said = reading.reply ?? ''
   if (s.stage === 'start') return { message: said || head.join('\n') || 'What contract are we writing today? I can do a BUYER AGENCY or a LISTING.' }
 
-  const property = s.facts.property, place = property && [property.street, property.unit, property.city].join()
-  if (lookUp && property && (property.city || property.zip) && (reading.lookup || (s.searched !== place && !(property.zip && property.county && property.yearBuilt)))) {
-    s.searched = place
-    const results = offer(s, await lookUp(lookupPrompt(s), property).catch(() => undefined))
-    if (results) return { message: [...head, results].join('\n') }
-    if (reading.lookup) return { message: [...head, "I searched online and couldn't confirm anything more on this property, so I need the rest from you.", whatsNext(s, tenant, false)].join('\n') }
-  } else if (reading.lookup && lookUp) head.push('I need the street address and city before I can look it up.')
+  const results = await search(s, tenant, lookUp, reading.lookup)
+  if (results) return { message: [...head, results.message].join('\n') }
+  if (reading.lookup && lookUp) head.push('I need the street address and city before I can look it up.')
   if (offered && !used && !said.includes('?')) { s.found = offered; return { message: [...head, said, RIGHT].filter(Boolean).join('\n') } }
 
   // The model's own question waits for an answer; nothing else is asked and YES cannot approve until the summary is shown again.
@@ -192,6 +188,16 @@ async function respond(s: Session, text: string, tenant: Tenant, ask?: AskModel,
   const next = !used && ready(s, tenant) ? APPROVE : whatsNext(s, tenant, used > 1)
   if (statement) head.push(statement)
   return { head, message: [...head, next].join('\n') }
+}
+
+/** Looks a listing up once its street and town are known, however they were given. Undefined when there is nothing to search. */
+async function search(s: Session, tenant: Tenant, lookUp?: LookUp, asked = false): Promise<Reply | undefined> {
+  const property = s.facts.property, place = property && [property.street, property.unit, property.city].join()
+  if (!lookUp || !property || !(property.city || property.zip)) return undefined
+  if (!asked && (s.searched === place || (property.zip && property.county && property.yearBuilt))) return undefined
+  s.searched = place
+  const results = offer(s, await lookUp(lookupPrompt(s), property).catch(() => undefined))
+  return { message: results || `I looked the property up and couldn't confirm anything more on it, so I need the rest from you.\n${whatsNext(s, tenant, false)}` }
 }
 
 /** Question-by-question rules only. Anything that is not clearly an answer is not guessed at. */

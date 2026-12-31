@@ -106,6 +106,7 @@ Property lookup: for a listing, the app searches the web for county, ZIP, year b
 Horry County publishes address and parcel data for anyone to query, with no login. The app now has code that turns an address into county, ZIP and PIN from it. Tried on two public addresses: about half a second each.
 
 - The chat page reaches it through Justin's Zapier connection ("Webhooks by Zapier", fetch only). The page is not given Zapier's general tools, which could also reach Gmail and Drive.
+- First try from Justin's phone (December 31, 2026) failed: Zapier returned an error, so that answer came from the web search. The page now tries other request formats and shows Zapier's reason if all fail. Not yet proven from the page.
 - The town or ZIP must match the county's record, so a Pawleys Island address never picks up the same street in Conway.
 - Horry's open data has no year built. That still comes from the web search or the agent.
 - The county's newer parcel service asks for a login, so the app does not use it. Owner names are never requested.

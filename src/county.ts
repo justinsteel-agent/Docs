@@ -29,11 +29,11 @@ export function horryUrl(p: Property): string | undefined {
 type Facts = Record<string, { value: string; url: string }>
 /** Keeps only what every matching record agrees on, so a building with many units never gets one unit's number. */
 export function readHorry(raw: unknown, p: Property): Facts | undefined {
-  const rows = (raw as { features?: { attributes?: Record<string, unknown> }[] } | null)?.features
+  const rows = (raw as { features?: (Record<string, unknown> & { attributes?: Record<string, unknown> })[] } | null)?.features
   // A cut-off list could hide a second unit or town.
   if (!Array.isArray(rows) || (raw as { exceededTransferLimit?: boolean }).exceededTransferLimit) return undefined
   const street = p.street.trim().replace(/^\S+\s+/, '')
-  let hits = rows.map(r => r.attributes ?? {}).filter(a => same(a.STREETNAME, street) && (!p.zip || String(a.ZIPCODE) === p.zip))
+  let hits = rows.map(r => r.attributes ?? r).filter(a => same(a.STREETNAME, street) && (!p.zip || String(a.ZIPCODE) === p.zip))
   if (p.unit) hits = hits.filter(a => same(a.UNIT, p.unit))
   const inCity = hits.filter(a => same(a.CITY, p.city))
   if (inCity.length) hits = inCity
@@ -48,14 +48,25 @@ export function readHorry(raw: unknown, p: Property): Facts | undefined {
 export const ZAPIER = 'Zapier'
 /** The one Zapier tool the page may use: fetch a public web address. Never the general tools, which also reach Gmail and Drive. */
 export const FETCH = 'webhooks_by_zapier_get'
+const HINT = 'the complete response, unchanged, with every feature and every field'
 /** Fetches through the agent's own Zapier connection, for the chat page, which cannot reach websites itself. */
 export function throughZapier(callTool: CallTool): Get {
   return async address => {
-    const url = new URL(address), data = Object.fromEntries(url.searchParams)
-    const { payload } = await callTool(ZAPIER, FETCH, { url: url.origin + url.pathname, data, output_hint: 'the complete response, unchanged, with every feature and every field' }, { cache: false })
-    const answer = (typeof payload === 'string' ? JSON.parse(payload) : payload) as { results?: unknown } | undefined
-    const results = answer?.results ?? answer
-    return Array.isArray(results) ? results[0] : results
+    const url = new URL(address), data = Object.fromEntries(url.searchParams), base = url.origin + url.pathname
+    // Zapier's own form of the request can vary. This only reads, so asking again another way is safe.
+    const forms = [{ url: base, data, output_hint: HINT }, { url: address, output_hint: HINT }, { url: base, data }]
+    for (const [i, input] of forms.entries()) {
+      try {
+        const { payload } = await callTool(ZAPIER, FETCH, input, { cache: false })
+        const answer = (typeof payload === 'string' ? JSON.parse(payload) : payload) as { results?: unknown } | undefined
+        const results = answer?.results ?? answer, first = (Array.isArray(results) ? results[0] : results) as { features?: unknown } | undefined
+        if (Array.isArray(first?.features)) return first
+        throw { code: 'unexpected_answer', message: JSON.stringify(answer ?? null) }
+      } catch (e) {
+        const code = (e as { code?: string } | undefined)?.code
+        if (i === forms.length - 1 || (code !== 'tool_error' && code !== 'unexpected_answer')) throw e
+      }
+    }
   }
 }
 

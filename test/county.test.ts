@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { FETCH, horryUrl, lookEverywhere, readHorry, throughZapier, ZAPIER } from '../src/county.ts'
+import { newSession } from '../src/chat.ts'
+import { steelGroup } from '../src/definitions.ts'
+import { converse } from '../src/reader.ts'
 import type { Property } from '../src/types.ts'
 
 const at = (street: string, more: Partial<Property> = {}): Property => ({ street, city: 'Conway', zip: '', county: '', state: 'SC', confirmed: ['address'], ...more })
@@ -53,4 +56,24 @@ test('the page asks Zapier only to fetch the county address', async () => {
   assert.match(input.url, /^https:\/\/www\.horrycountysc\.gov\/[^?]+\/query$/)
   assert.match(input.data.where!, /^StreetNum=5 AND /)
   assert.doesNotMatch(input.data.outFields!, /owner/i)
+})
+
+test('Zapier is asked again another way only when it rejects the request', async () => {
+  const raw = rows(row(36800000016, 'TEST ST')), run = async (answers: unknown[]) => {
+    let n = 0
+    const get = throughZapier(async () => { const a = answers[n++]; if ((a as { code?: string }).code) throw a; return { payload: { results: [a] } } })
+    return { got: await get('https://www.horrycountysc.gov/x?f=json').catch(e => e.message), n }
+  }
+  const bad = { code: 'tool_error', message: 'why' }
+  assert.deepEqual(await run([bad, raw]), { got: raw, n: 2 })
+  assert.deepEqual(await run([bad, bad, bad]), { got: 'why', n: 3 })
+  assert.deepEqual(await run([{ code: 'approval_required', message: 'no' }]), { got: 'no', n: 1 })
+})
+
+test('a town given in its own message still starts the lookup', async () => {
+  const s = newSession({ name: 'A', email: 'a@example.com', phone: '(843) 555-0100' }, '2026-12-31'), tenant = steelGroup()
+  const ask = async () => ({ packet: 'listing', answers: [{ id: 'names', answer: 'Pat Sample', quote: 'Pat Sample' }, { id: 'contact1', answer: 'pat@example.com 843-555-0101', quote: 'pat@example.com 843-555-0101' }, { id: 'address', answer: '5 Test St', quote: '5 Test St' }], reply: '' })
+  const look = lookEverywhere(undefined, async () => rows(row(36800000016, 'TEST ST')))
+  assert.match((await converse(s, 'New listing for Pat Sample, pat@example.com 843-555-0101, at 5 Test St', tenant, ask, look)).message, /What city is it in\?$/)
+  assert.match((await converse(s, 'Conway', tenant, async () => ({ packet: 'listing', answers: [{ id: 'city', answer: 'Conway', quote: 'Conway' }], reply: '' }), look)).message, /368-00-00-0016 \(horrycountysc\.gov\)/)
 })
